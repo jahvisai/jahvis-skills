@@ -1,0 +1,14 @@
+{
+  "title": "jah-systems-audit",
+  "prompt": "/jah-systems-audit client-onboarding",
+  "lines": [
+    {"kind": "tool", "text": "Bash(find the client-onboarding/system folder)"},
+    {"kind": "ok", "text": "Found client-onboarding/system/ with 2 research files and 3 new lessons"},
+    {"kind": "tool", "text": "Read(research/, lessons.md, rules.md)"},
+    {"kind": "text", "text": "5 findings sorted: 1 keep, 1 edit, 2 new, 1 reject."},
+    {"kind": "code", "text": "+ 4. Send the intake form link in the welcome email, not a second email."},
+    {"kind": "warn", "text": "Reject: 'call every client on day 1' (no capacity, decided in lessons.md)"},
+    {"kind": "text", "text": "Apply these changes to rules.md? Nothing changes until you say yes."},
+    {"kind": "file", "text": "Updated rules.md to v3, marked 3 lessons 'merged into rules.md v3'"}
+  ]
+}

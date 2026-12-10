@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="324" viewBox="0 0 860 324" role="img" aria-label="Example Claude Code session: jah-brain-ask">
+<rect x="0.5" y="0.5" width="859" height="323" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<path d="M1 13a12 12 0 0 1 12-12h834a12 12 0 0 1 12 12v23H1z" fill="#1b1e24"/>
+<circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+<text x="430.0" y="24" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#8a909c">Claude Code  ·  jah-brain-ask</text>
+<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-brain-ask What did I decide about pricing for my coaching clients?</text>
+<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(wiki/hot.md)</text>
+<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(wiki/index.md)</text>
+<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(wiki/concepts/value-based-pricing.md)</text>
+<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">You chose a flat monthly retainer over hourly billing [[value-based-pricing]].</text>
+<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">The starting rate is set per client after a scoping call [[acme-coaching]].</text>
+<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Want me to save this as a synthesis page?</text>
+<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Answered from 2 pages.</text>
+<text x="832" y="310" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
+</svg>

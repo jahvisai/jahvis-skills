@@ -1,0 +1,15 @@
+{
+  "title": "jah-loop-shortvideoskit",
+  "prompt": "/jah-loop-shortvideoskit Two versions of me arguing about whether AI will replace my job.",
+  "lines": [
+    {"kind": "file", "text": "Wrote videos/loops/2026-12-09-ai-job/script.md (method 1c, [LOOP SPLIT] marked)"},
+    {"kind": "warn", "text": "GATE 1: approve the script and split point before any credits are spent."},
+    {"kind": "code", "text": "approved"},
+    {"kind": "tool", "text": "Bash(higgsfield generate cost ... x3 shots)"},
+    {"kind": "text", "text": "3 clips, cost shown per clip. Reply yes to generate."},
+    {"kind": "tool", "text": "Bash(ElevenLabs voice, ffmpeg split + join + mix)"},
+    {"kind": "ok", "text": "Spec check: 1080x1920 @ 30 fps, audio present, -14 LUFS"},
+    {"kind": "ok", "text": "Frame check: SSIM 0.94 (pass, 0.90 needed)"},
+    {"kind": "file", "text": "Saved videos/loops/2026-12-09-ai-job/final.mp4 + loop_script.json"}
+  ]
+}

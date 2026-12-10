@@ -1,0 +1,34 @@
+{
+  "title": "jah-brain-lint",
+  "prompt": "/jah-brain-lint",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Bash(compare wiki/index.md to the real pages)"
+    },
+    {
+      "kind": "ok",
+      "text": "Fixed: added 3 missing pages to the index"
+    },
+    {
+      "kind": "warn",
+      "text": "Orphan: wiki/sources/old-webinar-notes.md (nothing links to it)"
+    },
+    {
+      "kind": "text",
+      "text": "Worth writing: [[email-deliverability]] is linked from 4 pages but has no page."
+    },
+    {
+      "kind": "warn",
+      "text": "Contradiction: two pages give different retainer prices for Acme Coaching"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote inbox/agents/2026-12-09-wiki-lint-acme-pricing.md for you to decide"
+    },
+    {
+      "kind": "ok",
+      "text": "Lint logged."
+    }
+  ]
+}

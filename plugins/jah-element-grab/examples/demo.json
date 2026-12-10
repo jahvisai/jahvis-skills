@@ -1,0 +1,15 @@
+{
+  "title": "jah-element-grab",
+  "prompt": "/jah-element-grab Grab the button that goes back to the dashboard. Task: make it match the outline style.",
+  "lines": [
+    {"kind": "tool", "text": "chrome-devtools: resize_page(1280, 800)"},
+    {"kind": "tool", "text": "chrome-devtools: evaluate_script(install extractors)"},
+    {"kind": "ok", "text": "jah-element-grab installed: __EG_GRAB(selector, allStyles) and __EG_FIND(query)"},
+    {"kind": "text", "text": "1 candidate: <button> 161x37 \"Back to dashboard\" (body > div > button). Picking it."},
+    {"kind": "tool", "text": "chrome-devtools: evaluate_script(__EG_GRAB) -> payload.json"},
+    {"kind": "tool", "text": "chrome-devtools: take_screenshot -> shot.png"},
+    {"kind": "tool", "text": "Bash(python3 element_grab.py build --label \"back button\" ...)"},
+    {"kind": "file", "text": "Wrote .element-grabs/back-button/PROMPT.md + element.png + 8 more files"},
+    {"kind": "ok", "text": "Paste PROMPT.md into the session that owns the repo."}
+  ]
+}

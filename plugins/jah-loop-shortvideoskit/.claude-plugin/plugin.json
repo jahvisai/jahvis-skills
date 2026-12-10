@@ -1,0 +1,19 @@
+{
+  "name": "jah-loop-shortvideoskit",
+  "version": "1.0.0",
+  "description": "Build a seamless loop short video: a two-character clone-cut skit, scripted, generated on Higgsfield, voiced with ElevenLabs and cut with ffmpeg so the end flows into the start.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "loop",
+    "short-form",
+    "ffmpeg",
+    "higgsfield",
+    "elevenlabs"
+  ]
+}

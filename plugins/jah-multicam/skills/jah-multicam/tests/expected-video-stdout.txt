@@ -1,0 +1,12 @@
+DURATION: 2.00
+LANGUAGE: unknown
+
+WORDS:
+    0.10 ->   0.35  Hi
+    0.40 ->   0.70  there.
+
+GAPS (silences >= 0.25s):
+  (none)
+
+NAIVE_CUTS (deterministic first guess -- refine against phrase meaning):
+  0.9

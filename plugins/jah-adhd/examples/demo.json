@@ -1,0 +1,13 @@
+{
+  "title": "jah-adhd",
+  "prompt": "How do I send my past clients a seasonal offer by email?",
+  "lines": [
+    {"kind": "text", "text": "Send one short email from your email tool to a list of past clients. 4 steps."},
+    {"kind": "text", "text": "1. Export past clients from your booking tool as a CSV."},
+    {"kind": "text", "text": "2. Import the CSV into your email tool as a new list."},
+    {"kind": "text", "text": "3. Write 3 lines: the offer, the end date, one booking link."},
+    {"kind": "text", "text": "4. Send a test to yourself, then send to the list."},
+    {"kind": "ok", "text": "Your part: about 20 minutes, one sitting."},
+    {"kind": "text", "text": "Next (2 minutes): open your booking tool and find the export button."}
+  ]
+}

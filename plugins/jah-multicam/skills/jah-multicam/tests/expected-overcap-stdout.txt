@@ -1,0 +1,18 @@
+DURATION: 8.80
+LANGUAGE: unknown
+OVER_CAP: true (8.8s > 8.5s; engine outputs cap at 9s and clip content beyond it)
+
+WORDS:
+    0.10 ->   0.60  Testing
+    0.70 ->   0.95  over
+    1.00 ->   1.40  cap.
+    8.00 ->   8.30  wait
+
+GAPS (silences >= 0.25s):
+  after 'cap.': 1.40 -> 8.00  (gap 6.60s)
+
+NAIVE_CUTS (deterministic first guess -- refine against phrase meaning):
+  0.9
+  1.6
+  4.3
+  7.1

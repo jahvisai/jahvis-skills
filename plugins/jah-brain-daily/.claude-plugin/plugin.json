@@ -1,0 +1,18 @@
+{
+  "name": "jah-brain-daily",
+  "version": "1.0.0",
+  "description": "Morning triage for your second brain: today's note, what landed overnight, and a filing plan you approve.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "second-brain",
+    "obsidian",
+    "daily-note",
+    "triage",
+    "notes"
+  ]
+}

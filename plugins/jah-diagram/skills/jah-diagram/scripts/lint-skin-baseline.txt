@@ -1,0 +1,4 @@
+# Deliberately empty.
+#
+# Every shipped asset uses the default skin, so nothing is exempt and zero
+# findings is the bar. Adding a line here hides an off-skin asset. Fix the asset instead.

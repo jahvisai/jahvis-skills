@@ -1,0 +1,18 @@
+{
+  "name": "jah-skill-chooser",
+  "version": "1.0.0",
+  "description": "Answer 4 questions about your business and get the 5 Skills, MCP servers, plugins and CLIs that fit it, ranked, with cost, needs, install line and lesson.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "recommendations",
+    "skills",
+    "mcp",
+    "getting-started",
+    "beginner"
+  ]
+}

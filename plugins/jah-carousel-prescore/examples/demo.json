@@ -1,0 +1,15 @@
+{
+  "title": "jah-carousel-prescore",
+  "prompt": "/jah-carousel-prescore --topic \"Skin care mistakes after a facial\" --intent educate",
+  "lines": [
+    {"kind": "tool", "text": "apify - Instagram search: facial aftercare carousels, last 90 days"},
+    {"kind": "ok", "text": "8 carousels found. Top pattern: contrarian opener + numbered mistakes."},
+    {"kind": "text", "text": "Candidate 1 (Contrarian punch): 87/95"},
+    {"kind": "text", "text": "Candidate 2 (Numbered list): 72/95"},
+    {"kind": "warn", "text": "Candidate 3 (Question): 58/95, banned opener \"Did you know\""},
+    {"kind": "ok", "text": "Approved: Candidate 1, 87/95, Viral Ready"},
+    {"kind": "file", "text": "Saved output/2026-12-09-facial-mistakes/spec.json"},
+    {"kind": "file", "text": "Saved output/2026-12-09-facial-mistakes/notes.md"},
+    {"kind": "file", "text": "Saved output/2026-12-09-facial-mistakes/captions.md"}
+  ]
+}

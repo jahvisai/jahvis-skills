@@ -1,0 +1,14 @@
+{
+  "title": "jah-video-qc",
+  "prompt": "/jah-video-qc Check outputs/reel-04-finished.mp4",
+  "lines": [
+    {"kind": "tool", "text": "Bash(python3 scripts/qc_render.py reel-04-finished.mp4 --edl transcript/cuts.json)"},
+    {"kind": "warn", "text": "Verdict: FAIL. loudness_lufs: -17.2 LUFS outside band [-16,-12]"},
+    {"kind": "text", "text": "The mix is too quiet. I am raising it 3 dB and exporting again."},
+    {"kind": "tool", "text": "Bash(ffmpeg ... volume=3dB ... reel-04-finished-v2.mp4)"},
+    {"kind": "tool", "text": "Bash(python3 scripts/qc_render.py reel-04-finished-v2.mp4 --edl transcript/cuts.json)"},
+    {"kind": "ok", "text": "Verdict: PASS. 10 checks PASS, 3 SKIP (optional checkers not installed)"},
+    {"kind": "file", "text": "Wrote outputs/qc/contact-sheet.png"},
+    {"kind": "text", "text": "Sheet looks clean. One thing the numbers cannot catch: you blink right on the cut at 12.4s."}
+  ]
+}

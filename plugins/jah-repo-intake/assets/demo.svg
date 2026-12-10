@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="324" viewBox="0 0 860 324" role="img" aria-label="Example Claude Code session: jah-repo-intake">
+<rect x="0.5" y="0.5" width="859" height="323" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<path d="M1 13a12 12 0 0 1 12-12h834a12 12 0 0 1 12 12v23H1z" fill="#1b1e24"/>
+<circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+<text x="430.0" y="24" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#8a909c">Claude Code  ·  jah-repo-intake</text>
+<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-repo-intake https://github.com/example-dev/pdf-tools-skill</text>
+<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(git clone --depth 1 into a temp folder, set read-only)</text>
+<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ License MIT. Last update 2026-11-02. 1 skill, 2 scripts, 0 hooks.</text>
+<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(SKILL.md, scripts/convert.py, scripts/setup.sh)</text>
+<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! setup.sh line 4 writes to your shell profile. Not needed for the skill.</text>
+<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ No hidden instructions. Calls no web addresses. Reads no keys.</text>
+<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Overlap: you have no PDF skill installed.</text>
+<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Verdict: Adopt after edits. Copy skills/pdf-tools only, skip setup.sh.</text>
+<text x="832" y="310" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
+</svg>

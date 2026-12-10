@@ -1,0 +1,18 @@
+{
+  "name": "jah-researcher",
+  "version": "1.0.0",
+  "description": "A research subagent: give it one question, get back a cited brief with Findings, Contradictions and Open questions, each claim checked against two sources.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "agent",
+    "subagent",
+    "citations",
+    "market-research"
+  ]
+}

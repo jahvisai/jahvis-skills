@@ -1,0 +1,23 @@
+name: Skill problem
+description: A skill did not do what its page says.
+labels: [bug]
+body:
+  - type: input
+    id: skill
+    attributes: { label: Which skill?, placeholder: jah-secrets-workflow }
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options: [Copied into ~/.claude/skills, Copied into a project .claude/skills, Plugin install]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste the prompt you used. Never paste an API key or private data.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Claude Code version, placeholder: run claude --version }

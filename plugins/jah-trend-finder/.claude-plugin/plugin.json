@@ -1,0 +1,18 @@
+{
+  "name": "jah-trend-finder",
+  "version": "1.0.0",
+  "description": "Search GitHub Trending, the news and X live, score every result against 8 viral content types, and get a ranked Top 10 of topics to post today. No paid keys.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "content",
+    "trends",
+    "research",
+    "ideas",
+    "social-media"
+  ]
+}

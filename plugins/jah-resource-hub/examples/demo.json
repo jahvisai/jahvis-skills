@@ -1,0 +1,14 @@
+{
+  "title": "jah-resource-hub",
+  "prompt": "/jah-resource-hub Add my invoice reminder bot to the catalog with a one-line summary and its funnel stage. Then rebuild the catalog book and show me the new entry.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(catalog.py list)"},
+    {"kind": "ok", "text": "No close match in the catalog. Adding a new item."},
+    {"kind": "tool", "text": "Bash(catalog.py add --title \"Invoice reminder bot\" --type kit --category Sales --stage built)"},
+    {"kind": "file", "text": "Updated ~/resource-hub/catalog.json: added invoice-reminder-bot (draft, stage built)"},
+    {"kind": "tool", "text": "Bash(catalog.py build)"},
+    {"kind": "file", "text": "Wrote ~/resource-hub/catalog.html: 6 items in 4 categories"},
+    {"kind": "text", "text": "Your entry is under Sales: \"Sends polite payment reminders after an invoice is due.\""},
+    {"kind": "warn", "text": "It starts as draft. Tell me when it is done and I will set it to current."}
+  ]
+}

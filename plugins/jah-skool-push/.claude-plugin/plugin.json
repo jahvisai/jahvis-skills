@@ -1,0 +1,18 @@
+{
+  "name": "jah-skool-push",
+  "version": "1.0.0",
+  "description": "Update a live Skool lesson from your LESSON.md file: read the live page, show every change, then edit the lesson in your browser after you say go.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "skool",
+    "community",
+    "lessons",
+    "course",
+    "browser"
+  ]
+}

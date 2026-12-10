@@ -1,0 +1,18 @@
+{
+  "name": "jah-hook-engine",
+  "version": "1.0.0",
+  "description": "Turn one content idea into scored angles, a menu of 4-layer hooks and a beat-sheet script, saved as one markdown file you own.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "scripts",
+    "content",
+    "short-form",
+    "ideas"
+  ]
+}

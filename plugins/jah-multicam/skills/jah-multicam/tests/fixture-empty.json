@@ -1,0 +1,10 @@
+{
+  "clips": [
+    {
+      "clip": "silence.mp4",
+      "path": "tests/silence.mp4",
+      "duration": 2.0,
+      "words": []
+    }
+  ]
+}

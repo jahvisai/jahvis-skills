@@ -1,0 +1,15 @@
+{
+  "title": "jah-finish",
+  "prompt": "/jah-finish Polish outputs/reel-04.mp4. The price card covers 20.0s to 24.5s.",
+  "lines": [
+    {"kind": "file", "text": "Wrote occupied.json: 1 covered span (20.0s to 24.5s)"},
+    {"kind": "tool", "text": "Bash(python3 scripts/punch_policy.py reel-04.mp4 transcript/cuts.json reel-04-zoom.mp4 --occupied occupied.json)"},
+    {"kind": "text", "text": "Hook zoom in on shot 1, 6 punches, bookend on the final shot. Edge 21.3s skipped: the graphic covers it."},
+    {"kind": "ok", "text": "Frame count check: in=1380 out=1380 PASS"},
+    {"kind": "tool", "text": "Bash(python3 scripts/hook_rise.py reel-04-zoom.mp4 transcript/words.json step2.mp4 --cuts transcript/cuts.json)"},
+    {"kind": "ok", "text": "Riser peak on the first word at 0.42s, mixed at -12dB"},
+    {"kind": "tool", "text": "Bash(python3 scripts/sfx_bed.py step2.mp4 cues.json reel-04-finished.mp4)"},
+    {"kind": "ok", "text": "8 cues placed under the voice, true peak -1.4 dBTP"},
+    {"kind": "file", "text": "Saved outputs/reel-04-finished.mp4. Next: captions, then /jah-video-qc"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "jah-storefront-publisher",
+  "prompt": "/jah-storefront-publisher Draft the product page for my Invoice Reminder Kit at the price I give you: 27. Do not publish. Show me the page and wait for my OK.",
+  "lines": [
+    {"kind": "tool", "text": "Read(~/.claude/storefront.json)"},
+    {"kind": "ok", "text": "Store platform: Stan Store (saved on first run)"},
+    {"kind": "tool", "text": "Browser: store admin, add product, digital download"},
+    {"kind": "text", "text": "Please pick products/invoice-kit/invoice-reminder-kit.zip in the file window."},
+    {"kind": "tool", "text": "Browser: fill title, description, price 27, save as draft"},
+    {"kind": "file", "text": "Draft page: Invoice Reminder Kit, $27, store checkout, delivery email on"},
+    {"kind": "file", "text": "Wrote ~/storefront-runs/2026-12-09-invoice-reminder-kit.md"},
+    {"kind": "warn", "text": "Not live. Reply go to publish this page."}
+  ]
+}

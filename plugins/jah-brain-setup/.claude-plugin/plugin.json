@@ -1,0 +1,18 @@
+{
+  "name": "jah-brain-setup",
+  "version": "1.0.0",
+  "description": "Build a linked notes wiki inside your Obsidian vault, then check its health any time with one command.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "second-brain",
+    "obsidian",
+    "wiki",
+    "notes",
+    "knowledge"
+  ]
+}

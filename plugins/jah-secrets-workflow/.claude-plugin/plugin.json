@@ -1,0 +1,17 @@
+{
+  "name": "jah-secrets-workflow",
+  "version": "1.0.0",
+  "description": "Add, find and test API keys by name, so a key value never lands in chat, git or a screen recording.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "secrets",
+    "api-keys",
+    "env",
+    "security"
+  ]
+}

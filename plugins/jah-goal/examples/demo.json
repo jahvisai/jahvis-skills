@@ -1,0 +1,13 @@
+{
+  "title": "jah-goal",
+  "prompt": "/jah-goal Get past customers back for spring: send them a seasonal offer email.",
+  "lines": [
+    {"kind": "tool", "text": "Glob(.planning/GOAL-*.md, HANDOFF.md, lessons.md)"},
+    {"kind": "text", "text": "No earlier decision found."},
+    {"kind": "file", "text": "Wrote .planning/GOAL-spring-winback.md"},
+    {"kind": "code", "text": "Goal: past customers get one spring offer email and can book from it."},
+    {"kind": "text", "text": "4 Done rows, each with a check. Non-goal: no new email tool, no paid ads."},
+    {"kind": "warn", "text": "Your decision: the discount. Default: 10 percent off the first spring visit."},
+    {"kind": "ok", "text": "Starting with row 1 once you confirm the discount."}
+  ]
+}

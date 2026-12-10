@@ -1,0 +1,13 @@
+{
+  "title": "jah-parallel",
+  "prompt": "/jah-parallel status",
+  "lines": [
+    {"kind": "tool", "text": "Bash(jah-parallel status)"},
+    {"kind": "text", "text": "task1-fix-the-booking-bug: 2 new commits, 0 unsaved"},
+    {"kind": "warn", "text": "task2-write-the-pricing-page: 1 new commit, 3 unsaved files. Commit them in that session."},
+    {"kind": "tool", "text": "Bash(jah-parallel land task1-fix-the-booking-bug)"},
+    {"kind": "ok", "text": "checks passed (npx tsc --noEmit)"},
+    {"kind": "ok", "text": "merged into main, pushed"},
+    {"kind": "ok", "text": "Done. The work is now in coaching-site, the folder you actually open."}
+  ]
+}

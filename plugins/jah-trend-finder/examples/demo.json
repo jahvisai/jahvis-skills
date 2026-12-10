@@ -1,0 +1,16 @@
+{
+  "title": "jah-trend-finder",
+  "prompt": "/jah-trend-finder",
+  "lines": [
+    {"kind": "tool", "text": "Read(research-logs/2026-12-08.md)"},
+    {"kind": "ok", "text": "6 topics from the last 2 days will be skipped as repeats"},
+    {"kind": "tool", "text": "WebFetch(github.com/trending?since=daily)"},
+    {"kind": "tool", "text": "WebSearch(fitness coaching news today)"},
+    {"kind": "tool", "text": "WebSearch(site:x.com \"I built\" fitness app)"},
+    {"kind": "text", "text": "Read and scored 41 candidates. 8 cleared the bar."},
+    {"kind": "code", "text": "1. Open-source workout tracker hits 4k stars in a day | 8/10 | Free Tool"},
+    {"kind": "code", "text": "2. Smartwatch maker adds AI recovery coach | 7/10 | Company Dropped X"},
+    {"kind": "file", "text": "Saved research-logs/2026-12-09.md (Top 8, skips, sources checked)"},
+    {"kind": "warn", "text": "Pool was thin today: 8 made the cut, not 10"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "jah-element-grab",
+  "version": "1.0.0",
+  "description": "Captures one element on a web page (markup, real CSS, cropped screenshot) and writes a paste-ready prompt another Claude session can fix it from.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "frontend",
+    "css",
+    "chrome-devtools",
+    "ui",
+    "handoff"
+  ]
+}

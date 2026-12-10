@@ -1,0 +1,23 @@
+{
+  "clips": [
+    {
+      "clip": "fixture.mp4",
+      "path": "tests/fixture.mp4",
+      "duration": 5.8,
+      "words": [
+        { "w": "Never", "start": 0.10, "end": 0.35, "prob": 0.90 },
+        { "w": "skip", "start": 0.40, "end": 0.65, "prob": 0.88 },
+        { "w": "your", "start": 0.70, "end": 0.90, "prob": 0.85 },
+        { "w": "follow", "start": 0.95, "end": 1.20, "prob": 0.87 },
+        { "w": "-ups", "start": 1.20, "end": 1.45, "prob": 0.80 },
+        { "w": "again.", "start": 1.90, "end": 2.20, "prob": 0.86 },
+        { "w": "That", "start": 2.70, "end": 2.90, "prob": 0.84 },
+        { "w": "kills", "start": 2.95, "end": 3.20, "prob": 0.89 },
+        { "w": "deals.", "start": 3.25, "end": 3.60, "prob": 0.83 },
+        { "w": "Fix", "start": 4.50, "end": 4.70, "prob": 0.91 },
+        { "w": "it", "start": 4.75, "end": 4.85, "prob": 0.79 },
+        { "w": "today.", "start": 4.90, "end": 5.30, "prob": 0.88 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "jah-browser",
+  "version": "1.0.0",
+  "description": "Runs browser tasks through Playwright MCP or Claude in Chrome with the right signed-in identity, so your accounts and client accounts never mix.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "browser",
+    "playwright",
+    "automation",
+    "clients"
+  ]
+}

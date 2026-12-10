@@ -1,0 +1,18 @@
+{
+  "name": "jah-film",
+  "version": "1.0.0",
+  "description": "Get ready to film a lesson in one command: audit the lesson, rehearse the student path in a sandbox, prep your Mac, open the set and get a ready-or-not note.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "recording",
+    "tutorial",
+    "loom",
+    "course"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "jah-multicam",
+  "version": "1.0.0",
+  "description": "Turns a short span of one talking-head take into a multi-camera clip with hard cuts on the speech beats, using Higgsfield gemini_omni.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "multicam",
+    "higgsfield",
+    "editing"
+  ]
+}

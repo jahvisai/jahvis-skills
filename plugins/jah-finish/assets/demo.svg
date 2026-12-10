@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="434" viewBox="0 0 860 434" role="img" aria-label="Example Claude Code session: jah-finish">
+<rect x="0.5" y="0.5" width="859" height="433" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<path d="M1 13a12 12 0 0 1 12-12h834a12 12 0 0 1 12 12v23H1z" fill="#1b1e24"/>
+<circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+<text x="430.0" y="24" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#8a909c">Claude Code  ·  jah-finish</text>
+<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-finish Polish outputs/reel-04.mp4. The price card covers 20.0s to 24.5s.</text>
+<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">→ Wrote occupied.json: 1 covered span (20.0s to 24.5s)</text>
+<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/punch_policy.py reel-04.mp4 transcript/cuts.json reel-04-zoom.mp4</text>
+<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">  --occupied occupied.json)</text>
+<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Hook zoom in on shot 1, 6 punches, bookend on the final shot. Edge 21.3s skipped: the</text>
+<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">  graphic covers it.</text>
+<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Frame count check: in=1380 out=1380 PASS</text>
+<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/hook_rise.py reel-04-zoom.mp4 transcript/words.json step2.mp4 --cuts</text>
+<text x="28" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">  transcript/cuts.json)</text>
+<text x="28" y="292" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Riser peak on the first word at 0.42s, mixed at -12dB</text>
+<text x="28" y="314" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/sfx_bed.py step2.mp4 cues.json reel-04-finished.mp4)</text>
+<text x="28" y="336" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ 8 cues placed under the voice, true peak -1.4 dBTP</text>
+<text x="28" y="358" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">→ Saved outputs/reel-04-finished.mp4. Next: captions, then /jah-video-qc</text>
+<text x="832" y="420" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
+</svg>

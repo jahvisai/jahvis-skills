@@ -1,0 +1,6 @@
+DURATION: 2.00
+LANGUAGE: unknown
+NO_SPEECH: true
+NAIVE_CUTS (evenly spaced fallback, no speech to anchor on):
+  0.4
+  0.8

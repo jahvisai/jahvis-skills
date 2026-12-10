@@ -1,0 +1,14 @@
+{
+  "title": "jah-demo-mode",
+  "prompt": "/jah-demo-mode client-onboarding",
+  "lines": [
+    {"kind": "tool", "text": "Read(demo-studio/runs/client-onboarding/RUN-CARD.md)"},
+    {"kind": "ok", "text": "Ready for client-onboarding."},
+    {"kind": "text", "text": "Beat 1: I am creating the welcome email draft now."},
+    {"kind": "tool", "text": "Write(drafts/welcome-email.md)"},
+    {"kind": "text", "text": "The draft is saved. Next, the intake form."},
+    {"kind": "text", "text": "This takes a couple of minutes. Good moment for the finished example."},
+    {"kind": "file", "text": "Noted for later: demo-studio/runs/client-onboarding/POST-RECORDING.md"},
+    {"kind": "ok", "text": "Done. Both pieces are ready."}
+  ]
+}

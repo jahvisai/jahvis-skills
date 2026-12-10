@@ -1,0 +1,18 @@
+{
+  "name": "jah-new-project",
+  "version": "1.0.0",
+  "description": "Start every new project from one template: AGENTS.md facts, a thin CLAUDE.md, lessons.md, .claude folders and git, after a short interview.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "scaffold",
+    "project",
+    "template",
+    "agents-md",
+    "claude-md"
+  ]
+}

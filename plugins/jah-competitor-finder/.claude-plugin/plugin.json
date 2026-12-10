@@ -1,0 +1,18 @@
+{
+  "name": "jah-competitor-finder",
+  "version": "1.0.0",
+  "description": "Find new Instagram competitors in your niche, skip the ones you already track, and add only the ones you approve to your Supabase watchlist.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "competitors",
+    "instagram",
+    "research",
+    "supabase",
+    "watchlist"
+  ]
+}

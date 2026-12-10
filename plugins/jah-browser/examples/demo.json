@@ -1,0 +1,14 @@
+{
+  "title": "jah-browser",
+  "prompt": "/jah-browser Open Acme's ads dashboard and tell me yesterday's spend. Read only, change nothing.",
+  "lines": [
+    {"kind": "tool", "text": "Read(references/identities.md)"},
+    {"kind": "ok", "text": "Using identity: acme (client), tool: Playwright MCP server playwright-acme"},
+    {"kind": "tool", "text": "playwright-acme: browser_navigate(ads dashboard)"},
+    {"kind": "tool", "text": "playwright-acme: browser_snapshot()"},
+    {"kind": "ok", "text": "Signed-in account on the page: Acme Co. Matches the identity."},
+    {"kind": "text", "text": "Yesterday's spend was $412.80 across 3 campaigns."},
+    {"kind": "file", "text": "Saved screenshots/acme-ads-2026-12-09.png"},
+    {"kind": "tool", "text": "playwright-acme: browser_close()"}
+  ]
+}

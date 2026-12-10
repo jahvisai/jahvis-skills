@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1000" height="300" fill="#0f172a"/>
+  <text x="30" y="38" fill="#e2e8f0" font-size="20" font-weight="bold">One take, five virtual camera shots (7.8s span)</text>
+  <g font-size="13" fill="#cbd5e1">
+    <!-- shot frames -->
+    <g transform="translate(30,60)">
+      <rect width="170" height="150" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+      <circle cx="85" cy="70" r="26" fill="#64748b"/><rect x="45" y="100" width="80" height="50" rx="20" fill="#64748b"/>
+      <text x="10" y="175">0.0s Original camera</text>
+    </g>
+    <g transform="translate(222,60)">
+      <rect width="170" height="150" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+      <ellipse cx="70" cy="70" rx="18" ry="26" fill="#64748b"/><rect x="45" y="100" width="55" height="50" rx="18" fill="#64748b"/>
+      <text x="10" y="175">1.1s Left profile</text>
+    </g>
+    <g transform="translate(414,60)">
+      <rect width="170" height="150" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+      <circle cx="85" cy="95" r="22" fill="#64748b"/><rect x="60" y="118" width="50" height="32" rx="14" fill="#64748b"/>
+      <text x="10" y="175">2.9s High angle</text>
+    </g>
+    <g transform="translate(606,60)">
+      <rect width="170" height="150" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+      <circle cx="85" cy="78" r="58" fill="#64748b"/>
+      <text x="10" y="175">4.6s Close-up</text>
+    </g>
+    <g transform="translate(798,60)">
+      <rect width="170" height="150" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+      <circle cx="85" cy="70" r="26" fill="#64748b"/><rect x="45" y="100" width="80" height="50" rx="20" fill="#64748b"/>
+      <text x="10" y="175">6.4s Back to original</text>
+    </g>
+  </g>
+  <text x="30" y="282" fill="#94a3b8" font-size="13">Same face, room, voice and lip sync in every shot. Only the camera position changes, with hard cuts on the speech beats.</text>
+</svg>

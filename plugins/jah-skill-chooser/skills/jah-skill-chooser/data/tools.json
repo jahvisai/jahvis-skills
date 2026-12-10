@@ -1,0 +1,4500 @@
+{
+ "course": "Skills & MCPs Library",
+ "built_from": "Skills & MCPs course lesson map, 2026-12-09",
+ "tools": [
+  {
+   "name": "claude",
+   "kind": "cli",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.2",
+   "lesson_title": "claude: How Skills, MCPs, Plugins and CLIs Load",
+   "what": "Explains how skills, plugins, MCPs and CLIs each load.",
+   "when": "a tool is missing, dead, or in the wrong place.",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Claude plan",
+    "terminal"
+   ],
+   "install": "npm install -g @anthropic-ai/claude-code@latest",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "skill-creator",
+   "kind": "skill",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.3",
+   "lesson_title": "skill-creator: Build and Clean Up Your Own Skills",
+   "what": "Builds new skills and trims bloated CLAUDE.md files.",
+   "when": "you repeat a job weekly or your CLAUDE.md has grown long.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Download skill-creator.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "find-skills",
+   "kind": "skill",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.4",
+   "lesson_title": "find-skills: Search for a Skill Before Building",
+   "what": "Searches the open skills library from inside Claude Code.",
+   "when": "you wonder if a skill already exists for your job.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js"
+   ],
+   "install": "npx skills add vercel-labs/skills",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "research"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-repo-intake",
+   "kind": "skill",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.5",
+   "lesson_title": "jah-repo-intake: Vet a GitHub Repo Before Using It",
+   "what": "Reads a GitHub repo and gives a plain safety verdict.",
+   "when": "someone sends you a repo or skill link to install.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Git",
+    "repo link"
+   ],
+   "install": "Ask Claude to install the jah-repo-intake skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-repo-intake/skills/jah-repo-intake) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "research"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "superpowers",
+   "kind": "plugin",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.6",
+   "lesson_title": "superpowers: Teach Claude a Safer Way to Build",
+   "what": "Makes Claude plan, test and verify before it builds.",
+   "when": "you want Claude to ask questions and plan before coding.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "planning"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "ecc",
+   "kind": "plugin",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.7",
+   "lesson_title": "ecc: Ready-Made Reviewer and Workflow Agents",
+   "what": "Adds dozens of ready-made reviewer and workflow agents.",
+   "when": "you want ready-made reviewer agents instead of building your own.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add https://github.com/affaan-m/ECC then claude plugin install ecc@ecc",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "gsd",
+   "kind": "plugin",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.8",
+   "lesson_title": "gsd: Plan Big Projects in Phases",
+   "what": "Splits a big project into phases with the plan saved in files.",
+   "when": "one project will run across many sessions or weeks.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js"
+   ],
+   "install": "npx @opengsd/gsd-core@latest",
+   "comfort": "advanced",
+   "goals": [
+    "planning",
+    "coding"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "document-skills",
+   "kind": "plugin",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.9",
+   "lesson_title": "document-skills: Word, Excel, PowerPoint, PDF",
+   "what": "Lets Claude make Word, Excel, PowerPoint and PDF files.",
+   "when": "you need real office files, not just text.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add anthropics/skills then claude plugin install document-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "frontend-design",
+   "kind": "plugin",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.10",
+   "lesson_title": "frontend-design: Web Pages That Don't Look Generic",
+   "what": "Makes Claude build pages with a distinct design.",
+   "when": "you want a page that does not look like default AI output.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin install frontend-design@claude-plugins-official",
+   "comfort": "beginner",
+   "goals": [
+    "websites",
+    "coding"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "project-artifact",
+   "kind": "plugin",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.11",
+   "lesson_title": "project-artifact: A Self-Updating Status Page",
+   "what": "Publishes a living project status page at one link.",
+   "when": "a client keeps asking where the project stands.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "claude.ai account"
+   ],
+   "install": "claude plugin install project-artifact@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "planning"
+   ],
+   "business": [
+    "agency",
+    "consultant",
+    "local-service"
+   ]
+  },
+  {
+   "name": "jah-systems-audit",
+   "kind": "skill",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.12",
+   "lesson_title": "jah-systems-audit: Audit or Start a Rules Folder",
+   "what": "Starts or audits a topic's rules folder with research and lessons.",
+   "when": "your rules for a repeat job are missing or out of date.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a topic to audit"
+   ],
+   "install": "Ask Claude to install the jah-systems-audit skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-systems-audit/skills/jah-systems-audit) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "planning"
+   ],
+   "business": [
+    "agency",
+    "consultant"
+   ]
+  },
+  {
+   "name": "cleanup",
+   "kind": "command",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.13",
+   "lesson_title": "cleanup: Weekly Audit of Bloated Project Files",
+   "what": "Weekly audit of project files for bloat and broken links.",
+   "when": "your project folders feel bloated or out of date.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Paste the lesson prompt so Claude writes ~/.claude/commands/cleanup.md",
+   "comfort": "beginner",
+   "goals": [
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-secrets-workflow",
+   "kind": "skill",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.14",
+   "lesson_title": "jah-secrets-workflow: Add API Keys Without Leaks",
+   "what": "Adds, finds and tests API keys without showing them.",
+   "when": "you add or hunt for an API key and want it safe.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a project .env file"
+   ],
+   "install": "Ask Claude to install the jah-secrets-workflow skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-secrets-workflow/skills/jah-secrets-workflow) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "operations",
+    "automation"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-new-project",
+   "kind": "skill",
+   "chapter": "10.1",
+   "chapter_title": "Claude Code Operations",
+   "lesson_id": "10.1.15",
+   "lesson_title": "jah-new-project: Start Every Project the Same Way",
+   "what": "Builds a new project folder from one template.",
+   "when": "you start a project and want the same setup every time.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Git"
+   ],
+   "install": "Ask Claude to install the jah-new-project skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-new-project/skills/jah-new-project) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-parallel",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.2",
+   "lesson_title": "jah-parallel: Run Several Sessions on One Project",
+   "what": "Runs several Claude sessions on one project and merges them back",
+   "when": "two or more jobs edit different files in the same project",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Git"
+   ],
+   "install": "Ask Claude to install the jah-parallel skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-parallel/skills/jah-parallel) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "agency",
+    "saas",
+    "consultant"
+   ]
+  },
+  {
+   "name": "jah-adhd",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.3",
+   "lesson_title": "jah-adhd: Get the Answer First, Every Reply",
+   "what": "Shapes replies: answer first, numbered steps, one next action",
+   "when": "replies are too long or bury the answer",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-adhd skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-adhd/skills/jah-adhd) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "operations",
+    "planning"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "verification-before-completion",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.4",
+   "lesson_title": "verification-before-completion: Prove It Is Done",
+   "what": "Makes Claude prove work with a command before saying done",
+   "when": "you are about to claim work is done without running the proof",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "worktrees",
+   "kind": "cli",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.5",
+   "lesson_title": "Worktrees: Run Two Sessions Without Collisions",
+   "what": "Gives each Claude session its own copy of the project",
+   "when": "two Claude sessions must work on one project at once",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Git",
+    "a project with one commit"
+   ],
+   "install": "Built into Claude Code: claude --worktree <name>",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "agency",
+    "saas",
+    "consultant"
+   ]
+  },
+  {
+   "name": "jah-codex-review",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.6",
+   "lesson_title": "jah-codex-review: A Second AI Checks Big Changes",
+   "what": "A second AI (Codex) reviews your change read-only",
+   "when": "a diff is large or touches payments and needs a second model",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Git",
+    "Node.js",
+    "Codex CLI",
+    "ChatGPT plan"
+   ],
+   "install": "npm install -g @openai/codex, then codex login; ask Claude to install the jah-codex-review skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-codex-review/skills/jah-codex-review) into ~/.claude/skills/",
+   "comfort": "advanced",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "ecommerce",
+    "saas",
+    "agency"
+   ]
+  },
+  {
+   "name": "code-review",
+   "kind": "cli",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.7",
+   "lesson_title": "code-review: Find Bugs Before You Ship",
+   "what": "Reviews your current changes for real bugs",
+   "when": "you changed code and want bugs found before shipping",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a git change"
+   ],
+   "install": "Built into Claude Code: type /code-review",
+   "comfort": "beginner",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "simplify",
+   "kind": "cli",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.8",
+   "lesson_title": "simplify: Clean Up Code After It Works",
+   "what": "Cleans up repeated or needless code in your changes",
+   "when": "your code works but feels messy or repeated",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a git change"
+   ],
+   "install": "Built into Claude Code: type /simplify",
+   "comfort": "beginner",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "jah-goal",
+   "kind": "command",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.9",
+   "lesson_title": "jah-goal: Turn a Vague Ask Into a Written Goal",
+   "what": "Turns a vague ask into a written, checkable goal file",
+   "when": "an ask is big or vague and needs a contract first",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-goal skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-goal/skills/jah-goal) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "planning",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "coach",
+    "local-service"
+   ]
+  },
+  {
+   "name": "brainstorming",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.10",
+   "lesson_title": "brainstorming: Work Out What to Build First",
+   "what": "Asks questions and compares approaches before any build",
+   "when": "an idea is still fuzzy and you do not want a guess built",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "beginner",
+   "goals": [
+    "planning",
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "writing-plans",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.11",
+   "lesson_title": "writing-plans: Turn a Spec Into Step-by-Step Tasks",
+   "what": "Turns a spec into small, checkable build tasks",
+   "when": "you have a spec for a multi-step task and no plan yet",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "planning",
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "jah-plan-delegate-review",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.12",
+   "lesson_title": "jah-plan-delegate-review: Plan, Delegate, Check",
+   "what": "Plans a task, delegates the build to a helper agent, then reviews",
+   "when": "a coding task is non-trivial and needs a plan and a check",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "jah-executor subagent"
+   ],
+   "install": "Ask Claude to install the jah-plan-delegate-review skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-plan-delegate-review/skills/jah-plan-delegate-review) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "planning"
+   ],
+   "business": [
+    "agency",
+    "saas",
+    "consultant"
+   ]
+  },
+  {
+   "name": "jah-task-runner",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.13",
+   "lesson_title": "jah-task-runner: Finish Build Tasks the Same Way",
+   "what": "Runs a task: plan, build, real check, commit, report",
+   "when": "a task must finish end to end with proof and a saved commit",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Git"
+   ],
+   "install": "Ask Claude to install the jah-task-runner skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-task-runner/skills/jah-task-runner) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "agency",
+    "saas",
+    "local-service"
+   ]
+  },
+  {
+   "name": "m2c1",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.14",
+   "lesson_title": "m2c1: Build a Whole App With Planning Agents",
+   "what": "Builds a whole app from a brain dump with planning agents",
+   "when": "you are starting a brand-new project, not one task",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Playwright MCP",
+    "m2c1.zip"
+   ],
+   "install": "claude mcp add --scope user playwright npx @playwright/mcp@latest; unzip m2c1.zip into ~/.claude/skills/",
+   "comfort": "advanced",
+   "goals": [
+    "coding",
+    "planning",
+    "automation"
+   ],
+   "business": [
+    "agency",
+    "saas",
+    "creator"
+   ]
+  },
+  {
+   "name": "systematic-debugging",
+   "kind": "skill",
+   "chapter": "10.2",
+   "chapter_title": "Claude Code Best Practices",
+   "lesson_id": "10.2.15",
+   "lesson_title": "systematic-debugging: Find the Cause, Then Fix",
+   "what": "Finds the root cause of a bug before any fix",
+   "when": "you hit a bug or failing test and want a method, not guesses",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "ecommerce",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-brain-setup",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.2",
+   "lesson_title": "jah-brain-setup: Set Up Your Second Brain Wiki",
+   "what": "Builds a linked notes wiki in your vault.",
+   "when": "you start a second brain",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Obsidian vault",
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-brain-setup skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-brain-setup/skills/jah-brain-setup) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "memory",
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-brain-ingest",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.3",
+   "lesson_title": "jah-brain-ingest: File Any Source Into Your Wiki",
+   "what": "Files any source into your wiki as linked pages.",
+   "when": "you have an article, transcript or link to keep",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "jah-brain-setup"
+   ],
+   "install": "Ask Claude to install the jah-brain-ingest skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-brain-ingest/skills/jah-brain-ingest) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "memory",
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-brain-ask",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.4",
+   "lesson_title": "jah-brain-ask: Ask Questions of Your Own Notes",
+   "what": "Answers questions from your own notes with citations.",
+   "when": "you want an answer from your own notes",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "jah-brain-setup"
+   ],
+   "install": "Ask Claude to install the jah-brain-ask skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-brain-ask/skills/jah-brain-ask) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "memory",
+    "research"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-brain-daily",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.5",
+   "lesson_title": "jah-brain-daily: Sort Overnight Drops Each Morning",
+   "what": "Sorts overnight drops into a daily note and filing plan.",
+   "when": "it is morning and you want drops triaged",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "jah-brain-setup"
+   ],
+   "install": "Ask Claude to install the jah-brain-daily skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-brain-daily/skills/jah-brain-daily) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "memory",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-brain-lint",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.6",
+   "lesson_title": "jah-brain-lint: Check Your Wiki for Broken Links",
+   "what": "Checks the wiki for broken links, orphans and stale claims.",
+   "when": "you added about ten sources",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "jah-brain-setup"
+   ],
+   "install": "Ask Claude to install the jah-brain-lint skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-brain-lint/skills/jah-brain-lint) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "memory",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "consolidate-memory",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.7",
+   "lesson_title": "consolidate-memory: Tidy Claude's Saved Memory",
+   "what": "Tidies Claude's saved memory notes.",
+   "when": "memory has duplicates or old dates",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude memory"
+   ],
+   "install": "Built in; nothing to install",
+   "comfort": "beginner",
+   "goals": [
+    "memory"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "import-memory",
+   "kind": "skill",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.8",
+   "lesson_title": "import-memory: Move Memory From Another AI",
+   "what": "Imports memory from another AI into Claude.",
+   "when": "you are switching from another assistant",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Memory export"
+   ],
+   "install": "Built in; nothing to install",
+   "comfort": "beginner",
+   "goals": [
+    "memory"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "memory",
+   "kind": "mcp",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.9",
+   "lesson_title": "memory: A Knowledge Graph Claude Remembers",
+   "what": "Knowledge graph MCP Claude queries across sessions.",
+   "when": "you track people and links across sessions",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js"
+   ],
+   "install": "claude mcp add --scope user memory -- npx -y @modelcontextprotocol/server-memory",
+   "comfort": "intermediate",
+   "goals": [
+    "memory",
+    "automation"
+   ],
+   "business": [
+    "consultant",
+    "agency"
+   ]
+  },
+  {
+   "name": "context7",
+   "kind": "mcp",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.10",
+   "lesson_title": "context7: Current Docs for Any Library",
+   "what": "Fetches current, version-matched library docs.",
+   "when": "Claude writes code for an old library version",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Context7 sign-in"
+   ],
+   "install": "npx ctx7 setup --claude",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "research"
+   ],
+   "business": [
+    "saas",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "summarize",
+   "kind": "command",
+   "chapter": "10.3",
+   "chapter_title": "Memory & Knowledge",
+   "lesson_id": "10.3.11",
+   "lesson_title": "summarize: One-Prompt Summary of Any Link",
+   "what": "Structured summary of any link or text.",
+   "when": "you face a long article or document",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to create ~/.claude/commands/summarize.md",
+   "comfort": "beginner",
+   "goals": [
+    "research",
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-competitor-finder",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.2",
+   "lesson_title": "jah-competitor-finder: Find Instagram Competitors",
+   "what": "Finds new Instagram competitors, dedupes, adds after approval",
+   "when": "You want new Instagram competitors discovered against your tracked list",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Supabase project",
+    "python3",
+    ".env keys"
+   ],
+   "install": "Ask Claude to install the jah-competitor-finder skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-competitor-finder/skills/jah-competitor-finder) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "content"
+   ],
+   "business": [
+    "agency",
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "jah-competitor-research",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.3",
+   "lesson_title": "jah-competitor-research: Find Breakout Videos",
+   "what": "Scores breakout competitor videos and explains the packaging",
+   "when": "You want deep YouTube or Instagram competitor research with breakout scoring",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Supabase accounts table",
+    "yt-dlp",
+    ".env keys"
+   ],
+   "install": "Ask Claude to install the jah-competitor-research skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-competitor-research/skills/jah-competitor-research) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "content",
+    "video"
+   ],
+   "business": [
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "competitor-research",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.4",
+   "lesson_title": "competitor-research: Build a Competitor Database",
+   "what": "Builds an ad competitor database from a niche",
+   "when": "You're starting from zero and need a full competitor list with ad links",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Supabase",
+    "Apify token"
+   ],
+   "install": "Download competitor-research.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "ads"
+   ],
+   "business": [
+    "ecommerce",
+    "agency"
+   ]
+  },
+  {
+   "name": "competitor-analyst",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.5",
+   "lesson_title": "competitor-analyst: Pull Out Rivals' Top Openers",
+   "what": "Finds competitors' winning openers, structures and topics",
+   "when": "You want a competitor's top hooks and topics pulled out of saved data",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Supabase MCP",
+    "saved competitor posts"
+   ],
+   "install": "Download competitor-analyst.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "Exa",
+   "kind": "mcp",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.6",
+   "lesson_title": "Exa: Search the Web by Meaning",
+   "what": "Searches the web by meaning and returns page text",
+   "when": "You have no URL yet and want AI-native search",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Exa API key"
+   ],
+   "install": "Create a key at exa.ai, put EXA_API_KEY in .env, check with the curl status test",
+   "comfort": "beginner",
+   "goals": [
+    "research"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "firecrawl",
+   "kind": "cli",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.7",
+   "lesson_title": "firecrawl: Turn Any Web Page Into Clean Text",
+   "what": "Turns any URL into clean markdown via the CLI",
+   "when": "You have the URL and need clean page text",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Firecrawl account"
+   ],
+   "install": "npx -y firecrawl-cli@latest init -y --browser",
+   "comfort": "beginner",
+   "goals": [
+    "research",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "apify",
+   "kind": "cli",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.8",
+   "lesson_title": "apify: Run Ready-Made Scrapers From Terminal",
+   "what": "Runs Apify scraper Actors from the terminal",
+   "when": "The target is a named platform like Maps, Instagram or TikTok",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Apify account"
+   ],
+   "install": "npm install -g apify-cli, then apify login",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "sales"
+   ],
+   "business": [
+    "local-service",
+    "ecommerce",
+    "agency"
+   ]
+  },
+  {
+   "name": "apify-ultimate-scraper",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.9",
+   "lesson_title": "apify-ultimate-scraper: Scrape Instagram, TikTok",
+   "what": "Picks and runs the right Apify scraper for any platform",
+   "when": "You need structured data from Instagram, TikTok or Maps that Claude can't read",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Apify CLI signed in"
+   ],
+   "install": "npx skills add apify/agent-skills",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "sales"
+   ],
+   "business": [
+    "ecommerce",
+    "agency",
+    "local-service"
+   ]
+  },
+  {
+   "name": "brightdata-plugin",
+   "kind": "plugin",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.10",
+   "lesson_title": "brightdata-plugin: Scrape Sites That Block You",
+   "what": "Scrapes bot-blocked sites through Bright Data",
+   "when": "A site blocks scraping and you need unblocked extraction",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Bright Data account",
+    "Node.js 20+"
+   ],
+   "install": "claude plugin install brightdata-plugin@claude-plugins-official",
+   "comfort": "advanced",
+   "goals": [
+    "research",
+    "sales"
+   ],
+   "business": [
+    "ecommerce",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-trend-finder",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.11",
+   "lesson_title": "jah-trend-finder: Find Today's Trends for Free",
+   "what": "Free ranked Top 10 of fresh topics, no keys",
+   "when": "You want a free morning scan ranked against viral archetypes",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [],
+   "install": "Ask Claude to install the jah-trend-finder skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-trend-finder/skills/jah-trend-finder) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "content",
+    "research"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "any"
+   ]
+  },
+  {
+   "name": "daily-content-researcher",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.12",
+   "lesson_title": "daily-content-researcher: Scan X and Reddit Daily",
+   "what": "Scrapes X, Reddit, GitHub and news live, ranks a Top 10",
+   "when": "The free finder misses a source like X",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Apify token"
+   ],
+   "install": "Download daily-content-researcher.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "research"
+   ],
+   "business": [
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "sandcastles",
+   "kind": "mcp",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.13",
+   "lesson_title": "sandcastles: See Top Videos and Topics",
+   "what": "Channel and video analytics for a creator watchlist",
+   "when": "You want analytics, top openers or topics on creators you track",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Sandcastles account"
+   ],
+   "install": "Settings, Connectors, sandcastles, then check /mcp",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "content",
+    "video"
+   ],
+   "business": [
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "vidIQ",
+   "kind": "mcp",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.14",
+   "lesson_title": "vidIQ: Research YouTube and Instagram Keywords",
+   "what": "YouTube and Instagram keywords, outliers, thumbnail scores",
+   "when": "You want YouTube or Instagram keyword research or thumbnail scoring",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "vidIQ account"
+   ],
+   "install": "claude mcp add --transport http vidiq https://mcp.vidiq.com/mcp",
+   "comfort": "beginner",
+   "goals": [
+    "research",
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "content-analyst",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.15",
+   "lesson_title": "content-analyst: See What Works in Your Content",
+   "what": "Reports what your own posts earned by opener and format",
+   "when": "You want to know what's working in your own content",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Supabase MCP",
+    "analyzed posts"
+   ],
+   "install": "Download content-analyst.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "research"
+   ],
+   "business": [
+    "creator",
+    "agency",
+    "coach"
+   ]
+  },
+  {
+   "name": "jah-researcher",
+   "kind": "agent",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.16",
+   "lesson_title": "jah-researcher: Get One Cited Research Brief",
+   "what": "Returns one cited research brief for one question",
+   "when": "You need one outside question answered with sources",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "firecrawl CLI",
+    "Exa key"
+   ],
+   "install": "Create ~/.claude/agents/researcher.md with the file shown in the lesson",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "planning"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-creator-breakdown",
+   "kind": "skill",
+   "chapter": "10.4",
+   "chapter_title": "Research",
+   "lesson_id": "10.4.17",
+   "lesson_title": "jah-creator-breakdown: Break Down One Creator",
+   "what": "Newsletter-style teardown of how one creator broke out",
+   "when": "You want a teardown of how one creator exploded and monetized",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Sandcastles connector"
+   ],
+   "install": "Install jah-creator-breakdown from its lesson in the JAHVIS AI community",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-carousel",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.2",
+   "lesson_title": "jah-carousel: Carousels, Infographics and Diagrams",
+   "what": "Builds a branded carousel from topic to gated PNGs.",
+   "when": "You want a full carousel with caption, topic to finished slides.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-carousel skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-carousel/skills/jah-carousel) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-hook-engine",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.3",
+   "lesson_title": "jah-hook-engine: One Idea Into Hooks and a Script",
+   "what": "Turns one idea into angles, hooks and a script.",
+   "when": "You have a raw content idea and a blank page.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-hook-engine skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-hook-engine/skills/jah-hook-engine) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "content",
+    "video"
+   ],
+   "business": [
+    "any",
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "jah-hook-machine",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.4",
+   "lesson_title": "jah-hook-machine: Research, Grade, Rewrite Hooks",
+   "what": "Researches, grades and rewrites hooks using Sandcastles data.",
+   "when": "You want your draft hooks graded against what wins now.",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Sandcastles MCP",
+    "Claude Code"
+   ],
+   "install": "claude mcp add --transport http sandcastles <address from Sandcastles docs>, install jah-hook-machine from its lesson in the JAHVIS AI community",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "research"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "agency"
+   ]
+  },
+  {
+   "name": "hook-library",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.5",
+   "lesson_title": "hook-library: Start From a Proven Hook",
+   "what": "Gives proven hook templates with blanks to fill.",
+   "when": "You are writing an opener and want a pattern, not a blank page.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Download hook-library.zip from the lesson, then ask Claude to install it into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-carousel-prescore",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.6",
+   "lesson_title": "jah-carousel-prescore: Score a Carousel Idea First",
+   "what": "Scores a carousel idea against competitor posts before you build.",
+   "when": "You want an idea checked before spending time on slides.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Apify or Bright Data (or manual mode)"
+   ],
+   "install": "Ask Claude to install the jah-carousel-prescore skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-carousel-prescore/skills/jah-carousel-prescore) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "research"
+   ],
+   "business": [
+    "any",
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-diagram",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.7",
+   "lesson_title": "jah-diagram: Draw Clean Diagrams From a Sentence",
+   "what": "Draws flowcharts and system diagrams as one HTML file.",
+   "when": "You need to explain a process or system visually.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-diagram skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-diagram/skills/jah-diagram) into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "content",
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "slideshow",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.8",
+   "lesson_title": "slideshow: Build an Interactive Deck With Claude",
+   "what": "Builds a clickable pitch deck with presenter mode.",
+   "when": "You pitch live and want a navigable deck, not a video.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Claude Code"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "sales"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "consultant"
+   ]
+  },
+  {
+   "name": "repurpose",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.9",
+   "lesson_title": "repurpose: Turn One Script Into Seven Posts",
+   "what": "Turns one finished script into seven platform-native versions.",
+   "when": "You finished one piece and want versions for every platform.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Download repurpose.zip from the lesson, then ask Claude to install it into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "Zernio",
+   "kind": "mcp",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.10",
+   "lesson_title": "Zernio: Schedule Posts From Claude",
+   "what": "Schedules posts and checks results across social accounts.",
+   "when": "You post on several apps and want one request to do it.",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Zernio account"
+   ],
+   "install": "/plugin marketplace add zernio-dev/zernio-claude-plugin, then /plugin install zernio@zernio, then /mcp",
+   "comfort": "beginner",
+   "goals": [
+    "content",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "creator",
+    "local-service"
+   ]
+  },
+  {
+   "name": "content-calendar-manager",
+   "kind": "skill",
+   "chapter": "10.5",
+   "chapter_title": "Content Creation",
+   "lesson_id": "10.5.11",
+   "lesson_title": "content-calendar-manager: Plan the Week's Posts",
+   "what": "Plans the week's posts and flags gaps from your table.",
+   "when": "Your pieces need a weekly schedule, not guesswork.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Supabase pipeline_items table",
+    "Claude Code"
+   ],
+   "install": "Download content-calendar-manager.zip from the lesson, then ask Claude to install it into ~/.claude/skills/",
+   "comfort": "advanced",
+   "goals": [
+    "content",
+    "planning"
+   ],
+   "business": [
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-film",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.2",
+   "lesson_title": "jah-film: Get Ready to Film a Lesson",
+   "what": "Tests the lesson path and preps your Mac before recording",
+   "when": "you are about to record a tutorial and want no surprises",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "screen recorder"
+   ],
+   "install": "Ask Claude to install the jah-film skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-film/skills/jah-film) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "jah-demo-mode",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.3",
+   "lesson_title": "jah-demo-mode: Keep the Recording Calm",
+   "what": "Makes Claude give short, calm replies while you record",
+   "when": "you are recording a Claude Code demo and read replies aloud",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "jah-film run card"
+   ],
+   "install": "Ask Claude to install the jah-demo-mode skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-demo-mode/skills/jah-demo-mode) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "jah-multicam",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.4",
+   "lesson_title": "jah-multicam: Add Camera Angles to One Take",
+   "what": "Makes a multi-angle clip from one short span of a take",
+   "when": "one reel needs a multi-camera look",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Higgsfield account",
+    "Higgsfield CLI",
+    "rough-cut transcript"
+   ],
+   "install": "Ask Claude to install the jah-multicam skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-multicam/skills/jah-multicam) into ~/.claude/skills/; Higgsfield CLI via its install.sh and `higgsfield auth login`",
+   "comfort": "advanced",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator"
+   ]
+  },
+  {
+   "name": "rough-cut",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.5",
+   "lesson_title": "rough-cut: Trim a Raw Clip Fast",
+   "what": "Cuts filler and dead air from raw clips into a tight cut",
+   "when": "you want a raw clip trimmed fast with no captions yet",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Homebrew",
+    "uv",
+    "ffmpeg"
+   ],
+   "install": "Download rough-cut.zip from the lesson, ask Claude to install it into ~/.claude/skills/; brew install uv ffmpeg",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "any"
+   ]
+  },
+  {
+   "name": "jah-finish",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.6",
+   "lesson_title": "jah-finish: Add Zooms and Sound to a Cut",
+   "what": "Adds zoom moves and sound effects to a locked cut",
+   "when": "your cut is locked and needs polish before captions",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a locked cut"
+   ],
+   "install": "Ask Claude to install the jah-finish skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-finish/skills/jah-finish) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator"
+   ]
+  },
+  {
+   "name": "jah-video-qc",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.7",
+   "lesson_title": "jah-video-qc: Check a Video Before You Watch",
+   "what": "Checks a render for freezes, loudness and safe zones",
+   "when": "you want a render checked before you or a client watch it",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a rendered video"
+   ],
+   "install": "Ask Claude to install the jah-video-qc skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-video-qc/skills/jah-video-qc) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "agency"
+   ]
+  },
+  {
+   "name": "embedded-captions",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.8",
+   "lesson_title": "embedded-captions: Add Captions to Talking Heads",
+   "what": "Adds captions to a talking-head video, footage untouched",
+   "when": "a talking-head video needs captions without editing the footage",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "motion-graphics",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.9",
+   "lesson_title": "motion-graphics: Make a Short Animated Graphic",
+   "what": "Builds short animated graphics: counters, titles, lower thirds",
+   "when": "you want a short motion graphic where movement is the message",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "hyperframes",
+   "kind": "cli",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.10",
+   "lesson_title": "hyperframes: Start Every Video Request Here",
+   "what": "Routes any video request to the right workflow",
+   "when": "you are about to make or render any new video",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "hyperframes-animation",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.11",
+   "lesson_title": "hyperframes-animation: Add Motion Rules to a Scene",
+   "what": "Applies motion rules and transitions to a HyperFrames scene",
+   "when": "a scene needs motion rules or a named text animation",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js",
+    "HyperFrames project"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "advanced",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "hyperframes-keyframes",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.12",
+   "lesson_title": "hyperframes-keyframes: Zoom and Camera Moves",
+   "what": "Adds punch-ins, Ken Burns zooms and camera moves",
+   "when": "a video needs a punch-in or a slow zoom",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js",
+    "HyperFrames project"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "advanced",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "hyperframes-creative",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.13",
+   "lesson_title": "hyperframes-creative: Pick Colors, Fonts and Style",
+   "what": "Decides palette, fonts and tone as a saved design spec",
+   "when": "your videos need one consistent look before building",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js",
+    "HyperFrames project"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "agency",
+    "creator",
+    "local-service"
+   ]
+  },
+  {
+   "name": "remotion-to-hyperframes",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.14",
+   "lesson_title": "remotion-to-hyperframes: Port a Remotion Video",
+   "what": "Ports a Remotion composition to HyperFrames HTML",
+   "when": "you already own a Remotion video you want ported",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js",
+    "Remotion project"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "advanced",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "general-video",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.15",
+   "lesson_title": "general-video: Build a Custom Video From Scratch",
+   "what": "Builds a custom multi-scene video when nothing else fits",
+   "when": "no ready workflow fits and you need a custom video",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js",
+    "HyperFrames project"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "media-use",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.16",
+   "lesson_title": "media-use: Get Music, Sounds, and Images",
+   "what": "Saves music, sound effects, images and voice as local files",
+   "when": "a video project needs music, sounds, images or a voice",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js",
+    "HyperFrames project",
+    "heygen CLI"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "higgsfield-generate",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.17",
+   "lesson_title": "higgsfield-generate: Make One Image or Video Clip",
+   "what": "Makes one image, video, 3D or audio clip through Higgsfield",
+   "when": "You need a single generated image or clip and have no footage",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account with credits"
+   ],
+   "install": "curl -fsSL https://raw.githubusercontent.com/higgsfield-ai/cli/main/install.sh | sh; higgsfield auth login; npx skills add higgsfield-ai/skills",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-higgsfield",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.18",
+   "lesson_title": "jah-higgsfield: Higgsfield With a Cost Check First",
+   "what": "Runs Higgsfield with a cost check before each job",
+   "when": "You make many clips and want to see the price before spending credits",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account with credits",
+    "higgsfield CLI"
+   ],
+   "install": "Ask Claude to install the jah-higgsfield skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-higgsfield/skills/jah-higgsfield) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "ads"
+   ],
+   "business": [
+    "agency",
+    "creator"
+   ]
+  },
+  {
+   "name": "setup-higgsfield-project",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.19",
+   "lesson_title": "setup-higgsfield-project: Lock Your Video Defaults",
+   "what": "Asks seven questions once and writes a project CLAUDE.md of video defaults",
+   "when": "You are tired of repeating shape, voice and character answers",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "A project folder"
+   ],
+   "install": "Download setup-higgsfield-project.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "character-locker",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.20",
+   "lesson_title": "character-locker: Same Actor in Every Video",
+   "what": "Saves one UGC actor as a named profile",
+   "when": "Your actor's face drifts between ads and you need one steady look",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account with credits"
+   ],
+   "install": "Shown in the lesson: ask Claude to create the skill (not distributed as a file)",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "ads"
+   ],
+   "business": [
+    "ecommerce",
+    "creator"
+   ]
+  },
+  {
+   "name": "video-prompt-builder",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.21",
+   "lesson_title": "video-prompt-builder: Shot-by-Shot Video Prompts",
+   "what": "Builds shot-by-shot Seedance 2.0 prompts from a brief",
+   "when": "You need a detailed shot list instead of a one-line video prompt",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "A Seedance 2.0 video tool"
+   ],
+   "install": "Download video-prompt-builder.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "ads"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "heygen-avatar",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.22",
+   "lesson_title": "heygen-avatar: Make a Face and Voice You Can Reuse",
+   "what": "Creates a reusable HeyGen face and voice",
+   "when": "You need a saved presenter before any HeyGen video",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "HeyGen account",
+    "heygen CLI"
+   ],
+   "install": "curl -fsSL https://static.heygen.ai/cli/install.sh | bash; heygen auth login; npx skills add heygen-com/skills",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "coach",
+    "creator",
+    "consultant"
+   ]
+  },
+  {
+   "name": "heygen-video",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.23",
+   "lesson_title": "heygen-video: Make a Talking Presenter Video",
+   "what": "Makes a talking presenter video from an avatar",
+   "when": "An avatar exists and you want a presenter video from a script",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "HeyGen account",
+    "A saved avatar (10.6.25)"
+   ],
+   "install": "curl -fsSL https://static.heygen.ai/cli/install.sh | bash; heygen auth login; npx skills add heygen-com/skills",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "content",
+    "sales"
+   ],
+   "business": [
+    "coach",
+    "consultant",
+    "agency"
+   ]
+  },
+  {
+   "name": "faceless-explainer",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.24",
+   "lesson_title": "faceless-explainer: Turn Text Into an Explainer",
+   "what": "Builds an explainer video from text with invented visuals",
+   "when": "You have text and no footage and want an explainer video",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "music-to-video",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.25",
+   "lesson_title": "music-to-video: Cut a Video to the Beat",
+   "what": "Builds a beat-synced video from a music track",
+   "when": "You have a track and want a beat-synced or lyric video",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "A music track you may use"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "local-service"
+   ]
+  },
+  {
+   "name": "product-launch-video",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.26",
+   "lesson_title": "product-launch-video: Turn a Web Page Into a Promo",
+   "what": "Builds a launch or promo video from a product page",
+   "when": "A product page or brief needs turning into a promo video",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "A public product page"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "ads",
+    "sales"
+   ],
+   "business": [
+    "ecommerce",
+    "saas"
+   ]
+  },
+  {
+   "name": "pr-to-video",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.27",
+   "lesson_title": "pr-to-video: Turn a Code Change Into a Video",
+   "what": "Builds a changelog video from a GitHub pull request",
+   "when": "A pull request needs a short video explaining the change",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "GitHub CLI (gh)"
+   ],
+   "install": "npx skills add heygen-com/hyperframes",
+   "comfort": "advanced",
+   "goals": [
+    "video",
+    "coding"
+   ],
+   "business": [
+    "saas",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-loop-shortvideoskit",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.28",
+   "lesson_title": "jah-loop-shortvideoskit: Build a Seamless Loop",
+   "what": "Builds a seamless two-character loop skit video",
+   "when": "You want a loop skit whose end flows into its start",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account with credits",
+    "ElevenLabs key",
+    "ffmpeg"
+   ],
+   "install": "Ask Claude to install the jah-loop-shortvideoskit skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-loop-shortvideoskit/skills/jah-loop-shortvideoskit) into ~/.claude/skills/",
+   "comfort": "advanced",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator"
+   ]
+  },
+  {
+   "name": "elevenlabs",
+   "kind": "cli",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.29",
+   "lesson_title": "elevenlabs: Clone a Voice and Speak Any Line",
+   "what": "Clones a voice and speaks any line in it",
+   "when": "You want one steady cloned voice across all your videos",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "ElevenLabs account",
+    "API key in .env"
+   ],
+   "install": "Create an API key in ElevenLabs, add ELEVENLABS_API_KEY to .env, prove it with a curl status check (200)",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "Higgsfield",
+   "kind": "cli",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.30",
+   "lesson_title": "Higgsfield CLI: Generate Media From the Terminal",
+   "what": "The Higgsfield command line for media generation",
+   "when": "You want credits, models and jobs from the terminal",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account with credits"
+   ],
+   "install": "curl -fsSL https://raw.githubusercontent.com/higgsfield-ai/cli/main/install.sh | sh; higgsfield auth login",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "content"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "video-downloader",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.31",
+   "lesson_title": "video-downloader: Save a Video From a Link",
+   "what": "Saves a video from a link to your computer",
+   "when": "You have a video link and need the file",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "yt-dlp"
+   ],
+   "install": "Download video-downloader.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "research"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "video-transcriber",
+   "kind": "skill",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.32",
+   "lesson_title": "video-transcriber: Transcribe a Video File",
+   "what": "Transcribes a video file with cleanup and trimming",
+   "when": "You have a local video file and need a transcript",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "whisper",
+    "ffmpeg"
+   ],
+   "install": "Download video-transcriber.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "content",
+    "meetings"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "whisper",
+   "kind": "cli",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.33",
+   "lesson_title": "whisper: Turn Speech Into Text on Your Computer",
+   "what": "OpenAI speech-to-text that runs on your computer",
+   "when": "You want transcripts with no upload and no per-minute fee",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Python and pip",
+    "ffmpeg"
+   ],
+   "install": "pip install -U openai-whisper",
+   "comfort": "intermediate",
+   "goals": [
+    "video",
+    "meetings",
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "yt-dlp",
+   "kind": "cli",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.34",
+   "lesson_title": "yt-dlp: Download Video From Almost Any Site",
+   "what": "Downloads video from YouTube, Instagram, TikTok, X and more",
+   "when": "You need the raw downloader under the video skills",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Homebrew"
+   ],
+   "install": "brew install yt-dlp",
+   "comfort": "beginner",
+   "goals": [
+    "video",
+    "research"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "ffmpeg",
+   "kind": "cli",
+   "chapter": "10.6",
+   "chapter_title": "Video Production",
+   "lesson_id": "10.6.35",
+   "lesson_title": "ffmpeg: Cut and Convert Video From the Terminal",
+   "what": "Cuts, converts and processes video and audio",
+   "when": "You need raw cutting or format conversion",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Homebrew"
+   ],
+   "install": "brew install ffmpeg",
+   "comfort": "intermediate",
+   "goals": [
+    "video"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "build-page",
+   "kind": "command",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.2",
+   "lesson_title": "build-page: Make a Landing Page From One Request",
+   "what": "Writes a one-file mobile-first landing page from seven questions",
+   "when": "You need a quote or lead page today",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to create ~/.claude/commands/build-page.md (not distributed)",
+   "comfort": "beginner",
+   "goals": [
+    "websites",
+    "sales"
+   ],
+   "business": [
+    "any",
+    "local-service",
+    "coach"
+   ]
+  },
+  {
+   "name": "animated-website",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.3",
+   "lesson_title": "animated-website: Turn a Video Into a Scroll Site",
+   "what": "Turns an MP4 into a scroll-playing luxury site",
+   "when": "You have a video and want a launch-style page",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "MP4 video",
+    "FFmpeg",
+    "animated-website.zip from the lesson"
+   ],
+   "install": "Download animated-website.zip from the lesson, ask Claude to install it into ~/.claude/skills/, brew install ffmpeg",
+   "comfort": "intermediate",
+   "goals": [
+    "websites",
+    "video"
+   ],
+   "business": [
+    "any",
+    "local-service",
+    "creator"
+   ]
+  },
+  {
+   "name": "higgsfield-websites",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.4",
+   "lesson_title": "higgsfield-websites: Build and Launch a Full Site",
+   "what": "Builds and deploys full websites or apps through the Higgsfield CLI",
+   "when": "You need sign-in, a database or a full custom site",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account",
+    "Higgsfield CLI"
+   ],
+   "install": "npx skills add higgsfield-ai/skills (after the Higgsfield CLI install and higgsfield auth login)",
+   "comfort": "intermediate",
+   "goals": [
+    "websites"
+   ],
+   "business": [
+    "any",
+    "coach",
+    "agency"
+   ]
+  },
+  {
+   "name": "website-builder-setup",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.5",
+   "lesson_title": "website-builder-setup: Skip It, Install the Parts",
+   "what": "Bundles three design tools into one broken install",
+   "when": "Never as one install; install ui-ux-pro-max and motion directly",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js"
+   ],
+   "install": "Do not install; use /plugin install ui-ux-pro-max@ui-ux-pro-max-skill instead",
+   "comfort": "beginner",
+   "goals": [
+    "websites"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "ui-ux-pro-max",
+   "kind": "plugin",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.6",
+   "lesson_title": "ui-ux-pro-max: Pick Styles, Colors, and Fonts",
+   "what": "Searchable library of UI styles, palettes, fonts and UX rules",
+   "when": "You want a design direction chosen from real options",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill then /plugin install ui-ux-pro-max@ui-ux-pro-max-skill",
+   "comfort": "beginner",
+   "goals": [
+    "websites"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "theme-factory",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.7",
+   "lesson_title": "theme-factory: Apply a Ready-Made Color Theme",
+   "what": "Applies one of ten preset color and font themes",
+   "when": "An artifact needs a consistent theme fast",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin install example-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "websites",
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "canvas-design",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.8",
+   "lesson_title": "canvas-design: Make an Original Poster or Image",
+   "what": "Makes original posters and static art as PNG or PDF",
+   "when": "You need a poster or static image, not a web page",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin install example-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "content",
+    "documents"
+   ],
+   "business": [
+    "any",
+    "creator",
+    "local-service"
+   ]
+  },
+  {
+   "name": "figma",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.9",
+   "lesson_title": "figma: Pull Figma Assets and Colors In",
+   "what": "Imports Figma assets, brand tokens and components as local files",
+   "when": "A designer gave you a Figma file to build from",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Figma account",
+    "Figma token in .env"
+   ],
+   "install": "npx skills add heygen-com/hyperframes (after FIGMA_TOKEN is in .env)",
+   "comfort": "intermediate",
+   "goals": [
+    "websites",
+    "video"
+   ],
+   "business": [
+    "any",
+    "agency"
+   ]
+  },
+  {
+   "name": "motion",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.10",
+   "lesson_title": "motion: Add Smooth Animation to a React Page",
+   "what": "Adds scroll, gesture and spring animation to React pages",
+   "when": "Cards, buttons or lists on a React site should move",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "React project",
+    "Node.js"
+   ],
+   "install": "npm install motion (library; the skill folder has no confirmed source)",
+   "comfort": "intermediate",
+   "goals": [
+    "websites",
+    "coding"
+   ],
+   "business": [
+    "any",
+    "saas"
+   ]
+  },
+  {
+   "name": "Vercel",
+   "kind": "cli",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.11",
+   "lesson_title": "Vercel: Put Your Site on a Live URL",
+   "what": "Deploys a site from the terminal and prints a live URL",
+   "when": "You built a Next.js or frontend app to share",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Vercel account",
+    "Node.js"
+   ],
+   "install": "npm install -g vercel, then vercel login",
+   "comfort": "intermediate",
+   "goals": [
+    "websites",
+    "coding"
+   ],
+   "business": [
+    "any",
+    "saas",
+    "agency"
+   ]
+  },
+  {
+   "name": "Netlify",
+   "kind": "cli",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.12",
+   "lesson_title": "Netlify: Put a Static Site Live",
+   "what": "Deploys a static site from the terminal to a live URL",
+   "when": "You have plain HTML or a Jamstack site to publish",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Netlify account",
+    "Node.js"
+   ],
+   "install": "npm install -g netlify-cli, then netlify login",
+   "comfort": "intermediate",
+   "goals": [
+    "websites"
+   ],
+   "business": [
+    "any",
+    "local-service"
+   ]
+  },
+  {
+   "name": "web-artifacts-builder",
+   "kind": "skill",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.13",
+   "lesson_title": "web-artifacts-builder: Bigger claude.ai Artifacts",
+   "what": "Builds multi-file React artifacts bundled to one HTML file",
+   "when": "An artifact needs state, routing or shadcn/ui parts",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Node.js"
+   ],
+   "install": "claude plugin install example-skills@anthropic-agent-skills",
+   "comfort": "intermediate",
+   "goals": [
+    "websites",
+    "coding"
+   ],
+   "business": [
+    "any",
+    "saas"
+   ]
+  },
+  {
+   "name": "cloudflare",
+   "kind": "plugin",
+   "chapter": "10.7",
+   "chapter_title": "Web Design & Websites",
+   "lesson_id": "10.7.14",
+   "lesson_title": "cloudflare: Deploy to Workers With Docs Built In",
+   "what": "Gives Claude Cloudflare skills, docs and MCP servers for Workers",
+   "when": "You deploy code or an MCP server on Cloudflare",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Cloudflare account",
+    "Node.js"
+   ],
+   "install": "claude plugin install cloudflare@claude-plugins-official, npm install -g wrangler, wrangler login",
+   "comfort": "advanced",
+   "goals": [
+    "websites",
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "any",
+    "saas"
+   ]
+  },
+  {
+   "name": "code-reviewer",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.2",
+   "lesson_title": "code-reviewer: Review Your Changes Before You Ship",
+   "what": "Reviews your uncommitted code changes by severity",
+   "when": "Code just changed and you want it checked before moving on",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "git project",
+    "ecc plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency"
+   ]
+  },
+  {
+   "name": "security-reviewer",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.3",
+   "lesson_title": "security-reviewer: Check Code for Security Holes",
+   "what": "Hunts secrets and unsafe input in your code changes",
+   "when": "Code touches user input, sign-in, or an API endpoint",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "git project",
+    "ecc plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "tdd-guide",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.4",
+   "lesson_title": "tdd-guide: Write the Test Before the Feature",
+   "what": "Writes the failing test first, then the code",
+   "when": "You are about to write a feature and want tests first",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "code project with tests",
+    "ecc plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "typescript-reviewer",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.5",
+   "lesson_title": "typescript-reviewer: Type Safety and Async Bugs",
+   "what": "Reviews TypeScript and JavaScript for types and async bugs",
+   "when": "Your TypeScript or JavaScript just changed",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "TypeScript or JavaScript project",
+    "ecc plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "creator",
+    "saas"
+   ]
+  },
+  {
+   "name": "python-reviewer",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.6",
+   "lesson_title": "python-reviewer: Check Python Style and Safety",
+   "what": "Reviews Python for style, types, security and speed",
+   "when": "Your Python code just changed",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Python project in git",
+    "ecc plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "any",
+    "local-service"
+   ]
+  },
+  {
+   "name": "test-driven-development",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.7",
+   "lesson_title": "test-driven-development: Make Claude Test First",
+   "what": "Makes Claude write a failing test before the code",
+   "when": "You are building a feature and want tests first",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "code project with tests",
+    "superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "coding"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "Supabase",
+   "kind": "cli",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.8",
+   "lesson_title": "supabase: Run Your Database From Claude",
+   "what": "Reads and changes your Supabase database safely",
+   "when": "You touch your Supabase database, auth, or migrations",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Supabase account",
+    "Homebrew",
+    "Claude Code"
+   ],
+   "install": "brew install supabase/tap/supabase, then npx skills add supabase/agent-skills",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "local-service",
+    "saas"
+   ]
+  },
+  {
+   "name": "github",
+   "kind": "mcp",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.9",
+   "lesson_title": "github: Manage Repos and Pull Requests",
+   "what": "Commits, pushes and opens pull requests for you",
+   "when": "You want issues, pull requests or repo files managed from Claude",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "GitHub account",
+    "git project",
+    "Homebrew"
+   ],
+   "install": "brew install gh, then gh auth login",
+   "comfort": "beginner",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "agency"
+   ]
+  },
+  {
+   "name": "desktop-commander",
+   "kind": "mcp",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.10",
+   "lesson_title": "desktop-commander: Let Claude Manage Local Files",
+   "what": "Lets Claude read, search and move local files",
+   "when": "You need file or terminal control on your own computer from Claude",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Claude desktop app or Claude Code"
+   ],
+   "install": "claude mcp add --scope user desktop-commander -- npx -y @wonderwhy-er/desktop-commander@latest",
+   "comfort": "intermediate",
+   "goals": [
+    "operations"
+   ],
+   "business": [
+    "any",
+    "coach"
+   ]
+  },
+  {
+   "name": "clerk",
+   "kind": "mcp",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.11",
+   "lesson_title": "clerk: Add Sign-In to Your App",
+   "what": "Routes Claude to the right Clerk sign-in pattern",
+   "when": "You wire up sign-in, organizations or billing in an app",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Clerk account",
+    "API keys in .env",
+    "web app project"
+   ],
+   "install": "npx skills add clerk/skills --skill clerk",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "websites"
+   ],
+   "business": [
+    "any",
+    "coach",
+    "saas"
+   ]
+  },
+  {
+   "name": "playwright",
+   "kind": "mcp",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.12",
+   "lesson_title": "playwright: Test a Page in a Real Browser",
+   "what": "Writes and runs real browser tests on your pages",
+   "when": "You need scripted browser automation for testing or scraping",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "project folder"
+   ],
+   "install": "npm install -D @playwright/test, then npx playwright install chromium",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "any",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "chrome-devtools",
+   "kind": "mcp",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.13",
+   "lesson_title": "chrome-devtools: Find Why a Page Is Slow",
+   "what": "Reads console, network and speed data from live Chrome",
+   "when": "You need real browser speed traces, console logs or network checks",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Google Chrome",
+    "Claude Code"
+   ],
+   "install": "claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "websites"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "ego-browser",
+   "kind": "cli",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.14",
+   "lesson_title": "ego-browser: Give Claude Its Own Browser",
+   "what": "Claude drives its own Chromium browser, using your logins",
+   "when": "Any task needs a real browser and Claude should work in its own space",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Mac",
+    "ego lite app",
+    "Claude Code"
+   ],
+   "install": "Download ego lite from lite.ego.app and finish onboarding; it adds the ego-browser command",
+   "comfort": "intermediate",
+   "goals": [
+    "automation",
+    "research",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-browser",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.15",
+   "lesson_title": "jah-browser: Browser Tasks With the Right Login",
+   "what": "Routes browser tasks to the right signed-in identity",
+   "when": "A browser task touches a client account or needs the right login",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "ego-browser (10.8.14)",
+    "Mac",
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-browser skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-browser/skills/jah-browser) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "automation",
+    "operations"
+   ],
+   "business": [
+    "agency",
+    "consultant"
+   ]
+  },
+  {
+   "name": "jah-element-grab",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.16",
+   "lesson_title": "jah-element-grab: Turn an Element Into a Prompt",
+   "what": "Captures one page element as a paste-ready prompt",
+   "when": "You want one element's markup and styles captured for a fix",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "chrome-devtools MCP (10.8.13)",
+    "python3 with Pillow",
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-element-grab skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-element-grab/skills/jah-element-grab) into ~/.claude/skills/",
+   "comfort": "advanced",
+   "goals": [
+    "websites",
+    "coding"
+   ],
+   "business": [
+    "agency"
+   ]
+  },
+  {
+   "name": "mcp-builder",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.17",
+   "lesson_title": "mcp-builder: Plan and Build Your Own MCP",
+   "what": "Plans and builds an MCP server around one API",
+   "when": "You are building an MCP server so an LLM can call a service",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "API key for your service",
+    "Claude Code"
+   ],
+   "install": "Download mcp-builder.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "advanced",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "saas",
+    "agency",
+    "creator"
+   ]
+  },
+  {
+   "name": "mcp-server-dev",
+   "kind": "plugin",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.18",
+   "lesson_title": "mcp-server-dev: Choose How to Build an MCP",
+   "what": "Guides you to pick the right shape for an MCP server",
+   "when": "You are deciding between remote HTTP, MCPB or local for a new MCP",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin install mcp-server-dev@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "any",
+    "consultant",
+    "saas"
+   ]
+  },
+  {
+   "name": "mcp-server-patterns",
+   "kind": "skill",
+   "chapter": "10.8",
+   "chapter_title": "Coding & Development",
+   "lesson_id": "10.8.19",
+   "lesson_title": "mcp-server-patterns: Build an MCP in TypeScript",
+   "what": "Gives Claude Node and TypeScript patterns for MCP servers",
+   "when": "You are building an MCP server in Node or TypeScript",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Claude Code",
+    "ecc plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "advanced",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "saas",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-executor",
+   "kind": "agent",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.2",
+   "lesson_title": "jah-executor: Carry Out a Written Plan Exactly",
+   "what": "Saved agent that carries out a written plan exactly.",
+   "when": "A plan already exists and must be built as written.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to save ~/.claude/agents/jah-executor.md, restart Claude Code",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "dispatching-parallel-agents",
+   "kind": "skill",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.3",
+   "lesson_title": "dispatching-parallel-agents: Run Jobs at Once",
+   "what": "Sends independent jobs to separate helpers at once.",
+   "when": "You have two or more jobs that share no files.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "subagent-driven-development",
+   "kind": "skill",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.4",
+   "lesson_title": "subagent-driven-development: Run a Whole Plan",
+   "what": "Runs a plan with one fresh helper per task and reviews.",
+   "when": "You are executing a plan of ordered tasks in this session.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "superpowers plugin"
+   ],
+   "install": "claude plugin install superpowers@claude-plugins-official",
+   "comfort": "intermediate",
+   "goals": [
+    "coding",
+    "planning"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "loop",
+   "kind": "cli",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.5",
+   "lesson_title": "loop: Repeat a Check While You Work",
+   "what": "Repeats a prompt on a timer inside an open session.",
+   "when": "You want to watch something while you keep working.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Open Claude Code session"
+   ],
+   "install": "Built in: /loop",
+   "comfort": "beginner",
+   "goals": [
+    "operations",
+    "automation"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "schedule",
+   "kind": "cli",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.6",
+   "lesson_title": "schedule: Run a Task in the Cloud on a Clock",
+   "what": "Saves a cloud task that runs on a schedule.",
+   "when": "A task must run while your computer is off.",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Claude plan",
+    "GitHub repo"
+   ],
+   "install": "Built in: /schedule",
+   "comfort": "beginner",
+   "goals": [
+    "automation",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "scheduled-tasks",
+   "kind": "mcp",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.7",
+   "lesson_title": "scheduled-tasks: Run Tasks on Your Computer",
+   "what": "Runs scheduled tasks on your computer from the desktop app.",
+   "when": "A scheduled task needs your local files.",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Claude desktop app",
+    "Computer awake"
+   ],
+   "install": "Claude desktop app: Code tab, Scheduled",
+   "comfort": "beginner",
+   "goals": [
+    "automation",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "ralph-loop",
+   "kind": "plugin",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.8",
+   "lesson_title": "ralph-loop: Keep Working Until Done",
+   "what": "Repeats one task until a finish word or round limit.",
+   "when": "A hard task has a clear, testable finish line.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "ralph-loop plugin",
+    "git folder"
+   ],
+   "install": "claude plugin install ralph-loop@claude-plugins-official",
+   "comfort": "advanced",
+   "goals": [
+    "coding",
+    "automation"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "n8n",
+   "kind": "cli",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.9",
+   "lesson_title": "n8n: Build Workflows From a Sentence",
+   "what": "Builds and validates n8n workflows from a sentence.",
+   "when": "You want an n8n workflow built by Claude, switched off.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "n8n account",
+    "n8n-mcp"
+   ],
+   "install": "Download n8n.zip from the lesson, ask Claude to install it into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "automation",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "n8n-mcp",
+   "kind": "mcp",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.10",
+   "lesson_title": "n8n-mcp: Connect Claude to Your n8n",
+   "what": "Connects Claude to your n8n account to build workflows.",
+   "when": "Claude must search nodes and validate n8n workflows.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "n8n account",
+    "n8n API key",
+    "Node.js"
+   ],
+   "install": "API key in .env, then claude mcp add n8n-mcp -- npx -y n8n-mcp",
+   "comfort": "intermediate",
+   "goals": [
+    "automation"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "n8n-mcp-skills",
+   "kind": "mcp",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.11",
+   "lesson_title": "n8n-mcp-skills: Teach Claude n8n Rules",
+   "what": "Skills that teach Claude correct n8n rules.",
+   "when": "n8n builds keep failing validation or expressions.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "n8n-mcp"
+   ],
+   "install": "/plugin install czlonkowski/n8n-skills",
+   "comfort": "intermediate",
+   "goals": [
+    "automation"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "elevenlabs-agents",
+   "kind": "mcp",
+   "chapter": "10.9",
+   "chapter_title": "AI Agents & Automation",
+   "lesson_id": "10.9.12",
+   "lesson_title": "elevenlabs-agents: Build a Voice Agent",
+   "what": "Builds a talking voice agent from plain files.",
+   "when": "A caller needs a live conversation, not one audio line.",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "ElevenLabs account and API key",
+    "Node.js"
+   ],
+   "install": "API key in .env, then npm install -g @elevenlabs/cli",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "sales"
+   ],
+   "business": [
+    "local-service",
+    "agency"
+   ]
+  },
+  {
+   "name": "100m-offers",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.2",
+   "lesson_title": "100m-offers: Build an Offer People Say Yes To",
+   "what": "Builds a scored Hormozi-style offer with objections answered.",
+   "when": "prospects ask for quotes but do not book.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Node.js",
+    "Claude Code"
+   ],
+   "install": "npx skills add getagentseal/founder-playbook",
+   "comfort": "beginner",
+   "goals": [
+    "sales",
+    "planning"
+   ],
+   "business": [
+    "any",
+    "coach",
+    "local-service",
+    "agency"
+   ]
+  },
+  {
+   "name": "my-business",
+   "kind": "command",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.3",
+   "lesson_title": "my-business: Build a CLAUDE.md About Your Business",
+   "what": "Interviews you, then writes a business CLAUDE.md.",
+   "when": "you start from a blank folder and want Claude to know your business.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "No install: paste the interview prompt shown in the lesson.",
+   "comfort": "beginner",
+   "goals": [
+    "memory",
+    "sales"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "my-pitch",
+   "kind": "command",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.4",
+   "lesson_title": "my-pitch: Draft Three Cold DMs in Your Voice",
+   "what": "Drafts three cold DMs in your voice for one person.",
+   "when": "you know who to message and have one real detail.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Business file (my-business)"
+   ],
+   "install": "No install: paste the pitch prompt shown in the lesson.",
+   "comfort": "beginner",
+   "goals": [
+    "outreach",
+    "sales"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "coach",
+    "consultant"
+   ]
+  },
+  {
+   "name": "draft-outreach",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.5",
+   "lesson_title": "draft-outreach: Research a Prospect, Then Write",
+   "what": "Researches one prospect, then drafts personal outreach.",
+   "when": "one prospect needs a researched message, not a template.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add anthropics/knowledge-work-plugins, then claude plugin install sales@knowledge-work-plugins",
+   "comfort": "beginner",
+   "goals": [
+    "outreach",
+    "research",
+    "sales"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "consultant"
+   ]
+  },
+  {
+   "name": "nimble",
+   "kind": "plugin",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.6",
+   "lesson_title": "nimble: Find and Pull Web Data on Local Businesses",
+   "what": "Searches, extracts and maps web data into structured lists.",
+   "when": "you need many local prospects or competitor data pulled at once.",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Nimble API key",
+    "Node.js"
+   ],
+   "install": "npm i -g @nimble-way/nimble-cli, then /plugin install nimble",
+   "comfort": "intermediate",
+   "goals": [
+    "research",
+    "outreach",
+    "sales"
+   ],
+   "business": [
+    "agency",
+    "consultant",
+    "local-service"
+   ]
+  },
+  {
+   "name": "lead-intelligence",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.7",
+   "lesson_title": "lead-intelligence: Find and Rank Top Contacts",
+   "what": "Finds, scores and ranks contacts, then drafts outreach.",
+   "when": "you want a ranked prospect list with warm paths, not a bought list.",
+   "cost": "Paid plan",
+   "cost_note": "",
+   "needs": [
+    "Exa MCP",
+    "X API token",
+    "ECC plugin"
+   ],
+   "install": "/plugin marketplace add https://github.com/affaan-m/ECC, then /plugin install ecc@ecc",
+   "comfort": "advanced",
+   "goals": [
+    "outreach",
+    "sales",
+    "research"
+   ],
+   "business": [
+    "consultant",
+    "agency",
+    "saas"
+   ]
+  },
+  {
+   "name": "Gmail",
+   "kind": "mcp",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.8",
+   "lesson_title": "Gmail: Let Claude Draft Your Sales Emails",
+   "what": "Searches, reads and drafts email in your real inbox.",
+   "when": "replies and follow-ups pile up in your inbox.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Google account"
+   ],
+   "install": "Settings, then Connectors, then Gmail",
+   "comfort": "beginner",
+   "goals": [
+    "outreach",
+    "operations",
+    "sales"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "Google Calendar",
+   "kind": "mcp",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.9",
+   "lesson_title": "Google Calendar: Find and Book Sales Calls",
+   "what": "Finds free slots and creates or checks calendar events.",
+   "when": "calls need booking without opening your calendar app.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Google account"
+   ],
+   "install": "Settings, then Connectors, then Google Calendar",
+   "comfort": "beginner",
+   "goals": [
+    "meetings",
+    "sales",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "respond-to-leads",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.10",
+   "lesson_title": "respond-to-leads: Answer New Ad Leads Fast",
+   "what": "Drafts personal replies to new ad leads and tracks pipeline stage.",
+   "when": "ad leads arrive and need a fast personal text or email.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "CRM (Airtable)",
+    "respond-to-leads.zip",
+    "Claude Code"
+   ],
+   "install": "Download respond-to-leads.zip from the lesson, ask Claude to install it into ~/.claude/skills/, open a fresh session",
+   "comfort": "intermediate",
+   "goals": [
+    "sales",
+    "ads",
+    "operations"
+   ],
+   "business": [
+    "agency",
+    "local-service",
+    "coach"
+   ]
+  },
+  {
+   "name": "meta-ads-setup",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.11",
+   "lesson_title": "meta-ads-setup: Connect Your Meta Ad Account",
+   "what": "Wizard that connects your Meta ad account to Claude Code.",
+   "when": "you have not connected Meta Ads to Claude yet.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Meta ad account",
+    "Python 3.10+",
+    "meta-ads-setup.zip"
+   ],
+   "install": "Download meta-ads-setup.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /meta-ads-setup",
+   "comfort": "intermediate",
+   "goals": [
+    "ads",
+    "operations"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "ecommerce",
+    "local-service"
+   ]
+  },
+  {
+   "name": "launch-ads",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.12",
+   "lesson_title": "launch-ads: A Meta Campaign You Approve First",
+   "what": "Builds a full Meta campaign paused, then asks before activating.",
+   "when": "you are ready to launch a real Meta campaign and will approve it.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "meta-ads-setup connection",
+    "Facebook Page",
+    "launch-ads.zip"
+   ],
+   "install": "Download launch-ads.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /launch-ads",
+   "comfort": "intermediate",
+   "goals": [
+    "ads",
+    "sales"
+   ],
+   "business": [
+    "any",
+    "agency",
+    "ecommerce",
+    "local-service"
+   ]
+  },
+  {
+   "name": "scrape-ads",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.13",
+   "lesson_title": "scrape-ads: Collect Every Competitor Ad",
+   "what": "Pulls all active competitor ads from the Meta Ad Library into Supabase.",
+   "when": "you want every competitor ad researched in one place.",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Apify token",
+    "Supabase project",
+    "scrape-ads.zip"
+   ],
+   "install": "Download scrape-ads.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /scrape-ads",
+   "comfort": "advanced",
+   "goals": [
+    "ads",
+    "research"
+   ],
+   "business": [
+    "agency",
+    "ecommerce",
+    "coach"
+   ]
+  },
+  {
+   "name": "script-ads",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.14",
+   "lesson_title": "script-ads: Write Video Ad Scripts That Sell",
+   "what": "Writes UGC video ad scripts with a shot list for Meta and TikTok.",
+   "when": "you need a direct-response video ad script.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Business file (CLAUDE.md)",
+    "script-ads.zip"
+   ],
+   "install": "Download script-ads.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /script-ads",
+   "comfort": "beginner",
+   "goals": [
+    "ads",
+    "content",
+    "video"
+   ],
+   "business": [
+    "any",
+    "ecommerce",
+    "local-service",
+    "creator"
+   ]
+  },
+  {
+   "name": "ad-brief",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.15",
+   "lesson_title": "ad-brief: Turn Competitor Ads Into a Winning Brief",
+   "what": "Reads scraped competitor ads and writes an 8-section brief.",
+   "when": "you have scraped ads and want to know which angles win.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Supabase data from scrape-ads",
+    "ad-brief.zip"
+   ],
+   "install": "Download ad-brief.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /ad-brief",
+   "comfort": "advanced",
+   "goals": [
+    "ads",
+    "research"
+   ],
+   "business": [
+    "agency",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "ad-order",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.16",
+   "lesson_title": "ad-order: Client Ad Order With Briefs and Budget",
+   "what": "Writes a client ad order with briefs, targeting and budget.",
+   "when": "a client needs an ad plan in writing before ads launch.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "CRM (Airtable)",
+    "ad-order.zip"
+   ],
+   "install": "Download ad-order.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /ad-order",
+   "comfort": "intermediate",
+   "goals": [
+    "ads",
+    "operations",
+    "planning"
+   ],
+   "business": [
+    "agency"
+   ]
+  },
+  {
+   "name": "url-to-ad",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.17",
+   "lesson_title": "url-to-ad: Turn a Product Page Into a Video Ad",
+   "what": "Builds a finished UGC video ad from a product URL.",
+   "when": "you have a product page and want a video ad from it.",
+   "cost": "Credits",
+   "cost_note": "",
+   "needs": [
+    "Higgsfield account",
+    "url-to-ad.zip"
+   ],
+   "install": "Download url-to-ad.zip from the lesson, ask Claude to install it into ~/.claude/skills/, connect Higgsfield, then /url-to-ad",
+   "comfort": "intermediate",
+   "goals": [
+    "ads",
+    "video",
+    "content"
+   ],
+   "business": [
+    "ecommerce",
+    "creator",
+    "local-service"
+   ]
+  },
+  {
+   "name": "onboard",
+   "kind": "skill",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.18",
+   "lesson_title": "onboard: Set Up a New Ad Client in One Pass",
+   "what": "Runs a full new-ad-client onboarding and builds the project folder.",
+   "when": "a new ad agency client just signed.",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "CRM (Airtable)",
+    "onboard.zip"
+   ],
+   "install": "Download onboard.zip from the lesson, ask Claude to install it into ~/.claude/skills/, then /onboard",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "ads",
+    "sales"
+   ],
+   "business": [
+    "agency"
+   ]
+  },
+  {
+   "name": "adspirer-ads-agent",
+   "kind": "plugin",
+   "chapter": "10.10",
+   "chapter_title": "Cold Outreach & Sales",
+   "lesson_id": "10.10.19",
+   "lesson_title": "adspirer-ads-agent: Manage Ads on Many Platforms",
+   "what": "Connects live ad data across Google, Meta, TikTok and more.",
+   "when": "you run live campaigns on several ad platforms.",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Adspirer account",
+    "Ad accounts"
+   ],
+   "install": "Open /plugin in Claude Code and search adspirer-ads-agent",
+   "comfort": "intermediate",
+   "goals": [
+    "ads",
+    "operations"
+   ],
+   "business": [
+    "agency",
+    "ecommerce",
+    "local-service"
+   ]
+  },
+  {
+   "name": "docx",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.2",
+   "lesson_title": "docx: Make and Edit Word Documents",
+   "what": "Builds and edits real Word files from a sentence.",
+   "when": "you need a Word document made or reformatted",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add anthropics/skills, then claude plugin install document-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "xlsx",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.3",
+   "lesson_title": "xlsx: Build Spreadsheet Files With Formulas",
+   "what": "Builds spreadsheet files with live formulas.",
+   "when": "a spreadsheet file is the real input or output",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add anthropics/skills, then claude plugin install document-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "documents",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "jah-llm-council",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.4",
+   "lesson_title": "jah-llm-council: Big Decisions With 5 Advisers",
+   "what": "Five advisers answer, grade each other blind, a Decider makes one call",
+   "when": "a real decision is stuck and a chatbot just agrees with you",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "the lesson kit folder"
+   ],
+   "install": "Unzip the kit, open the folder in Claude Code, say: Help me set this up",
+   "comfort": "intermediate",
+   "goals": [
+    "planning",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "pptx",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.5",
+   "lesson_title": "pptx: Build Slide Decks From a Sentence",
+   "what": "Builds PowerPoint decks from one sentence.",
+   "when": "you need a slide deck created or edited",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add anthropics/skills, then claude plugin install document-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "documents",
+    "sales"
+   ],
+   "business": [
+    "coach",
+    "agency",
+    "consultant"
+   ]
+  },
+  {
+   "name": "pdf",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.6",
+   "lesson_title": "pdf: Make, Read, Merge and Split PDFs",
+   "what": "Makes, reads, merges and splits PDF files.",
+   "when": "you need to merge, split or make a PDF",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "claude plugin marketplace add anthropics/skills, then claude plugin install document-skills@anthropic-agent-skills",
+   "comfort": "beginner",
+   "goals": [
+    "documents"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "PDF Tools",
+   "kind": "mcp",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.7",
+   "lesson_title": "PDF Tools: Fill and Sign PDF Forms",
+   "what": "Fills PDF forms, places signatures, edits pages.",
+   "when": "a PDF form needs fields filled or pages edited",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude chat or Cowork"
+   ],
+   "install": "Settings, then Connectors, then PDF Tools (Claude chat or Cowork)",
+   "comfort": "beginner",
+   "goals": [
+    "documents",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "Google Drive",
+   "kind": "mcp",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.8",
+   "lesson_title": "Google Drive: Find and Read Files in Drive",
+   "what": "Searches, reads, creates and shares Drive files.",
+   "when": "a file needs finding or reading straight out of Drive",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Claude chat or Cowork",
+    "Google account"
+   ],
+   "install": "Settings, then Connectors, then Google Drive (Claude chat or Cowork)",
+   "comfort": "beginner",
+   "goals": [
+    "documents",
+    "operations"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "Canva",
+   "kind": "mcp",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.9",
+   "lesson_title": "Canva: Make and Export Canva Designs",
+   "what": "Generates, edits, resizes and exports Canva designs.",
+   "when": "you want a Canva design made without leaving Claude",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Claude chat or Cowork",
+    "Canva account"
+   ],
+   "install": "Settings, then Connectors, then Canva (Claude chat or Cowork)",
+   "comfort": "beginner",
+   "goals": [
+    "ads",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "ecommerce",
+    "local-service"
+   ]
+  },
+  {
+   "name": "jah-skool-push",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.10",
+   "lesson_title": "jah-skool-push: Update a Live Skool Lesson",
+   "what": "Rewrites a live Skool lesson from your lesson file.",
+   "when": "a live Skool lesson needs its body, images or attachments updated",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "Skool admin sign-in in the browser"
+   ],
+   "install": "Ask Claude to install the jah-skool-push skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-skool-push/skills/jah-skool-push) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "operations"
+   ],
+   "business": [
+    "creator",
+    "coach"
+   ]
+  },
+  {
+   "name": "jah-funnel-queue",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.11",
+   "lesson_title": "jah-funnel-queue: Work Through Your Product Queue",
+   "what": "Runs the oldest queued build through build-to-funnel and stops at BUILT.",
+   "when": "funnel candidates are queued and you want them built without losing any",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "build-to-funnel skill",
+    "a queue file"
+   ],
+   "install": "Ask Claude to install the jah-funnel-queue skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-funnel-queue/skills/jah-funnel-queue) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "content"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "agency"
+   ]
+  },
+  {
+   "name": "build-to-funnel",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.12",
+   "lesson_title": "build-to-funnel: Turn a Build Into a Funnel",
+   "what": "Turns a finished build into a guide, lesson, download and marketing drafts.",
+   "when": "you just built something and want the funnel materials made from it",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a finished build"
+   ],
+   "install": "Download build-to-funnel.zip from the lesson attachments, ask Claude to install the skill in that folder into ~/.claude/skills/, open a fresh session",
+   "comfort": "intermediate",
+   "goals": [
+    "content",
+    "sales"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-resource-hub",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.13",
+   "lesson_title": "jah-resource-hub: Catalog Everything You Own",
+   "what": "Keeps one catalog of every skill, guide, lesson and product you own.",
+   "when": "a finished resource needs registering or the catalog needs rebuilding",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code"
+   ],
+   "install": "Ask Claude to install the jah-resource-hub skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-resource-hub/skills/jah-resource-hub) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "memory"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "agency"
+   ]
+  },
+  {
+   "name": "jah-storefront-publisher",
+   "kind": "skill",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.14",
+   "lesson_title": "jah-storefront-publisher: Add a Product Page",
+   "what": "Drafts a product page with an email gate or Stripe checkout.",
+   "when": "a resource needs a product page on your storefront",
+   "cost": "Free",
+   "cost_note": "",
+   "needs": [
+    "Claude Code",
+    "a storefront",
+    "Stripe account for paid pages"
+   ],
+   "install": "Ask Claude to install the jah-storefront-publisher skill from https://github.com/jahvisai/jahvis-skills (folder plugins/jah-storefront-publisher/skills/jah-storefront-publisher) into ~/.claude/skills/",
+   "comfort": "intermediate",
+   "goals": [
+    "sales",
+    "websites"
+   ],
+   "business": [
+    "creator",
+    "coach",
+    "ecommerce"
+   ]
+  },
+  {
+   "name": "Fireflies",
+   "kind": "mcp",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.15",
+   "lesson_title": "Fireflies: Pull Meeting Transcripts Into Claude",
+   "what": "Pulls transcripts, summaries and soundbites from calls.",
+   "when": "a call was recorded and you want its summary pulled out",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Fireflies account",
+    "API key in .env",
+    "Claude Code"
+   ],
+   "install": "Fireflies API key in .env, checked with a curl status-code line (see lesson)",
+   "comfort": "intermediate",
+   "goals": [
+    "meetings",
+    "sales"
+   ],
+   "business": [
+    "coach",
+    "agency",
+    "consultant"
+   ]
+  },
+  {
+   "name": "Wispr Flow",
+   "kind": "mcp",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.16",
+   "lesson_title": "Wispr Flow: Pull Dictated Notes Into Claude",
+   "what": "Pulls meeting notes and scratchpad entries from Wispr Flow.",
+   "when": "you want dictated notes pulled into a chat",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Claude chat or Cowork",
+    "Wispr Flow account"
+   ],
+   "install": "Settings, then Connectors, then Wispr Flow (Claude chat or Cowork)",
+   "comfort": "beginner",
+   "goals": [
+    "meetings",
+    "memory"
+   ],
+   "business": [
+    "any"
+   ]
+  },
+  {
+   "name": "Slack",
+   "kind": "mcp",
+   "chapter": "10.11",
+   "chapter_title": "Business Ops & Documents",
+   "lesson_id": "10.11.17",
+   "lesson_title": "Slack: Read and Post Slack Messages",
+   "what": "Reads, searches and posts Slack messages.",
+   "when": "you want a message read, searched or posted without switching apps",
+   "cost": "Free tier",
+   "cost_note": "",
+   "needs": [
+    "Slack workspace",
+    "bot token in .env",
+    "Claude Code"
+   ],
+   "install": "Slack app with chat:write, bot token in .env, checked with auth.test (see lesson)",
+   "comfort": "intermediate",
+   "goals": [
+    "operations",
+    "meetings"
+   ],
+   "business": [
+    "agency",
+    "consultant",
+    "coach"
+   ]
+  }
+ ]
+}

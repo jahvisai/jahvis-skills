@@ -1,0 +1,17 @@
+{
+  "name": "jah-parallel",
+  "version": "1.0.0",
+  "description": "Run several Claude Code sessions on one project at once, each in its own git worktree, and merge each back only after your checks pass.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "worktree",
+    "parallel",
+    "git",
+    "sessions"
+  ]
+}

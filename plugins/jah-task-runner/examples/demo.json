@@ -1,0 +1,14 @@
+{
+  "title": "jah-task-runner",
+  "prompt": "/jah-task-runner Add a services page to my cleaning company site.",
+  "lines": [
+    {"kind": "text", "text": "Goal: a /services page lists 4 services with prices, linked from the menu."},
+    {"kind": "code", "text": "Done when: npm run build passes, /services shows 4 cards, menu has a Services link"},
+    {"kind": "tool", "text": "Glob(components/**) found an existing Card component. Reusing it."},
+    {"kind": "file", "text": "Wrote app/services/page.tsx, edited components/Menu.tsx"},
+    {"kind": "tool", "text": "Bash(npm run build)"},
+    {"kind": "ok", "text": "Build passed. /services shows 4 cards."},
+    {"kind": "tool", "text": "Bash(git commit -m \"feat: add services page\")"},
+    {"kind": "ok", "text": "Committed 4e1a9c2. Report below."}
+  ]
+}

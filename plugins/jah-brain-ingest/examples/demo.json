@@ -1,0 +1,30 @@
+{
+  "title": "jah-brain-ingest",
+  "prompt": "/jah-brain-ingest https://example.com/pricing-for-coaches",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "WebFetch(example.com/pricing-for-coaches)"
+    },
+    {
+      "kind": "file",
+      "text": "Saved raw/2026-12-09-pricing-for-coaches.md (untouched copy)"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote wiki/sources/pricing-for-coaches.md"
+    },
+    {
+      "kind": "file",
+      "text": "Created wiki/concepts/value-based-pricing.md"
+    },
+    {
+      "kind": "file",
+      "text": "Updated wiki/entities/acme-coaching.md (added 1 link)"
+    },
+    {
+      "kind": "ok",
+      "text": "Index, hot cache and logs updated. 4 pages touched, listed above."
+    }
+  ]
+}

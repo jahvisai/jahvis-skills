@@ -1,0 +1,18 @@
+{
+  "name": "jah-carousel-prescore",
+  "version": "1.0.0",
+  "description": "Score a carousel idea before you design it: scan competitor carousels, rank 3 specs on a 95-point rubric, then save an approved spec, a creative brief and per-platform captions.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "carousel",
+    "instagram",
+    "linkedin",
+    "content",
+    "scoring"
+  ]
+}

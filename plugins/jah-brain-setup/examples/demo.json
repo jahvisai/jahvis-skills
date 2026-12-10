@@ -1,0 +1,34 @@
+{
+  "title": "jah-brain-setup",
+  "prompt": "/jah-brain-setup",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Bash(check for wiki/index.md)"
+    },
+    {
+      "kind": "text",
+      "text": "No wiki yet. This folder has .obsidian/, so it is your vault. Building it now."
+    },
+    {
+      "kind": "file",
+      "text": "Created wiki/entities/, wiki/concepts/, wiki/sources/, wiki/synthesis/"
+    },
+    {
+      "kind": "file",
+      "text": "Created wiki/index.md, wiki/log.md, wiki/hot.md"
+    },
+    {
+      "kind": "file",
+      "text": "Created raw/, inbox/agents/, daily/, _templates/"
+    },
+    {
+      "kind": "file",
+      "text": "Added the Second brain settings block to CLAUDE.md"
+    },
+    {
+      "kind": "ok",
+      "text": "Wiki ready. Next: /jah-brain-ingest to file your first source."
+    }
+  ]
+}

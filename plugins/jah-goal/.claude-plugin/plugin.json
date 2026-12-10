@@ -1,0 +1,17 @@
+{
+  "name": "jah-goal",
+  "version": "1.0.0",
+  "description": "Turn a vague ask into a written goal contract on disk: one goal, Done rows that each name a check, non-goals and your decisions, then run against it.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "planning",
+    "goal",
+    "definition-of-done",
+    "scope"
+  ]
+}

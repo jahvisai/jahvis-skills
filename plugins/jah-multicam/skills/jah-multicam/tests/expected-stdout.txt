@@ -1,0 +1,26 @@
+DURATION: 5.80
+LANGUAGE: unknown
+
+WORDS:
+    0.10 ->   0.35  Never
+    0.40 ->   0.65  skip
+    0.70 ->   0.90  your
+    0.95 ->   1.45  follow-ups
+    1.90 ->   2.20  again.
+    2.70 ->   2.90  That
+    2.95 ->   3.20  kills
+    3.25 ->   3.60  deals.
+    4.50 ->   4.70  Fix
+    4.75 ->   4.85  it
+    4.90 ->   5.30  today.
+
+GAPS (silences >= 0.25s):
+  after 'follow-ups': 1.45 -> 1.90  (gap 0.45s)
+  after 'again.': 2.20 -> 2.70  (gap 0.50s)
+  after 'deals.': 3.60 -> 4.50  (gap 0.90s)
+
+NAIVE_CUTS (deterministic first guess -- refine against phrase meaning):
+  0.9
+  2.2
+  2.9
+  3.6

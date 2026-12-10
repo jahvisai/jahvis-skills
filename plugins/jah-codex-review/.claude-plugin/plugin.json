@@ -1,0 +1,17 @@
+{
+  "name": "jah-codex-review",
+  "version": "1.0.0",
+  "description": "Have OpenAI Codex, a different AI, review your plan or your finished change read-only, with a checked verdict and every finding logged.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "codex",
+    "security",
+    "second-opinion"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "jah-funnel-queue",
+  "version": "1.0.0",
+  "description": "Work through your product queue: pick the oldest QUEUED build, run build-to-funnel on it, and stop at BUILT with a to-do list for what needs your OK.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "funnel",
+    "productize",
+    "queue",
+    "backlog",
+    "build-to-funnel"
+  ]
+}

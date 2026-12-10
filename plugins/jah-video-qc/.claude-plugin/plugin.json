@@ -1,0 +1,18 @@
+{
+  "name": "jah-video-qc",
+  "version": "1.0.0",
+  "description": "Checks a finished video render for frozen or black frames, wrong loudness, long still stretches and safe-zone problems, with a contact sheet, before you watch it.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "qc",
+    "quality",
+    "ffmpeg",
+    "loudness"
+  ]
+}

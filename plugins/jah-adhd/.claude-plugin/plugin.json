@@ -1,0 +1,17 @@
+{
+  "name": "jah-adhd",
+  "version": "1.0.0",
+  "description": "Shape every reply so the answer comes first, steps are numbered, state is restated, and each reply ends with one small next action.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "output-style",
+    "adhd",
+    "focus",
+    "writing"
+  ]
+}

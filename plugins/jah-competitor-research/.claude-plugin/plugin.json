@@ -1,0 +1,18 @@
+{
+  "name": "jah-competitor-research",
+  "version": "1.0.0",
+  "description": "Find this week's breakout competitor videos and reels, score each against its channel's own median, and explain what the title and thumbnail did. Builds an HTML report for YouTube.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "competitors",
+    "youtube",
+    "instagram",
+    "research",
+    "yt-dlp"
+  ]
+}

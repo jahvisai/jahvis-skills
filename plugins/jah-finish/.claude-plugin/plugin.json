@@ -1,0 +1,18 @@
+{
+  "name": "jah-finish",
+  "version": "1.0.0",
+  "description": "Adds the polish layer to a locked talking-head cut: a slight opening zoom, sparing zoom cuts, a zoom-out ending, and sound effects mixed under your voice.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "editing",
+    "zoom",
+    "sound-design",
+    "ffmpeg"
+  ]
+}

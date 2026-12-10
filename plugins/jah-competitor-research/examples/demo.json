@@ -1,0 +1,14 @@
+{
+  "title": "jah-competitor-research",
+  "prompt": "/jah-competitor-research yt-channels",
+  "lines": [
+    {"kind": "tool", "text": "Bash(GET accounts?platform=eq.youtube, key loaded by name)"},
+    {"kind": "ok", "text": "3 tracked YouTube channels found"},
+    {"kind": "tool", "text": "Bash(yt-dlp: 20 newest uploads per channel, metadata in parallel)"},
+    {"kind": "tool", "text": "Bash(rank-and-select.py: last 7 days, breakout = views / channel median)"},
+    {"kind": "code", "text": "#1 @plumbpro_tips  412K views  6.2x breakout  I Fixed a Burst Pipe in 10 Minutes"},
+    {"kind": "tool", "text": "Agent(sonnet x3: read each thumbnail, write the packaging breakdown)"},
+    {"kind": "file", "text": "Wrote research/competitors/YT-Competitor-Research_2026-12-09_081500.html"},
+    {"kind": "text", "text": "Pattern: speed and secrets win this week. The top title promises a fast fix the thumbnail half-shows."}
+  ]
+}

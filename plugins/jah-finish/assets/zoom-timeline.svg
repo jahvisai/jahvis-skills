@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" viewBox="0 0 1000 340" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1000" height="340" fill="#0f172a"/>
+  <text x="30" y="36" fill="#e2e8f0" font-size="20" font-weight="bold">Zoom plan for a 20 second cut</text>
+  <!-- axes -->
+  <line x1="80" y1="250" x2="960" y2="250" stroke="#475569"/>
+  <line x1="80" y1="70" x2="80" y2="250" stroke="#475569"/>
+  <g fill="#94a3b8" font-size="12">
+    <text x="40" y="254">1.00x</text><text x="40" y="164">1.06x</text><text x="40" y="104">1.12x</text>
+    <text x="76" y="270">0s</text><text x="300" y="270">5s</text><text x="520" y="270">10s</text><text x="740" y="270">15s</text><text x="950" y="270">20s</text>
+  </g>
+  <!-- covered span (graphic) -->
+  <rect x="520" y="70" width="132" height="180" fill="#334155" opacity="0.7"/>
+  <text x="528" y="88" fill="#cbd5e1" font-size="12">Graphic on screen</text>
+  <text x="528" y="104" fill="#cbd5e1" font-size="12">no zoom</text>
+  <!-- scale curve -->
+  <polyline fill="none" stroke="#38bdf8" stroke-width="3"
+    points="80,250 124,130 168,130 212,130 212,250 256,250 300,250 300,104 314,230 322,250 420,250 420,104 434,230 442,250 520,250 652,250 700,250 700,104 714,230 722,250 800,250 800,160 916,160 960,250"/>
+  <g font-size="12" fill="#e2e8f0">
+    <text x="90" y="122">Hook: zoom in to 1.08x</text>
+    <text x="296" y="96">Punch</text>
+    <text x="416" y="96">Punch</text>
+    <text x="696" y="96">Punch</text>
+    <text x="806" y="152">Bookend: 1.06x eases to 1.0x</text>
+  </g>
+  <g font-size="12" fill="#fbbf24">
+    <text x="296" y="292">whoosh</text><text x="416" y="292">whoosh</text><text x="696" y="292">whoosh</text>
+    <text x="80" y="292">riser peaks on first word</text>
+    <text x="560" y="292">paired sound</text>
+  </g>
+  <text x="30" y="326" fill="#94a3b8" font-size="13">No still talking-head stretch runs past 2 seconds. One interrupt at a time. Sounds sit under the voice.</text>
+</svg>

@@ -1,0 +1,11 @@
+name: Skill request
+description: Ask for a new skill or a change to one.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes: { label: What job should the skill do?, description: Describe the task and what it should produce. }
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes: { label: How do you do it today? }

@@ -1,0 +1,13 @@
+{
+  "title": "jah-codex-review",
+  "prompt": "/jah-codex-review inspect my changes since the base commit. The claim to test: customers are never charged twice.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(xreview.py inspect --base 9c1e4f2 --claim \"customers are never charged twice\")"},
+    {"kind": "text", "text": "Running outside the Bash sandbox: Codex starts its own read-only sandbox."},
+    {"kind": "ok", "text": "Valid turn. Tree unchanged during review (7 files, 1 untracked)."},
+    {"kind": "warn", "text": "F1 critical: retry after timeout makes a second charge (checkout/pay.ts:88)"},
+    {"kind": "warn", "text": "F2 minor: webhook error is logged but not returned (api/webhook.ts:41)"},
+    {"kind": "text", "text": "Verdict: revise. Sending F1 and F2 back to the session that wrote the change."},
+    {"kind": "file", "text": "Saved .planning/INSPECTION-checkout.json"}
+  ]
+}

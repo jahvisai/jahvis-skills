@@ -1,0 +1,17 @@
+{
+  "name": "jah-demo-mode",
+  "version": "1.0.0",
+  "description": "Makes Claude short, calm and question-free while you screen-record a demo, following your rehearsed run card.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "recording",
+    "demo",
+    "screencast"
+  ]
+}

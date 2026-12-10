@@ -1,0 +1,231 @@
+{
+  "name": "jahvis-skills",
+  "description": "Claude Code skills from the JAHVIS AI community (skool.com/jahvis-ai). One plugin per skill.",
+  "owner": {
+    "name": "JAHVIS AI"
+  },
+  "plugins": [
+    {
+      "name": "jah-adhd",
+      "source": "./plugins/jah-adhd",
+      "description": "Shape every reply so the answer comes first, steps are numbered, state is restated, and each reply ends with one small next action.",
+      "category": "setup"
+    },
+    {
+      "name": "jah-brain-ask",
+      "source": "./plugins/jah-brain-ask",
+      "description": "Ask questions of your own second-brain wiki and get answers with a link to the page behind every claim.",
+      "category": "knowledge"
+    },
+    {
+      "name": "jah-brain-daily",
+      "source": "./plugins/jah-brain-daily",
+      "description": "Morning triage for your second brain: today's note, what landed overnight, and a filing plan you approve.",
+      "category": "knowledge"
+    },
+    {
+      "name": "jah-brain-ingest",
+      "source": "./plugins/jah-brain-ingest",
+      "description": "File any article, transcript, link or pasted text into your second-brain wiki as linked pages.",
+      "category": "knowledge"
+    },
+    {
+      "name": "jah-brain-lint",
+      "source": "./plugins/jah-brain-lint",
+      "description": "Health-check your second-brain wiki: fix index and link problems, flag contradictions and stale claims.",
+      "category": "knowledge"
+    },
+    {
+      "name": "jah-brain-setup",
+      "source": "./plugins/jah-brain-setup",
+      "description": "Build a linked notes wiki inside your Obsidian vault, then check its health any time with one command.",
+      "category": "knowledge"
+    },
+    {
+      "name": "jah-browser",
+      "source": "./plugins/jah-browser",
+      "description": "Runs browser tasks through Playwright MCP or Claude in Chrome with the right signed-in identity, so your accounts and client accounts never mix.",
+      "category": "development"
+    },
+    {
+      "name": "jah-carousel-prescore",
+      "source": "./plugins/jah-carousel-prescore",
+      "description": "Score a carousel idea before you design it: scan competitor carousels, rank 3 specs on a 95-point rubric, then save an approved spec, a creative brief and per-platform captions.",
+      "category": "content"
+    },
+    {
+      "name": "jah-codex-review",
+      "source": "./plugins/jah-codex-review",
+      "description": "Have OpenAI Codex, a different AI, review your plan or your finished change read-only, with a checked verdict and every finding logged.",
+      "category": "workflow"
+    },
+    {
+      "name": "jah-competitor-finder",
+      "source": "./plugins/jah-competitor-finder",
+      "description": "Find new Instagram competitors in your niche, skip the ones you already track, and add only the ones you approve to your Supabase watchlist.",
+      "category": "research"
+    },
+    {
+      "name": "jah-competitor-research",
+      "source": "./plugins/jah-competitor-research",
+      "description": "Find this week's breakout competitor videos and reels, score each against its channel's own median, and explain what the title and thumbnail did. Builds an HTML report for YouTube.",
+      "category": "research"
+    },
+    {
+      "name": "jah-demo-mode",
+      "source": "./plugins/jah-demo-mode",
+      "description": "Makes Claude short, calm and question-free while you screen-record a demo, following your rehearsed run card.",
+      "category": "video"
+    },
+    {
+      "name": "jah-diagram",
+      "source": "./plugins/jah-diagram",
+      "description": "Describe a process or system in a sentence and get a clean diagram as one HTML file: flowchart, architecture, sequence, timeline, org chart and 20 more types.",
+      "category": "content"
+    },
+    {
+      "name": "jah-element-grab",
+      "source": "./plugins/jah-element-grab",
+      "description": "Captures one element on a web page (markup, real CSS, cropped screenshot) and writes a paste-ready prompt another Claude session can fix it from.",
+      "category": "development"
+    },
+    {
+      "name": "jah-executor",
+      "source": "./plugins/jah-executor",
+      "description": "A subagent that carries out your written plan exactly, checks each step and reports real output, instead of redesigning the plan.",
+      "category": "agents"
+    },
+    {
+      "name": "jah-film",
+      "source": "./plugins/jah-film",
+      "description": "Get ready to film a lesson in one command: audit the lesson, rehearse the student path in a sandbox, prep your Mac, open the set and get a ready-or-not note.",
+      "category": "video"
+    },
+    {
+      "name": "jah-finish",
+      "source": "./plugins/jah-finish",
+      "description": "Adds the polish layer to a locked talking-head cut: a slight opening zoom, sparing zoom cuts, a zoom-out ending, and sound effects mixed under your voice.",
+      "category": "video"
+    },
+    {
+      "name": "jah-funnel-queue",
+      "source": "./plugins/jah-funnel-queue",
+      "description": "Work through your product queue: pick the oldest QUEUED build, run build-to-funnel on it, and stop at BUILT with a to-do list for what needs your OK.",
+      "category": "business"
+    },
+    {
+      "name": "jah-goal",
+      "source": "./plugins/jah-goal",
+      "description": "Turn a vague ask into a written goal contract on disk: one goal, Done rows that each name a check, non-goals and your decisions, then run against it.",
+      "category": "workflow"
+    },
+    {
+      "name": "jah-higgsfield",
+      "source": "./plugins/jah-higgsfield",
+      "description": "Make Higgsfield images and video from the terminal with the price shown first: cost, create, wait, get, every time.",
+      "category": "video"
+    },
+    {
+      "name": "jah-hook-engine",
+      "source": "./plugins/jah-hook-engine",
+      "description": "Turn one content idea into scored angles, a menu of 4-layer hooks and a beat-sheet script, saved as one markdown file you own.",
+      "category": "content"
+    },
+    {
+      "name": "jah-loop-shortvideoskit",
+      "source": "./plugins/jah-loop-shortvideoskit",
+      "description": "Build a seamless loop short video: a two-character clone-cut skit, scripted, generated on Higgsfield, voiced with ElevenLabs and cut with ffmpeg so the end flows into the start.",
+      "category": "video"
+    },
+    {
+      "name": "jah-multicam",
+      "source": "./plugins/jah-multicam",
+      "description": "Turns a short span of one talking-head take into a multi-camera clip with hard cuts on the speech beats, using Higgsfield gemini_omni.",
+      "category": "video"
+    },
+    {
+      "name": "jah-new-project",
+      "source": "./plugins/jah-new-project",
+      "description": "Start every new project from one template: AGENTS.md facts, a thin CLAUDE.md, lessons.md, .claude folders and git, after a short interview.",
+      "category": "setup"
+    },
+    {
+      "name": "jah-parallel",
+      "source": "./plugins/jah-parallel",
+      "description": "Run several Claude Code sessions on one project at once, each in its own git worktree, and merge each back only after your checks pass.",
+      "category": "workflow"
+    },
+    {
+      "name": "jah-plan-delegate-review",
+      "source": "./plugins/jah-plan-delegate-review",
+      "description": "Plan a coding task at full strength, hand the building to a cheaper helper agent, then review the result against the plan and run your check.",
+      "category": "workflow"
+    },
+    {
+      "name": "jah-repo-intake",
+      "source": "./plugins/jah-repo-intake",
+      "description": "Vet any GitHub repo, skill or MCP server before you install it: a read-only safety check, an overlap check against what you have, and a plain verdict.",
+      "category": "setup"
+    },
+    {
+      "name": "jah-researcher",
+      "source": "./plugins/jah-researcher",
+      "description": "A research subagent: give it one question, get back a cited brief with Findings, Contradictions and Open questions, each claim checked against two sources.",
+      "category": "agents"
+    },
+    {
+      "name": "jah-resource-hub",
+      "source": "./plugins/jah-resource-hub",
+      "description": "Keep one catalog of everything you own, with a status and funnel stage for each item, and build it into a one-page HTML book.",
+      "category": "business"
+    },
+    {
+      "name": "jah-secrets-workflow",
+      "source": "./plugins/jah-secrets-workflow",
+      "description": "Add, find and test API keys by name, so a key value never lands in chat, git or a screen recording.",
+      "category": "security"
+    },
+    {
+      "name": "jah-skill-chooser",
+      "source": "./plugins/jah-skill-chooser",
+      "description": "Answer 4 questions about your business and get the 5 Skills, MCP servers, plugins and CLIs that fit it, ranked, with cost, needs, install line and lesson.",
+      "category": "setup"
+    },
+    {
+      "name": "jah-skool-push",
+      "source": "./plugins/jah-skool-push",
+      "description": "Update a live Skool lesson from your LESSON.md file: read the live page, show every change, then edit the lesson in your browser after you say go.",
+      "category": "business"
+    },
+    {
+      "name": "jah-storefront-publisher",
+      "source": "./plugins/jah-storefront-publisher",
+      "description": "Draft a product page on your own storefront for one finished resource: an email gate if it is free, checkout if it is paid, and nothing live until you say go.",
+      "category": "business"
+    },
+    {
+      "name": "jah-systems-audit",
+      "source": "./plugins/jah-systems-audit",
+      "description": "Start or audit a rules folder for one topic: research, finished rules and lessons, with every change approved by you first.",
+      "category": "setup"
+    },
+    {
+      "name": "jah-task-runner",
+      "source": "./plugins/jah-task-runner",
+      "description": "Finish every build task the same way: plan with checkable goals, reuse what exists, verify by running it, commit, and end with a fixed report.",
+      "category": "workflow"
+    },
+    {
+      "name": "jah-trend-finder",
+      "source": "./plugins/jah-trend-finder",
+      "description": "Search GitHub Trending, the news and X live, score every result against 8 viral content types, and get a ranked Top 10 of topics to post today. No paid keys.",
+      "category": "research"
+    },
+    {
+      "name": "jah-video-qc",
+      "source": "./plugins/jah-video-qc",
+      "description": "Checks a finished video render for frozen or black frames, wrong loudness, long still stretches and safe-zone problems, with a contact sheet, before you watch it.",
+      "category": "video"
+    }
+  ]
+}

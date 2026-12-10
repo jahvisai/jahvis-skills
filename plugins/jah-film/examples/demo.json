@@ -1,0 +1,14 @@
+{
+  "title": "jah-film",
+  "prompt": "/jah-film client onboarding tutorial",
+  "lines": [
+    {"kind": "tool", "text": "Phase 1: audit lessons/client-onboarding/"},
+    {"kind": "warn", "text": "FAIL: download zip differs from kit/ (welcome.md changed). Rebuilding the zip."},
+    {"kind": "ok", "text": "Audit: 5 of 5 checks pass"},
+    {"kind": "tool", "text": "Phase 2: rehearse all 6 steps in a throwaway folder"},
+    {"kind": "ok", "text": "Every \"You should see\" matched. Sandbox deleted."},
+    {"kind": "tool", "text": "Phase 3: prep the Mac (quit 3 apps you approved, hide desktop icons)"},
+    {"kind": "tool", "text": "Phase 4: clean zip in Downloads, 3 tabs opened"},
+    {"kind": "ok", "text": "Ready. Turn on Do Not Disturb, then press record."}
+  ]
+}

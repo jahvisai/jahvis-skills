@@ -1,0 +1,15 @@
+{
+  "title": "jah-funnel-queue",
+  "prompt": "/jah-funnel-queue Take the oldest QUEUED candidate in the queue and run build-to-funnel on it. Get it to BUILT and stop.",
+  "lines": [
+    {"kind": "tool", "text": "Read(funnel-queue.md)"},
+    {"kind": "text", "text": "4 rows: 1 BUILT, 2 QUEUED, 1 NOT-READY. Oldest QUEUED is #2 Invoice reminder bot."},
+    {"kind": "file", "text": "Updated funnel-queue.md: #2 is now BUILDING"},
+    {"kind": "tool", "text": "Skill(build-to-funnel): ground stage (read the build, frame the offer, scaffold)"},
+    {"kind": "tool", "text": "Agents x4: free guide, lesson, kit, marketing drafts"},
+    {"kind": "tool", "text": "Bash(re-run checks: long dashes, keys, zip unpacks)"},
+    {"kind": "ok", "text": "All checks pass on re-run"},
+    {"kind": "file", "text": "Updated funnel-queue.md: #2 is now BUILT, with a to-do list"},
+    {"kind": "warn", "text": "Waiting for your OK: store page, price, payment setup, publishing, recording."}
+  ]
+}

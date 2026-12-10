@@ -1,0 +1,14 @@
+{
+  "title": "jah-new-project",
+  "prompt": "/jah-new-project client portal for booking calls",
+  "lines": [
+    {"kind": "text", "text": "Folder name: client-portal. Profile looks like web-app. Is that right?"},
+    {"kind": "text", "text": "What must it never do, and what needs your yes first?"},
+    {"kind": "tool", "text": "Bash(check .env for key names: BOOKING_API_KEY, DATABASE_URL)"},
+    {"kind": "warn", "text": "DATABASE_URL is missing. Add it before the link check."},
+    {"kind": "file", "text": "Wrote client-portal/AGENTS.md (64 lines), CLAUDE.md (5 lines), lessons.md, .gitignore"},
+    {"kind": "file", "text": "Made .claude/rules, .claude/skills, .claude/agents, tools/"},
+    {"kind": "ok", "text": "Self-check passed: first line @AGENTS.md, 0 placeholders, 1 profile"},
+    {"kind": "ok", "text": "git init done, first commit made. Next: the link check for 2 integrations."}
+  ]
+}

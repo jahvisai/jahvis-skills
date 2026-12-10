@@ -1,0 +1,17 @@
+{
+  "name": "jah-plan-delegate-review",
+  "version": "1.0.0",
+  "description": "Plan a coding task at full strength, hand the building to a cheaper helper agent, then review the result against the plan and run your check.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "planning",
+    "subagent",
+    "code-review",
+    "workflow"
+  ]
+}

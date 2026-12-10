@@ -1,0 +1,13 @@
+{
+  "title": "jah-repo-intake",
+  "prompt": "/jah-repo-intake https://github.com/example-dev/pdf-tools-skill",
+  "lines": [
+    {"kind": "tool", "text": "Bash(git clone --depth 1 into a temp folder, set read-only)"},
+    {"kind": "ok", "text": "License MIT. Last update 2026-11-02. 1 skill, 2 scripts, 0 hooks."},
+    {"kind": "tool", "text": "Read(SKILL.md, scripts/convert.py, scripts/setup.sh)"},
+    {"kind": "warn", "text": "setup.sh line 4 writes to your shell profile. Not needed for the skill."},
+    {"kind": "ok", "text": "No hidden instructions. Calls no web addresses. Reads no keys."},
+    {"kind": "text", "text": "Overlap: you have no PDF skill installed."},
+    {"kind": "ok", "text": "Verdict: Adopt after edits. Copy skills/pdf-tools only, skip setup.sh."}
+  ]
+}

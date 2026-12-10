@@ -1,0 +1,18 @@
+{
+  "name": "jah-higgsfield",
+  "version": "1.0.0",
+  "description": "Make Higgsfield images and video from the terminal with the price shown first: cost, create, wait, get, every time.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "higgsfield",
+    "video",
+    "image",
+    "ai-video",
+    "seedance"
+  ]
+}

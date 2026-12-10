@@ -1,0 +1,18 @@
+{
+  "name": "jah-brain-ask",
+  "version": "1.0.0",
+  "description": "Ask questions of your own second-brain wiki and get answers with a link to the page behind every claim.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "second-brain",
+    "obsidian",
+    "wiki",
+    "search",
+    "notes"
+  ]
+}

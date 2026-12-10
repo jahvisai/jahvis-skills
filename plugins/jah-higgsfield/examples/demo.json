@@ -1,0 +1,15 @@
+{
+  "title": "jah-higgsfield",
+  "prompt": "/jah-higgsfield Make a 6 second vertical clip: a happy golden retriever in a bubble bath. Cost first.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(higgsfield account)"},
+    {"kind": "ok", "text": "Signed in. Credits available."},
+    {"kind": "tool", "text": "Bash(higgsfield model list --video)"},
+    {"kind": "tool", "text": "Bash(higgsfield generate cost <seedance id> --prompt ...)"},
+    {"kind": "warn", "text": "This clip costs the credits shown above. Reply yes to make it."},
+    {"kind": "code", "text": "yes"},
+    {"kind": "tool", "text": "Bash(higgsfield generate create ... --json, then generate wait)"},
+    {"kind": "ok", "text": "Job completed."},
+    {"kind": "file", "text": "Saved outputs/dog-bath.mp4 (job id kept in the report)"}
+  ]
+}

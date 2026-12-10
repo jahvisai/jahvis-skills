@@ -1,0 +1,16 @@
+{
+  "title": "jah-secrets-workflow",
+  "prompt": "/jah-secrets-workflow I need to add a key named MAILER_API_KEY to this project.",
+  "lines": [
+    {"kind": "tool", "text": "Read(.gitignore)"},
+    {"kind": "ok", "text": ".gitignore already lists .env and .env.*"},
+    {"kind": "file", "text": "Updated .env.example: added MAILER_API_KEY="},
+    {"kind": "text", "text": "Open .env and add this line, with your key after the equals sign. Do not paste the key here."},
+    {"kind": "code", "text": "MAILER_API_KEY="},
+    {"kind": "text", "text": "Tell me when it is saved and I will test it."},
+    {"kind": "tool", "text": "Bash(check MAILER_API_KEY exists)"},
+    {"kind": "ok", "text": "EXISTS"},
+    {"kind": "tool", "text": "Bash(call the API, print status code only)"},
+    {"kind": "ok", "text": "200: the key works. Its value was never shown."}
+  ]
+}

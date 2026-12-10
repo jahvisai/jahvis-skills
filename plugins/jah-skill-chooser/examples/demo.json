@@ -1,0 +1,13 @@
+{
+  "title": "jah-skill-chooser",
+  "prompt": "/jah-skill-chooser help me pick my tools",
+  "lines": [
+    {"kind": "text", "text": "4 quick questions: your business, what you want help with, tools you use, comfort."},
+    {"kind": "code", "text": "local-service; content, outreach; Canva, Gmail; beginner"},
+    {"kind": "tool", "text": "Bash(python3 scripts/rank.py --profile profile.json --top 5)"},
+    {"kind": "ok", "text": "1. Canva (MCP): you already have Canva. Free tier. Lesson 10.11.9"},
+    {"kind": "ok", "text": "2. canvas-design (skill): posters and images. Free. Lesson 10.7.8"},
+    {"kind": "ok", "text": "3. Gmail (MCP): drafts sales emails in your inbox. Free. Lesson 10.10.8"},
+    {"kind": "text", "text": "Install only the first one today and use it on one real task. Want me to set it up?"}
+  ]
+}

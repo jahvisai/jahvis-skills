@@ -1,0 +1,17 @@
+{
+  "name": "jah-executor",
+  "version": "1.0.0",
+  "description": "A subagent that carries out your written plan exactly, checks each step and reports real output, instead of redesigning the plan.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "subagent",
+    "agents",
+    "planning",
+    "implementation"
+  ]
+}

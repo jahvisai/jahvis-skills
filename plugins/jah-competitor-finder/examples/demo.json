@@ -1,0 +1,15 @@
+{
+  "title": "jah-competitor-finder",
+  "prompt": "/jah-competitor-finder",
+  "lines": [
+    {"kind": "ok", "text": "SUPABASE_PROJECT_URL: EXISTS   SUPABASE_SERVICE_ROLE_KEY: EXISTS"},
+    {"kind": "ok", "text": "schema applied: yes"},
+    {"kind": "text", "text": "Niche: coaching for freelance designers. Seeds: designcoach_amy. Source: web."},
+    {"kind": "tool", "text": "Bash(python3 src/finder.py --niche ... --dry-run)"},
+    {"kind": "code", "text": "1  @studio_pricing_tips   direct       web  pricing coach for designers"},
+    {"kind": "code", "text": "2  @brandbuild_daily      cross_niche  web  branding tips, same audience"},
+    {"kind": "code", "text": "3  @freelance_portfolio   direct       web  portfolio reviews for designers"},
+    {"kind": "text", "text": "Which handles should I add? Nothing is added until you say."},
+    {"kind": "ok", "text": "Added 2 competitor(s) to accounts. No key or URL shown."}
+  ]
+}

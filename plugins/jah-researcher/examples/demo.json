@@ -1,0 +1,15 @@
+{
+  "title": "jah-researcher",
+  "prompt": "Use the jah-researcher agent: what do mobile pet grooming vans charge per visit in Texas in 2026? I need a price decision, not a list.",
+  "lines": [
+    {"kind": "tool", "text": "Agent(jah-researcher)"},
+    {"kind": "tool", "text": "Glob(research/*grooming*)"},
+    {"kind": "ok", "text": "No earlier brief on this topic. Researching."},
+    {"kind": "tool", "text": "Bash(firecrawl search \"mobile dog grooming price Texas\")"},
+    {"kind": "tool", "text": "Bash(Exa search, key loaded by name)"},
+    {"kind": "text", "text": "TL;DR: most Texas mobile groomers charge 85 to 140 per visit for a medium dog. Confidence: medium."},
+    {"kind": "warn", "text": "Contradiction: one directory lists a 65 average, but it counts in-salon prices too"},
+    {"kind": "file", "text": "Saved research/2026-12-09-mobile-grooming-prices-texas.md"},
+    {"kind": "ok", "text": "12 findings, every one with a source link"}
+  ]
+}

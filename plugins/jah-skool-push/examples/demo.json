@@ -1,0 +1,19 @@
+{
+  "title": "jah-skool-push",
+  "prompt": "/jah-skool-push Show me what is live on the lesson page first, then show me every change you would make. Wait for my OK before you publish anything.",
+  "lines": [
+    {"kind": "tool", "text": "Read(.claude/skool-push.json)"},
+    {"kind": "tool", "text": "Read(lessons/03-connect-your-tools/LESSON.md)"},
+    {"kind": "tool", "text": "Browser: open the lesson \"Connect Your Tools\" in your community"},
+    {"kind": "text", "text": "Live page read. 3 changes found:"},
+    {"kind": "file", "text": "STEP 2 text: \"Click Settings\" becomes \"Click Settings (bottom left) --> click API\""},
+    {"kind": "file", "text": "New image after STEP 2: images/api-screen.png"},
+    {"kind": "file", "text": "New resource: \"Setup checklist\" (resources/checklist.pdf)"},
+    {"kind": "warn", "text": "The live page has a line the file does not: \"Office hours are Fridays\". I will keep it."},
+    {"kind": "text", "text": "Reply go to publish these changes."},
+    {"kind": "code", "text": "go"},
+    {"kind": "tool", "text": "Browser: edit lesson, replace STEP 2, save"},
+    {"kind": "text", "text": "Please pick images/api-screen.png, then resources/checklist.pdf in the file window."},
+    {"kind": "ok", "text": "Lesson saved. Fresh reload matches LESSON.md. 1 image and 1 resource showing."}
+  ]
+}

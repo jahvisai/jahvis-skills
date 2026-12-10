@@ -1,0 +1,14 @@
+{
+  "title": "jah-multicam",
+  "prompt": "/jah-multicam Use 12.0s to 19.8s of outputs/reel-04.mp4",
+  "lines": [
+    {"kind": "tool", "text": "Bash(python3 scripts/beats_from_transcript.py transcript/words.json --video span.mp4)"},
+    {"kind": "ok", "text": "DURATION 7.8s, under the 8.5s cap. 21 words, 3 breaths."},
+    {"kind": "text", "text": "Suggested cuts: 1.1s, 2.9s, 4.6s, 6.4s. Cuts 2 and 4 land in breaths."},
+    {"kind": "warn", "text": "This is a paid Higgsfield generation. Accept the cuts and angles, and go ahead?"},
+    {"kind": "text", "text": "User: yes, keep the default angles."},
+    {"kind": "tool", "text": "higgsfield generate gemini_omni (video_references: span.mp4, 9:16)"},
+    {"kind": "file", "text": "Saved outputs/reel-04-multicam-1080x1920.mp4 (conformed from 720p24)"},
+    {"kind": "ok", "text": "Drift check: 41ms mean, under the 120ms gate. Ready to splice."}
+  ]
+}

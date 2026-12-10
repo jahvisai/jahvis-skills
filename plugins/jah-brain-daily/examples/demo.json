@@ -1,0 +1,34 @@
+{
+  "title": "jah-brain-daily",
+  "prompt": "/jah-brain-daily",
+  "lines": [
+    {
+      "kind": "file",
+      "text": "Created daily/2026-12-09.md from your template"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(list new files since last triage)"
+    },
+    {
+      "kind": "text",
+      "text": "New since yesterday: 2 agent drops, 3 raw clips, 1 meeting note."
+    },
+    {
+      "kind": "text",
+      "text": "Proposed batch: 1) pricing-for-coaches clip  2) client call notes  3) newsletter on email tools"
+    },
+    {
+      "kind": "warn",
+      "text": "Left out: 1 duplicate clip"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote the morning brief under ## Agent activity"
+    },
+    {
+      "kind": "text",
+      "text": "Which items should I file? Nothing is filed until you say yes."
+    }
+  ]
+}

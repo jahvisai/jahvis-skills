@@ -1,0 +1,34 @@
+{
+  "title": "jah-brain-ask",
+  "prompt": "/jah-brain-ask What did I decide about pricing for my coaching clients?",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(wiki/hot.md)"
+    },
+    {
+      "kind": "tool",
+      "text": "Read(wiki/index.md)"
+    },
+    {
+      "kind": "tool",
+      "text": "Read(wiki/concepts/value-based-pricing.md)"
+    },
+    {
+      "kind": "text",
+      "text": "You chose a flat monthly retainer over hourly billing [[value-based-pricing]]."
+    },
+    {
+      "kind": "text",
+      "text": "The starting rate is set per client after a scoping call [[acme-coaching]]."
+    },
+    {
+      "kind": "text",
+      "text": "Want me to save this as a synthesis page?"
+    },
+    {
+      "kind": "ok",
+      "text": "Answered from 2 pages."
+    }
+  ]
+}

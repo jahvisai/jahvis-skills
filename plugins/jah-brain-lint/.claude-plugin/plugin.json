@@ -1,0 +1,18 @@
+{
+  "name": "jah-brain-lint",
+  "version": "1.0.0",
+  "description": "Health-check your second-brain wiki: fix index and link problems, flag contradictions and stale claims.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "second-brain",
+    "obsidian",
+    "wiki",
+    "lint",
+    "notes"
+  ]
+}

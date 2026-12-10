@@ -1,0 +1,14 @@
+{
+  "title": "jah-plan-delegate-review",
+  "prompt": "/jah-plan-delegate-review Add a reschedule link to the booking confirmation email.",
+  "lines": [
+    {"kind": "ok", "text": "Helper agent jah-executor found in ~/.claude/agents/"},
+    {"kind": "text", "text": "Plan: 3 steps in lib/email/confirmation.ts, lib/links.ts, and a test."},
+    {"kind": "tool", "text": "Agent(jah-executor: carry out the plan)"},
+    {"kind": "file", "text": "Helper changed 3 files, added 1 test"},
+    {"kind": "tool", "text": "Read(diff) and compare with the plan"},
+    {"kind": "warn", "text": "Review fix: the link used the booking id, not the signed token. Fixed."},
+    {"kind": "tool", "text": "Bash(npm test)"},
+    {"kind": "ok", "text": "42 passed, 0 failed"}
+  ]
+}

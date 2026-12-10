@@ -1,0 +1,14 @@
+{
+  "title": "jah-executor",
+  "prompt": "Use the jah-executor subagent. Plan: 1. In prices.md change \"Cut and style\" from $60 to $65. 2. Add \"Updated this month\" at the bottom. 3. Run cat prices.md.",
+  "lines": [
+    {"kind": "tool", "text": "jah-executor: Read(CLAUDE.md), Read(prices.md)"},
+    {"kind": "tool", "text": "jah-executor: Edit(prices.md) Cut and style $60 -> $65"},
+    {"kind": "ok", "text": "Step 1: PASS"},
+    {"kind": "tool", "text": "jah-executor: Edit(prices.md) add \"Updated this month\""},
+    {"kind": "ok", "text": "Step 2: PASS"},
+    {"kind": "tool", "text": "jah-executor: Bash(cat prices.md)"},
+    {"kind": "code", "text": "Cut and style ... $65"},
+    {"kind": "ok", "text": "Step 3: PASS. Changed 1 file: prices.md. Nothing outside the plan."}
+  ]
+}

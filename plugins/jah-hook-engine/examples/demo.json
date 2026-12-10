@@ -1,0 +1,15 @@
+{
+  "title": "jah-hook-engine",
+  "prompt": "/jah-hook-engine Why frizz comes back two days after a salon blowout",
+  "lines": [
+    {"kind": "tool", "text": "Read(brand/VOICE.md, content/hooks/hook-library.md)"},
+    {"kind": "text", "text": "1. Humidity myth. structure: Contrarian. score: 8/10"},
+    {"kind": "text", "text": "2. The 48-hour rule. structure: Secret Reveal. score: 9/10"},
+    {"kind": "code", "text": "2"},
+    {"kind": "text", "text": "B) Spoken: \"Your blowout fails on day two for one reason.\""},
+    {"kind": "text", "text": "   Overlay: \"It's not humidity\" / Visual: Camera / Audio: Tension"},
+    {"kind": "code", "text": "B"},
+    {"kind": "ok", "text": "Alignment check passed. Voice gate passed. Loop plan: 1b."},
+    {"kind": "file", "text": "Saved content/ideas/2026-12-09-frizz-day-two.md"}
+  ]
+}

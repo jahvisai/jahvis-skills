@@ -1,0 +1,18 @@
+{
+  "name": "jah-diagram",
+  "version": "1.0.0",
+  "description": "Describe a process or system in a sentence and get a clean diagram as one HTML file: flowchart, architecture, sequence, timeline, org chart and 20 more types.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "diagram",
+    "flowchart",
+    "architecture",
+    "svg",
+    "visual"
+  ]
+}

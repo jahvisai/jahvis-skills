@@ -1,0 +1,13 @@
+{
+  "title": "jah-diagram",
+  "prompt": "/jah-diagram Draw a flowchart of how a customer call becomes a booked job.",
+  "lines": [
+    {"kind": "tool", "text": "Read(references/type-flowchart.md)"},
+    {"kind": "text", "text": "Six steps, one decision (quote accepted?). Light skin, one focal node: Deposit."},
+    {"kind": "tool", "text": "Write(diagrams/call-to-booked-job.html)"},
+    {"kind": "file", "text": "Saved diagrams/call-to-booked-job.html (one file, inline SVG)"},
+    {"kind": "tool", "text": "Bash(python3 scripts/lint-skin.py diagrams/call-to-booked-job.html)"},
+    {"kind": "ok", "text": "0 findings: colors and fonts match the style guide"},
+    {"kind": "text", "text": "Open it in your browser. Say 'export as PNG' for a slide-ready image."}
+  ]
+}
