@@ -36,7 +36,7 @@ REQUIRED_SECTIONS = [
 LONG_DASH = chr(0x2014)
 CATEGORIES = json.loads((ROOT / "tools" / "categories.json").read_text())
 BANNED = [
-    (re.compile(r"/Users/[A-Za-z]"), "personal path"),
+    (re.compile(r"/Users/[A-Za-z]"), "personal path"),  # jah-guard: allow
     (re.compile(r"~/work\b"), "private workspace path"),
     (re.compile(r"elitanenbaum"), "personal name"),
     (re.compile(r"[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|icloud)\.com"), "email address"),
