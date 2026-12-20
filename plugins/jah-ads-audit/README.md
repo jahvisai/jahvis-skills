@@ -12,6 +12,8 @@ Meta is changed.
   fatigue, delivery limits), a ranked fix list with an owner and minutes on every line, and a list called
   **What this audit cannot see**.
 - `reference/numbers.json`: every number the audit used. Anything it could not see is `null`, never 0.
+- `reference/ad-strategy-reference.md`: account snapshot, what works, what does not, open gaps with owners. Later ad
+  skills read it. Your notes in it are kept between runs.
 - A setup-only audit when the account is new or empty (no campaigns yet).
 
 See the full sample: [examples/sample-output.md](examples/sample-output.md).

@@ -33,10 +33,12 @@ def pull(api: m.MetaReadOnly, act: str, today, days: int = 30) -> dict:
                              "daily_budget,lifetime_budget,created_time,start_time,stop_time"),
         "adsets": api.get(act + "/adsets", limit=200, fields="id,name,campaign_id,status,effective_status,"
                           "optimization_goal,daily_budget,lifetime_budget,learning_stage_info,promoted_object,"
-                          "attribution_spec,end_time,created_time,issues_info"),
+                          "attribution_spec,end_time,created_time,issues_info,targeting"),
         "ads": api.get(act + "/ads", limit=200, fields="id,name,adset_id,campaign_id,status,effective_status,"
                        "created_time,issues_info"),
         "pixels": api.get(act + "/adspixels", fields="id,name,last_fired_time,creation_time"),
+        "audiences": api.get(act + "/customaudiences", limit=200, fields="id,subtype"),
+        "saved_audiences": api.get(act + "/saved_audiences", limit=200, fields="id"),
         "pages": api.get(act + "/promote_pages", fields="id,name", limit=50),
         "activities": api.get(act + "/activities", limit=200, fields="event_time,event_type,application_name",
                               since=m.day(today, 30), until=m.day(today, -1)),
@@ -53,7 +55,22 @@ def pull(api: m.MetaReadOnly, act: str, today, days: int = 30) -> dict:
         pixel_events[p["id"]] = api.get(p["id"] + "/stats", aggregation="event",
                                         start_time=str(int(_epoch(today, 7))))
     raw["pixel_events"] = pixel_events
+    ids = sorted(interest_names(m.rows(raw["adsets"])))
+    if ids:  # Meta says which interests are no longer valid (retired)
+        raw["interest_check"] = api.get("search", type="adinterestvalid", interest_fbid_list=json.dumps(ids[:500]))
     return raw
+
+
+def interest_names(adsets) -> dict:
+    """Interest id -> name for every interest an ad set targets."""
+    seen = {}
+    for s in adsets:
+        t = s.get("targeting") or {}
+        for block in (t.get("flexible_spec") or []) + [t]:
+            for i in block.get("interests") or []:
+                if isinstance(i, dict) and i.get("id"):
+                    seen[str(i["id"])] = i.get("name") or str(i["id"])
+    return seen
 
 
 def _epoch(today, back):

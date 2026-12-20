@@ -40,6 +40,8 @@ WEAK_GOALS = {"REACH", "IMPRESSIONS", "LINK_CLICKS", "LANDING_PAGE_VIEWS", "POST
 EXPECTED_OBJECTIVE = {"lead": "OUTCOME_LEADS", "purchase": "OUTCOME_SALES", "link_click": "OUTCOME_TRAFFIC",
                       "landing_page_view": "OUTCOME_TRAFFIC"}
 ISSUE_STATUSES = {"DISAPPROVED", "WITH_ISSUES"}
+GONE = {"DELETED", "ARCHIVED"}
+WEEKLY_RESULTS = 50  # Meta's learning phase idea: about 50 results in a week
 MIN_IMPRESSIONS = 1000
 SEV = {"high": 0, "medium": 1, "low": 2}
 
@@ -55,7 +57,7 @@ CANNOT_SEE = [
 ]
 
 
-def load_cfg(client: Path, goal_arg):
+def load_cfg(client: Path, goal_arg, target_arg=None):
     kpis = m.load_json(client / "kpis.json", {}) or {}
     info = m.load_json(client / "client.json", {}) or {}
     goal_text = goal_arg or kpis.get("goal_event") or (info.get("goal") or {}).get("result")
@@ -65,7 +67,7 @@ def load_cfg(client: Path, goal_arg):
     return {
         "goal_text": goal_text,
         "rules": rules, "rules_from": sources,
-        "target": kpis.get("target_cost_per_result"), "max_cost": kpis.get("max_cost_per_result"),
+        "target": target_arg if target_arg is not None else kpis.get("target_cost_per_result"), "max_cost": kpis.get("max_cost_per_result"),
         "kpis_found": bool(kpis),
     }
 
@@ -262,6 +264,39 @@ def analyze(raw: dict, cfg: dict, today_iso: str) -> dict:
                   ", ".join("%s (%s)" % (s.get("name"), s.get("optimization_goal")) for s in weak[:5]),
                   "Click-optimized ads find people who click, not people who become leads. Rebuild for the goal event.",
                   "You", 30)
+    if exp and ok("campaigns") and camps:
+        aimed = [c for c in camps if c.get("objective") == exp]
+        structure["campaigns_aimed_at_goal"] = len(aimed)
+        if not aimed:
+            F.add("C5", "structure", "high", "0 of %d campaigns use the %s objective, the one that fits the goal" % (len(camps), exp),
+                  "objectives in the account: %s" % (", ".join("%s %s" % kv for kv in structure["objectives"].items()) or "none"),
+                  "Meta finds people for the campaign objective, so none of these campaigns look for your goal. "
+                  "Build one new campaign with the %s objective, paused until you check it." % exp, "You", 30)
+    used = pa.interest_names(sets)
+    chk = raw.get("interest_check")
+    structure["retired_interests"] = [] if not used else (None if chk is None or m.failed(chk) else sorted(
+        used.get(str(i.get("id")), str(i.get("name") or i.get("id"))) for i in m.rows(chk) if i.get("valid") is False))
+    dead = {str(i.get("id")) for i in m.rows(chk)} if used and chk and not m.failed(chk) else set()
+    dead = {d for d in dead if any(str(i.get("id")) == d and i.get("valid") is False for i in m.rows(chk))}
+    if dead:
+        hit = [x for x in sets if x.get("effective_status") not in GONE and dead & set(pa.interest_names([x]))]
+        structure["ad_sets_using_retired_interests"] = len(hit)
+        if hit:
+            F.add("C6", "structure", "medium", "%d ad set(s) target interests Meta has retired" % len(hit),
+                  "retired: %s" % ", ".join(structure["retired_interests"][:6]),
+                  "Retired interests stop reaching anyone. Make a new ad set without them (do not edit a live one).",
+                  "You", 20)
+    aud_rows = m.rows(raw["audiences"]) if ok("audiences") and "audiences" in raw else None
+    saved = len(m.rows(raw["saved_audiences"])) if ok("saved_audiences") and "saved_audiences" in raw else None
+    structure["audiences"] = None if aud_rows is None else {
+        "custom": sum(1 for x in aud_rows if x.get("subtype") != "LOOKALIKE"),
+        "lookalike": sum(1 for x in aud_rows if x.get("subtype") == "LOOKALIKE"), "saved": saved,
+        "ad_sets_excluding_someone": sum(1 for x in sets if (x.get("targeting") or {}).get("excluded_custom_audiences"))}
+    if aud_rows is not None and not aud_rows and saved == 0:
+        F.add("C7", "structure", "medium", "No custom, lookalike or saved audiences in the account",
+              "customaudiences and saved_audiences both returned nothing",
+              "Without them you cannot leave out current customers or show ads again to people who visited. "
+              "Upload a customer list and make a website visitors audience.", "You", 30)
     live_ads = Counter(a.get("adset_id") for a in ads if a.get("effective_status") == "ACTIVE")
     single = [s for s in active_sets if live_ads.get(s.get("id")) == 1]
     structure["ad_sets_with_one_live_ad"] = len(single)
@@ -356,7 +391,7 @@ def analyze(raw: dict, cfg: dict, today_iso: str) -> dict:
                "compare": "last 14 days against the 14 days before", "ads": fat}
 
     # ---- 6. Delivery limits
-    delivery = {"learning_limited_ad_sets": [], "ad_sets_with_issues": [], "ads_with_issues": [], "budget_checks": []}
+    delivery = {"learning_limited_ad_sets": [], "ad_sets_with_issues": [], "ads_with_issues": [], "budget_checks": [], "planned_budget_checks": []}
     for s in sets:
         st = (s.get("learning_stage_info") or {}).get("status")
         if st == "FAIL" and s.get("effective_status") == "ACTIVE":
@@ -396,6 +431,26 @@ def analyze(raw: dict, cfg: dict, today_iso: str) -> dict:
                             for c in small[:4]),
                   "Our math: cost per result x 50 / 7. Raise the budget, or run fewer ad sets.", "Client", 10)
 
+    tgt = cfg["target"]
+    delivery["planned_budget_target"] = tgt
+    if tgt and ok("adsets") and sets:
+        need = round(tgt * WEEKLY_RESULTS / 7, 2)  # our math: target x 50 / 7
+        cbudget = {c.get("id"): cents(c.get("daily_budget")) for c in camps}
+        for x in sets:
+            if x.get("effective_status") in GONE:
+                continue
+            b = cents(x.get("daily_budget")) or cbudget.get(x.get("campaign_id"))
+            if b is None:
+                continue
+            delivery["planned_budget_checks"].append({"ad_set": x.get("name"), "daily_budget": b,
+                                                      "needed_for_50_a_week": need,
+                                                      "verdict": "enough" if b >= need else "too small"})
+        small = [c for c in delivery["planned_budget_checks"] if c["verdict"] == "too small"]
+        if small:
+            F.add("D4", "delivery", "medium", "%d ad set(s) have a daily budget too small for about 50 results a week" % len(small),
+                  "at a target of %g per result you need about %g a day; %s" % (tgt, need, "; ".join(
+                      "%s: %g a day" % (c["ad_set"], c["daily_budget"]) for c in small[:4])),
+                  "Our math: target x 50 / 7. Raise the budget, or put the money into fewer ad sets.", "Client", 10)
     if empty:
         F.add("N1", "setup", "low", "The account has no campaigns, ad sets or ads yet",
               "campaigns, ad sets and ads all returned empty",
@@ -481,7 +536,11 @@ def to_markdown(n: dict) -> str:
     L += ["## 3. Structure", "",
           "- Campaigns: %s, ad sets: %s, ads: %s" % tuple(NO if s[k] is None else s[k] for k in ("campaigns", "ad_sets", "ads")),
           "- Campaign status: %s" % tally(s["campaign_status"]), "- Objectives: %s" % tally(s["objectives"]),
-          "- Newest ad made: %s" % (s["newest_ad"] or NO), ""]
+          "- Newest ad made: %s" % (s["newest_ad"] or NO),
+          "- Campaigns aimed at the goal: %s" % (NO if s.get("campaigns_aimed_at_goal") is None else s["campaigns_aimed_at_goal"]),
+          "- Retired interests in use: %s" % (NO if s.get("retired_interests") is None else (", ".join(s["retired_interests"]) or "none")),
+          "- Audiences: %s" % (NO if not s.get("audiences") else "%(custom)d custom, %(lookalike)d lookalike, %(saved)s saved; "
+                               "%(ad_sets_excluding_someone)d ad set(s) leave someone out" % s["audiences"]), ""]
     sp = n["spend"]
     L += ["## 4. Spend with no results", "",
           "- Total spend in the window: %s; results counted: %s" % (
@@ -503,6 +562,9 @@ def to_markdown(n: dict) -> str:
           "- Learning limited ad sets: %s" % (", ".join(d["learning_limited_ad_sets"]) or "none"),
           "- Ads disapproved or with issues: %d" % len(d["ads_with_issues"])]
     L += ["- Budget for 50 results a week, %s: %s" % (b["ad_set"], b["verdict"]) for b in d["budget_checks"][:6]]
+    if d.get("planned_budget_target") is None:
+        L += ["- Planned budget check: no target set (add target_cost_per_result to kpis.json or pass --target)"]
+    L += ["- Planned budget, %s: %g a day, %s" % (b["ad_set"], b["daily_budget"], b["verdict"]) for b in d["planned_budget_checks"][:6]]
     L += ["", "## Ranked fix list", "", "Minutes are our estimates for one person who knows the account.", ""]
     if n["fix_list"]:
         L += ["%d. **%s** (%s). Evidence: %s. Fix: %s Owner: %s. About %d minutes (estimate)." % (
@@ -515,7 +577,38 @@ def to_markdown(n: dict) -> str:
     return "\n".join(L) + "\n"
 
 
-def run(raw: dict, client: Path, goal_arg=None):
+NOTES = "## Your notes (kept between runs)"
+
+
+def to_strategy(n: dict, old: str = "") -> str:
+    """The file later ad skills read. Rewritten each run; the notes section is kept."""
+    a, cur = n["setup"], n["setup"].get("currency") or ""
+    sp, s = n["spend"], n["structure"]
+    keep = [i for i in sp["items"] if i["verdict"] in ("keep", "scale")]
+    stop = [i for i in sp["items"] if i["verdict"] == "stop"]
+    L = ["# Ad strategy reference", "", "Updated by jah-ads-audit on %s. Read this before making or changing ads." % n["generated"], "",
+         "## Account snapshot", "",
+         "- Account: %s, status %s, currency %s" % (a.get("name") or NO, a["status"], cur or NO),
+         "- Goal counted: %s. Target cost per result: %s" % (n["goal"]["action_type"] or NO, n["rules"]["target_cost_per_result"] or NO),
+         "- Campaigns %s, ad sets %s, ads %s. Objectives: %s" % (s["campaigns"], s["ad_sets"], s["ads"], tally(s["objectives"])),
+         "- Spend %s to %s: %s, results %s" % (n["dates"]["window"][0], n["dates"]["window"][1],
+                                                money(sp["total_spend"], cur), count(sp["total_results"])), "",
+         "## What works", ""]
+    L += ["- %s (%s): %s results at %s each" % (i["ad"], i["ad_set"], count(i["results"]), money(i["cost_per_result"], cur))
+          for i in keep[:8]] or ["- Nothing proven yet: no ad has enough results at or under target."]
+    L += ["", "## What does not work", ""]
+    L += ["- %s: spent %s, %s results (%s)" % (i["ad"], money(i["spend"], cur), count(i["results"]), i["why"]) for i in stop[:8]]
+    L += ["- %s" % f["title"] for f in n["fix_list"] if f["section"] == "structure" and f["severity"] == "high"]
+    if L[-1] == "":
+        L += ["- Nothing flagged in this run."]
+    L += ["", "## Open gaps", ""]
+    L += ["- [ ] %s. Owner: %s. About %d minutes (estimate)." % (f["title"], f["owner"], f["minutes"]) for f in n["fix_list"]] or ["- None found."]
+    L += ["- [ ] Check what the audit cannot see (see the audit file). Owner: You."]
+    notes = old.split(NOTES, 1)[1].strip() if NOTES in old else "Write your own notes here. The audit keeps them."
+    return "\n".join(L + ["", NOTES, "", notes]) + "\n"
+
+
+def run(raw: dict, client: Path, goal_arg=None, target_arg=None):
     bad = [k for k in pa.CORE if m.failed(raw.get(k))]
     if bad:
         for k in bad:
@@ -523,7 +616,7 @@ def run(raw: dict, client: Path, goal_arg=None):
             print("CORE READ FAILED %s: %s" % (k, err), file=sys.stderr)
         print("Nothing was written: an audit built on a failed read would be a guess.", file=sys.stderr)
         return 1, None
-    cfg = load_cfg(client, goal_arg)
+    cfg = load_cfg(client, goal_arg, target_arg)
     if cfg.get("error"):
         print(cfg["error"] + " Nothing was written.", file=sys.stderr)
         return 2, None
@@ -532,6 +625,8 @@ def run(raw: dict, client: Path, goal_arg=None):
     ref.mkdir(parents=True, exist_ok=True)
     (ref / "numbers.json").write_text(json.dumps(n, indent=1))
     (ref / ("audit-%s.md" % n["generated"])).write_text(to_markdown(n))
+    path = ref / "ad-strategy-reference.md"
+    path.write_text(to_strategy(n, path.read_text() if path.exists() else ""))
     return 0, n
 
 
@@ -541,6 +636,7 @@ def main(argv=None) -> int:
     p.add_argument("--raw", help="folder saved by pull_account.py --out; skips the pull")
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--goal-event", help="result to count, for example lead (overrides kpis.json)")
+    p.add_argument("--target", type=float, help="target cost per result (overrides kpis.json)")
     a = p.parse_args(argv)
     client = Path(a.client)
     why = load_cfg(client, a.goal_event).get("error")
@@ -556,7 +652,7 @@ def main(argv=None) -> int:
         raw = pa.pull_for_client(client, a.days)
         if raw is None:
             return 2
-    code, n = run(raw, client, a.goal_event)
+    code, n = run(raw, client, a.goal_event, a.target)
     if n:
         print("Wrote reference/audit-%s.md and reference/numbers.json (%d fixes). Sections: %s" % (
             n["generated"], len(n["fix_list"]), n["section_status"]))
