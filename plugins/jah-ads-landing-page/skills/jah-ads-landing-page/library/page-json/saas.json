@@ -1,0 +1,328 @@
+{
+ "template": "saas",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Schedule every job in one place | Tallyboard",
+  "description": "Sample page for a made-up software product."
+ },
+ "brand": {
+  "name": "tallyboard",
+  "phone": "",
+  "privacy_url": "https://example.com/privacy",
+  "address": ""
+ },
+ "sticky": {
+  "mode": "cta",
+  "label": "Start free trial"
+ },
+ "flow": {
+  "layout": "pills",
+  "steps": [
+   {
+    "id": "size",
+    "type": "choice",
+    "q": "How many people are on your crew?",
+    "options": [
+     {
+      "v": "1-5",
+      "l": "1 to 5"
+     },
+     {
+      "v": "6-20",
+      "l": "6 to 20"
+     },
+     {
+      "v": "21-50",
+      "l": "21 to 50"
+     },
+     {
+      "v": "51+",
+      "l": "51 or more"
+     }
+    ],
+    "error": "Please pick a size."
+   }
+  ],
+  "contact": {
+   "title": "Start your 14-day trial",
+   "fields": {
+    "name": "required",
+    "email": "required"
+   },
+   "consent": "I agree that Tallyboard may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Start free trial",
+   "note": "No credit card. Cancel any time."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "sales",
+    "if": [
+     {
+      "q": "size",
+      "eq": "51+"
+     }
+    ],
+    "route": {
+     "redirect": "https://example.com/book-demo",
+     "inbox": "sales"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Check your email to start.",
+   "text": "We sent a link to set up your first crew. It takes about 5 minutes.",
+   "steps": [
+    "Open the email and click the link.",
+    "Add your crew and your first job.",
+    "Send your first customer text."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.app",
+   "eyebrow": "Job scheduling for small crews",
+   "headline": "Schedule every job in *one place*",
+   "sub": "Tallyboard shows who is where today, texts the customer, and sends the bill when the job is done.",
+   "proof_line": "14-day free trial. No card.",
+   "mock": {
+    "alt": "Illustration of a daily job schedule: three crews in rows, jobs as coloured blocks, one job card with details, and a text message to the customer",
+    "board": {
+     "day": "Thursday 12 March",
+     "summary": "6 jobs, 3 crews",
+     "times": [
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "1",
+      "2"
+     ],
+     "crews": [
+      {
+       "name": "Dana and Luis",
+       "jobs": [
+        {
+         "t": "Roof check",
+         "where": "41 Oak St",
+         "s": 0,
+         "l": 2,
+         "tone": "a"
+        },
+        {
+         "t": "Gutters",
+         "where": "9 Pine Ct",
+         "s": 3,
+         "l": 3,
+         "tone": "b"
+        }
+       ]
+      },
+      {
+       "name": "Priya and Tom",
+       "jobs": [
+        {
+         "t": "New install",
+         "where": "12 Elm Ave",
+         "s": 0,
+         "l": 4,
+         "tone": "b"
+        },
+        {
+         "t": "Quote",
+         "where": "3 Lake Rd",
+         "s": 5,
+         "l": 2,
+         "tone": "c"
+        }
+       ]
+      },
+      {
+       "name": "Sam and Joe",
+       "jobs": [
+        {
+         "t": "Leak repair",
+         "where": "77 Birch Ln",
+         "s": 1,
+         "l": 2,
+         "tone": "a"
+        },
+        {
+         "t": "Estimate",
+         "where": "20 Cedar Way",
+         "s": 4,
+         "l": 3,
+         "tone": "c"
+        }
+       ]
+      }
+     ],
+     "card": {
+      "title": "Roof check, 41 Oak St",
+      "rows": [
+       [
+        "Customer",
+        "Sam R. (sample)"
+       ],
+       [
+        "Arrives",
+        "8:00 am"
+       ],
+       [
+        "Invoice",
+        "Sends when done"
+       ]
+      ]
+     },
+     "sms": {
+      "from": "Text to customer",
+      "msgs": [
+       {
+        "text": "Hi Sam, Dana's crew arrives at 8:00 tomorrow. Reply C to confirm."
+       },
+       {
+        "text": "C",
+        "out": true
+       },
+       {
+        "text": "Confirmed. See you then."
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "c": "tabs",
+   "kicker": "Built for the whole crew",
+   "title": "One schedule, three views",
+   "items": [
+    {
+     "label": "Owners",
+     "title": "See the whole day at a glance",
+     "text": "Know who is on which job and what is paid, without calling anyone.",
+     "points": [
+      "Today, this week, this month",
+      "Unpaid invoices on one list"
+     ]
+    },
+    {
+     "label": "Dispatchers",
+     "title": "Move a job in one drag",
+     "text": "Change a time and the customer gets a text for you.",
+     "points": [
+      "Drag to move jobs",
+      "Automatic customer texts"
+     ]
+    },
+    {
+     "label": "Crews",
+     "title": "One list on the phone",
+     "text": "Each person sees only their jobs, with the address and notes.",
+     "points": [
+      "Works on any phone",
+      "Photos attach to the job"
+     ]
+    }
+   ]
+  },
+  {
+   "c": "proof.stats",
+   "kicker": "Sample numbers",
+   "title": "What teams track in Tallyboard",
+   "items": [
+    {
+     "n": "6",
+     "l": "Jobs a day for a typical 4-person crew (sample)"
+    },
+    {
+     "n": "2 min",
+     "l": "To move a job and text the customer (sample)"
+    },
+    {
+     "n": "14",
+     "l": "Days to try it free"
+    },
+    {
+     "n": "0",
+     "l": "Cards needed to start"
+    }
+   ],
+   "note": "Sample numbers for a made-up product. Show only numbers you can prove, with the date."
+  },
+  {
+   "c": "pricing",
+   "kicker": "Pricing",
+   "title": "Start free, pay when it works",
+   "plans": [
+    {
+     "name": "Solo",
+     "price": "$19",
+     "per": "per month",
+     "items": [
+      "1 user",
+      "Unlimited jobs"
+     ],
+     "cta": "Start free trial"
+    },
+    {
+     "name": "Team",
+     "price": "$49",
+     "per": "per month",
+     "items": [
+      "Up to 10 users",
+      "Customer texts",
+      "Invoices"
+     ],
+     "featured": true,
+     "cta": "Start free trial"
+    },
+    {
+     "name": "Business",
+     "price": "Talk to us",
+     "per": "",
+     "items": [
+      "51 or more users",
+      "Set-up help"
+     ],
+     "cta": "Start free trial"
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Before you sign up",
+   "items": [
+    {
+     "q": "Do I need a credit card?",
+     "a": "No. Try it free for 14 days. We ask for a card only if you keep going."
+    },
+    {
+     "q": "Can my crew use their phones?",
+     "a": "Yes. It works in any phone browser. No app to install."
+    },
+    {
+     "q": "Can I move my jobs in?",
+     "a": "Yes. Import a spreadsheet in about 5 minutes."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Try it on tomorrow's jobs",
+   "sub": "Set up takes about 5 minutes.",
+   "label": "Start free trial",
+   "call": false
+  }
+ ]
+}

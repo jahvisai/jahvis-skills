@@ -1,0 +1,53 @@
+{
+  "client_key": "trailmark",
+  "name": "Trailmark",
+  "website": "https://trailmark.example",
+  "sample": true,
+  "goal": {
+    "result": "sales",
+    "monthly_target": 120
+  },
+  "offer": {
+    "what": "Trailmark 750 ml insulated steel bottle",
+    "price": "$34",
+    "deadline": "",
+    "guarantee": "30-day returns",
+    "proof": [
+      "4.8 out of 5 from 212 reviews (sample data)",
+      "\"Fits my pack pocket and survived a summer of drops.\" Sample reviewer, verified buyer (sample data)"
+    ]
+  },
+  "budget": {
+    "monthly": 900,
+    "approver": "Sample owner"
+  },
+  "economics": {
+    "revenue_per_customer": 34,
+    "cost_to_deliver": 14,
+    "close_rate": 0.03
+  },
+  "rules": [
+    "no health claims",
+    "never say the bottle keeps drinks cold or hot for a number of hours (not tested)"
+  ],
+  "brand": {
+    "colors": [
+      "#24402b",
+      "#f2b441"
+    ],
+    "fonts": [
+      "Helvetica Neue"
+    ]
+  },
+  "tools": {},
+  "access": {},
+  "open_items": [],
+  "facts": [
+    "750 ml, 18/8 stainless steel body (sample fact sheet)",
+    "340 g empty (sample fact sheet)",
+    "7.4 cm wide: fits the side pocket of a 30 litre pack (sample fact sheet)",
+    "Leak-tested black screw cap (sample fact sheet)",
+    "Flat base stands on any table (sample fact sheet)",
+    "Steel does not pass on a plastic taste (sample fact sheet)"
+  ]
+}

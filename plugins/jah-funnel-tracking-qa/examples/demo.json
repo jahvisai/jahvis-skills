@@ -1,0 +1,14 @@
+{
+  "title": "jah-funnel-tracking-qa",
+  "prompt": "/jah-funnel-tracking-qa Run the go-live tracking check for Bright Smile Dental. I will send the test lead.",
+  "lines": [
+    {"kind": "text", "text": "Before the test lead: which list, what test name, who deletes the row? You: front desk sheet, TEST DELETE ME, Sam."},
+    {"kind": "tool", "text": "Bash(python3 scripts/qa.py init --client . --paths focused_page)"},
+    {"kind": "tool", "text": "Bash(python3 scripts/qa.py links --client .)"},
+    {"kind": "text", "text": "Open this link, send 1 test lead, then tell me the form address, thank-you address and the Test events ids."},
+    {"kind": "tool", "text": "Bash(python3 scripts/qa.py crm --client . --path focused_page --csv leads-export.csv --find 'TEST DELETE ME')"},
+    {"kind": "tool", "text": "Bash(python3 scripts/qa.py check --client .)"},
+    {"kind": "ok", "text": "TRACKING CHECK: PASS (7 of 7 checks, 1 path). Wrote tracking/proof.json and proof.md"},
+    {"kind": "warn", "text": "1 test row is in the client's records. Sam deletes it."}
+  ]
+}

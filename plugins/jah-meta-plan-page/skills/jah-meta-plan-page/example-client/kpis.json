@@ -1,0 +1,10 @@
+{
+  "goal_event": "Lead (a booking request)",
+  "target_cost_per_result": 45,
+  "max_cost_per_result": 70,
+  "benchmarks": [
+    {"metric": "Cost per lead, dentists", "value": 61.56, "unit": "USD", "source": "WordStream and LocaliQ, Facebook Ads Benchmarks 2026", "year": 2026, "kind": "benchmark"},
+    {"metric": "Cost per lead, our target", "value": 45, "unit": "USD", "source": "Your price, your cost per visit and how many leads book", "year": 2026, "kind": "estimate"}
+  ],
+  "rules": {"stop_base_multiple": 5, "stop_per_result_multiple": 1.5, "min_days": 3, "ignore_recent_days": 2, "keep_min_results": 20, "keep_multiple": 1.2, "scale_min_results": 30, "scale_window_days": 28, "scale_step_pct": 20, "scale_every_days": 7, "fatigue_frequency": 3, "fatigue_ctr_drop_pct": 20, "fatigue_cost_rise_pct": 25}
+}

@@ -1,0 +1,68 @@
+{
+  "client_key": "bright-smile",
+  "name": "Bright Smile Dental",
+  "website": "https://brightsmile.example/new-patient",
+  "goal": {
+    "result": "new patient booking",
+    "monthly_target": 30
+  },
+  "offer": {
+    "what": "New patient exam, X-rays and cleaning",
+    "price": "$99",
+    "deadline": "",
+    "guarantee": "",
+    "proof": [
+      "Open Saturdays 8 to 2",
+      "Evening hours Tuesday and Thursday",
+      "Rated 4.9 from 212 Google reviews",
+      "\"They told me the price before I sat down. No surprises.\" Sam R., Google review"
+    ]
+  },
+  "budget": {
+    "monthly": 3000,
+    "approver": "Dr. Rivera"
+  },
+  "rules": [
+    "No before and after photos",
+    "No claims about pain or results"
+  ],
+  "brand": {
+    "colors": [
+      "#0f6e7a",
+      "#ffb703"
+    ],
+    "fonts": []
+  },
+  "open_items": [],
+  "privacy_url": "https://brightsmile.example/privacy",
+  "hours": [
+    {
+      "days": "Monday, Wednesday, Friday",
+      "open": "8:00 am to 5:00 pm"
+    },
+    {
+      "days": "Tuesday, Thursday",
+      "open": "8:00 am to 7:00 pm"
+    },
+    {
+      "days": "Saturday",
+      "open": "8:00 am to 2:00 pm"
+    },
+    {
+      "days": "Sunday",
+      "open": "Closed"
+    }
+  ],
+  "phone": "(555) 010-0142",
+  "address": "120 Example Street, Springfield",
+  "faq": [
+    {
+      "q": "Do I need insurance?",
+      "a": "No. New patients without insurance pay the same $99. Ask us for details."
+    },
+    {
+      "q": "How long is the first visit?",
+      "a": "Plan on about an hour."
+    }
+  ]
+}

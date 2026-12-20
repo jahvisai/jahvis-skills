@@ -124,6 +124,7 @@ CATEGORY_TITLES = {
     "video": "Video production",
     "development": "Web and browser",
     "agents": "Agents",
+    "ads": "Meta ads",
     "business": "Business operations",
     "productivity": "Other",
 }

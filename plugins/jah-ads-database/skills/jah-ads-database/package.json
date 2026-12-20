@@ -1,0 +1,18 @@
+{
+  "name": "jah-ads-database",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One Postgres database for the history of every ads client.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4"
+  }
+}

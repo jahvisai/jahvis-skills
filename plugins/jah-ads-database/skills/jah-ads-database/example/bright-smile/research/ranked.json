@@ -1,0 +1,52 @@
+{
+ "ranked_on": "2026-12-19",
+ "stats": {
+  "ads_in": 2,
+  "ranked": 2,
+  "no_start_date": 0
+ },
+ "formats": {
+  "static": 1,
+  "video": 1
+ },
+ "ads": [
+  {
+   "ad_archive_id": "900000000000001",
+   "competitor": "Example Dental One",
+   "tier": "direct",
+   "format": "static",
+   "start_date": "2026-08-01",
+   "primary_text": "Free whitening kit with every new patient exam.",
+   "headline": "New patient offer",
+   "cta": "Book Now",
+   "landing_url": "https://example-one.example/offer",
+   "ad_library_url": "https://www.facebook.com/ads/library/?id=900000000000001",
+   "source": "manual",
+   "template_text": false,
+   "days_running": 140,
+   "copies": 3,
+   "same_text_in_pull": 1,
+   "run_band": "long (90+ days)",
+   "evidence": "days_running and copies are read from the Ad Library (VERIFIED). Whether the ad makes money is NOT known (ESTIMATE only)."
+  },
+  {
+   "ad_archive_id": "900000000000002",
+   "competitor": "Example Dental Two",
+   "tier": "adjacent",
+   "format": "video",
+   "start_date": "2026-11-20",
+   "primary_text": "Meet our team. Same-week appointments.",
+   "headline": "Same-week visits",
+   "cta": "Learn More",
+   "landing_url": "https://example-two.example",
+   "ad_library_url": "https://www.facebook.com/ads/library/?id=900000000000002",
+   "source": "manual",
+   "template_text": false,
+   "days_running": 29,
+   "copies": 1,
+   "same_text_in_pull": 1,
+   "run_band": "new (under 30 days)",
+   "evidence": "days_running and copies are read from the Ad Library (VERIFIED). Whether the ad makes money is NOT known (ESTIMATE only)."
+  }
+ ]
+}

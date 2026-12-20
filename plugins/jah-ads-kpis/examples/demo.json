@@ -1,0 +1,18 @@
+{
+  "title": "jah-ads-kpis",
+  "prompt": "/jah-ads-kpis Set KPI targets for Bright Smile Dental. Use their own numbers first, then dated industry benchmarks.",
+  "lines": [
+    {"kind": "tool", "text": "Read(client.json, reference/numbers.json)"},
+    {"kind": "tool", "text": "Bash(python3 scripts/kpis.py math)"},
+    {"kind": "text", "text": "Profit per customer $700. 25 of 100 leads buy. Most you can pay per lead: $175. Target: $87.50."},
+    {"kind": "text", "text": "Stop at $437.50 with 0 leads. Add $131.25 for each lead. Scale at 30 leads. Break-even ROAS: 1.71."},
+    {"kind": "tool", "text": "Bash(web search: dental Facebook leads benchmark, published data sets only)"},
+    {"kind": "tool", "text": "Bash(python3 scripts/kpis.py add-benchmark --metric cost_per_lead --value 61.56 ...)"},
+    {"kind": "ok", "text": "Saved cost per lead $61.56 (WordStream by LocaliQ, 2026, 452 US campaigns)"},
+    {"kind": "warn", "text": "Refused a $50 cost per lead from a blog: no source address, no year"},
+    {"kind": "tool", "text": "Bash(python3 scripts/kpis.py build)"},
+    {"kind": "file", "text": "Wrote kpis.json and kpis.md"},
+    {"kind": "ok", "text": "validate_kpis.py: 0 errors, 0 warnings"},
+    {"kind": "text", "text": "Watch cost per lead until you know which leads buy. Then watch cost per customer."}
+  ]
+}

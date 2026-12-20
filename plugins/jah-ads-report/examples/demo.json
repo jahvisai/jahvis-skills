@@ -1,0 +1,38 @@
+{
+  "title": "jah-ads-report",
+  "prompt": "/jah-ads-report Run the weekly report. Ask me where it should go. Show me a dry run first.",
+  "lines": [
+    {
+      "kind": "text",
+      "text": "Who reads it, where does it go, which file, which day, and do you want to read it first?"
+    },
+    {
+      "kind": "ok",
+      "text": "Saved: the client, email and Slack, PDF, Monday 07:00, draft first"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/report.py --client .)"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote reports/2026-12-14/report.html, report.md, report.csv, email-draft.txt"
+    },
+    {
+      "kind": "text",
+      "text": "13 leads last week at $76.92 each. Under our $87.50 target."
+    },
+    {
+      "kind": "text",
+      "text": "Next week: pause Old whitening offer. It spent $480 and brought no leads."
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/deliver.py --client .)"
+    },
+    {
+      "kind": "warn",
+      "text": "Dry run. Nothing was sent. Say yes and it goes to 2 places."
+    }
+  ]
+}

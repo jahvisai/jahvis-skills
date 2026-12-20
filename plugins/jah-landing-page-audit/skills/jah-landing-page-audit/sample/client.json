@@ -1,0 +1,27 @@
+{
+  "client_key": "bright-smile",
+  "name": "Bright Smile Dental",
+  "website": "https://brightsmile.example.com",
+  "owned_pages": [
+    "https://offer.brightsmile.example.com"
+  ],
+  "offer": {
+    "what": "Professional teeth whitening in 1 visit",
+    "price": "$199 (normally $320)",
+    "deadline": "January 31",
+    "guarantee": "Refund if not happy",
+    "proof": [
+      "212 patient reviews, 4.9 stars"
+    ]
+  },
+  "rules": [
+    "Never promise a medical result"
+  ],
+  "brand": {
+    "colors": [
+      "#0b3b46",
+      "#ffc83d"
+    ],
+    "fonts": []
+  }
+}

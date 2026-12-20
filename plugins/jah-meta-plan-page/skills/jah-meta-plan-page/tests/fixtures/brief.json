@@ -1,0 +1,336 @@
+{
+  "client_key": "bright-smile-dental",
+  "built": "2026-12-19",
+  "offer_score": {
+    "parts": {
+      "clear_result": {
+        "score": 1,
+        "why": "Whiter teeth in 1 visit."
+      },
+      "proof": {
+        "score": 1,
+        "why": "212 reviews at 4.9 stars."
+      },
+      "low_risk": {
+        "score": 1,
+        "why": "Refund if not happy."
+      },
+      "reason_to_act_now": {
+        "score": 1,
+        "why": "Price ends January 31."
+      }
+    },
+    "weakest": "reason_to_act_now",
+    "total": 4,
+    "fixes": [
+      {
+        "fix": "Keep the January 31 date and show it on every ad.",
+        "needs_from_client": ""
+      },
+      {
+        "fix": "Add a reason the price ends, such as a new-year offer.",
+        "needs_from_client": "the real reason"
+      },
+      {
+        "fix": "Show the refund terms in one line.",
+        "needs_from_client": "the refund time limit"
+      }
+    ]
+  },
+  "ideas": [
+    {
+      "id": "i01",
+      "name": "1 visit, $199",
+      "status": "approved",
+      "format": "static",
+      "hook": "Whiter teeth in 1 visit for $199.",
+      "main_point": "One visit, one price.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "100000000001",
+        "link": "https://www.facebook.com/ads/library/?id=100000000001"
+      },
+      "rule": "Show the price and the number of visits in the first line.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "Booked by January 31: professional whitening, 1 visit, $199 (normally $320). Not happy? We refund you in full.",
+          "212 patients rated us 4.9 stars. Whiter teeth in 1 visit, $199.",
+          "Your whitening visit takes about an hour. $199 until January 31."
+        ],
+        "headlines": [
+          "Whitening $199, 1 visit",
+          "Book whitening in 1 minute",
+          "Price ends January 31"
+        ],
+        "descriptions": [
+          "Book online in 1 minute",
+          "Refund if not happy"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "Whiter teeth in 1 visit. $199."
+      },
+      "answered_at": "2026-12-20T10:01:00Z"
+    },
+    {
+      "id": "i02",
+      "name": "The refund promise",
+      "status": "approved",
+      "format": "static",
+      "hook": "Not happy after 1 visit? You get your money back.",
+      "main_point": "No risk to try.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "100000000002",
+        "link": "https://www.facebook.com/ads/library/?id=100000000002"
+      },
+      "rule": "Say the refund in plain words and name the time limit.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "212 patients rated us 4.9 stars. If you are not happy after your whitening visit, we refund you.",
+          "Try whitening with no risk. Not happy? Full refund.",
+          "Book 1 visit. If you do not love the result, you pay nothing."
+        ],
+        "headlines": [
+          "Refund if not happy",
+          "Whitening with no risk",
+          "Full refund promise"
+        ],
+        "descriptions": [
+          "Book online in 1 minute",
+          "4.9 stars, 212 reviews"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "Not happy? Full refund."
+      },
+      "answered_at": "2026-12-20T10:02:00Z"
+    },
+    {
+      "id": "i03",
+      "name": "No pain, no waiting",
+      "status": "approved",
+      "format": "video",
+      "hook": "Worried it will hurt?",
+      "main_point": "Most patients feel nothing.",
+      "learns_from": {
+        "competitor": "Bright Dental (example)",
+        "ad_archive_id": "100000000003",
+        "link": "https://www.facebook.com/ads/library/?id=100000000003"
+      },
+      "rule": "Answer the pain worry in the first 3 seconds.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Most patients feel nothing. Book 1 visit and see.",
+          "Worried whitening will hurt? Most of our patients say it does not.",
+          "Gentle whitening, 1 visit, no waiting list."
+        ],
+        "headlines": [
+          "Painless whitening",
+          "Gentle, 1 visit",
+          "Book whitening today"
+        ],
+        "descriptions": [
+          "Book online in 1 minute",
+          "No waiting list"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "Whitening that does not hurt."
+      },
+      "answered_at": "2026-12-20T10:03:00Z"
+    },
+    {
+      "id": "i04",
+      "name": "No waiting list",
+      "status": "approved",
+      "format": "static",
+      "hook": "Booked now, whitened now.",
+      "main_point": "Fast booking.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "1000000004",
+        "link": "https://www.facebook.com/ads/library/?id=1000000004"
+      },
+      "rule": "Name the days you have open.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "Need whiter teeth before an event? We have openings now for 1-visit whitening.",
+          "Skip the wait. Book 1 visit online and get whiter teeth now.",
+          "Open slots now: book online in 1 minute and whiten in 1 visit."
+        ],
+        "headlines": [
+          "Openings now",
+          "Book in 1 minute",
+          "Whitening, no wait"
+        ],
+        "descriptions": [
+          "Book online",
+          "Same week visits"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "Open slots now."
+      },
+      "answered_at": "2026-12-20T10:04:00Z"
+    },
+    {
+      "id": "i05",
+      "name": "212 reviews",
+      "status": "approved",
+      "format": "static",
+      "hook": "212 patients, 4.9 stars.",
+      "main_point": "Proof first.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "1000000005",
+        "link": "https://www.facebook.com/ads/library/?id=1000000005"
+      },
+      "rule": "Use the real review count.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "212 patients rated their whitening visit 4.9 stars. See why they came back.",
+          "Read 212 reviews, then book your 1-visit whitening for $199.",
+          "4.9 stars from 212 patients. Whitening is $199 until January 31."
+        ],
+        "headlines": [
+          "4.9 stars, 212 reviews",
+          "See our reviews",
+          "Whitening $199"
+        ],
+        "descriptions": [
+          "Real patient reviews",
+          "Book online"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "4.9 stars from 212 patients."
+      },
+      "answered_at": "2026-12-20T10:05:00Z"
+    },
+    {
+      "id": "i06",
+      "name": "Ends January 31",
+      "status": "change",
+      "format": "static",
+      "hook": "This price ends January 31.",
+      "main_point": "Deadline.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "1000000006",
+        "link": "https://www.facebook.com/ads/library/?id=1000000006"
+      },
+      "rule": "Show the date on the picture.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "The $199 whitening price ends January 31. After that it is $320.",
+          "Pay $199 instead of $320 if you book by January 31.",
+          "Last call: 1-visit whitening for $199, ends January 31."
+        ],
+        "headlines": [
+          "$199, not $320",
+          "Ends January 31",
+          "Book before Jan 31"
+        ],
+        "descriptions": [
+          "Book online",
+          "$199 now"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "$199 by January 31."
+      },
+      "client_note": "Use the real end date",
+      "answered_at": "2026-12-20T10:07:00Z"
+    },
+    {
+      "id": "i07",
+      "name": "Before and after video",
+      "status": "dropped",
+      "format": "video",
+      "hook": "Watch one visit in 20 seconds.",
+      "main_point": "Show the result.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "1000000007",
+        "link": "https://www.facebook.com/ads/library/?id=1000000007"
+      },
+      "rule": "Use only a patient who agreed.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "Watch a real whitening visit in 20 seconds. Then book yours for $199.",
+          "See the change after 1 visit. Whitening is $199 until January 31.",
+          "From first shade to last shade in about an hour. Book online."
+        ],
+        "headlines": [
+          "212 patients, 4.9 stars",
+          "Read the reviews",
+          "Read before you book"
+        ],
+        "descriptions": [
+          "Book online",
+          "Ends January 31"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "See the result in 1 visit."
+      },
+      "answered_at": "2026-12-20T10:08:00Z"
+    },
+    {
+      "id": "i08",
+      "name": "Ask the dentist",
+      "status": "proposed",
+      "format": "video",
+      "hook": "Is whitening safe for your teeth?",
+      "main_point": "Answer the safety worry.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "1000000008",
+        "link": "https://www.facebook.com/ads/library/?id=1000000008"
+      },
+      "rule": "Have the dentist say it on camera.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "Our dentist answers the top whitening question in 30 seconds. Then book 1 visit.",
+          "Is whitening safe? Dr. Lee explains what we use and why.",
+          "Safe, gentle whitening in 1 visit. Hear it from your dentist."
+        ],
+        "headlines": [
+          "See 1 visit in 20 sec",
+          "Real visit, real result",
+          "Watch, then book"
+        ],
+        "descriptions": [
+          "Book online",
+          "Refund if not happy"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "Is whitening safe? Ask Dr. Lee."
+      }
+    }
+  ]
+}

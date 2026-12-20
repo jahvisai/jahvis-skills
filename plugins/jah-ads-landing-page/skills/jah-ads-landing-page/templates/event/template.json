@@ -1,0 +1,19 @@
+{
+  "id": "event", "name": "Event Registration", "visitor_does": "Reads the date and place, gives name and email to save a seat",
+  "regulated": false,
+  "fonts": [
+    {"family": "Syne", "file": "syne-latin-wght-normal.woff2", "weight": "400 800"},
+    {"family": "Work Sans", "file": "work-sans-latin-wght-normal.woff2", "weight": "100 900"}
+  ],
+  "font_head": "\"Syne\",\"Arial Black\",system-ui,sans-serif",
+  "font_body": "\"Work Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "contrast": [["ink", "bg"], ["muted", "bg"], ["accent_ink", "accent"], ["paper_ink", "paper"]],
+  "styles": {
+    "a": {"name": "Cobalt and yellow poster", "note": "Two-colour print poster: cobalt, signal yellow, black. Photo as a yellow duotone.",
+      "tokens": {"bg": "#1a35f0", "ink": "#ffffff", "muted": "#dfe4ff", "accent": "#ffe14d", "accent_ink": "#0c0c0c", "accent2": "#ffe14d",
+                 "surface": "#ffffff", "dark": "#0c0c0c", "dark_ink": "#ffffff", "paper": "#f4efe3", "paper_ink": "#0c0c0c", "line": "rgba(255,255,255,.3)", "line_strong": "#0c0c0c"}},
+    "b": {"name": "Cream and forest", "note": "Cream paper, forest green, coral buttons. Photo as a coral duotone.",
+      "tokens": {"bg": "#f3ece0", "ink": "#0f3d2e", "muted": "#3b584c", "accent": "#ff6a4d", "accent_ink": "#0f2a20", "accent2": "#0f3d2e",
+                 "surface": "#ffffff", "dark": "#0f3d2e", "dark_ink": "#f3ece0", "paper": "#0f3d2e", "paper_ink": "#f3ece0", "line": "rgba(15,61,46,.22)", "line_strong": "#0f3d2e"}}
+  }
+}

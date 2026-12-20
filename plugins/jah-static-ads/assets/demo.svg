@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="566" viewBox="0 0 860 566" role="img" aria-label="Example Claude Code session: jah-static-ads">
+<rect x="0.5" y="0.5" width="859" height="565" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<path d="M1 13a12 12 0 0 1 12-12h834a12 12 0 0 1 12 12v23H1z" fill="#1b1e24"/>
+<circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+<text x="430.0" y="24" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#8a909c">Claude Code  ·  jah-static-ads</text>
+<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-static-ads Make the approved static ads. My product photos are in brand/references/. Check every picture against the real photo.</text>
+<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/ads.py doctor)</text>
+<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Codex image tool ready (free in your plan). Gemini and fal.ai not set up. Spend so far:</text>
+<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">  $0.00.</text>
+<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/ads.py refs)</text>
+<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">→ brand/references/pack.json: 1 photo (bottle-front.jpg). Label, logo and colours must stay</text>
+<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">  exact</text>
+<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/ads.py shotplan)</text>
+<text x="28" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ 13 ideas, 4 new scenes to make. Nothing refused. First engine: Codex (free)</text>
+<text x="28" y="292" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/ads.py generate --idea hero-summit)</text>
+<text x="28" y="314" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">→ creative/hero-summit/compare-1.png: real photo left, new pictures right</text>
+<text x="28" y="336" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! Open the compare picture. Is the label spelled right? Waiting for your OK</text>
+<text x="28" y="358" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/ads.py box --idea hero-summit --size 4x5 --box</text>
+<text x="28" y="380" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">  0.635,0.215,0.902,0.878)</text>
+<text x="28" y="402" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">→ creative/hero-summit/box-2-4x5.png: pink frame around the bottle. Check it holds the whole</text>
+<text x="28" y="424" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">  product</text>
+<text x="28" y="446" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/ads.py render)</text>
+<text x="28" y="468" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ 3 sizes drawn. Text fits, stays off the product, is easy to read (checked on the real</text>
+<text x="28" y="490" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">  pixels) and sits inside the safe box. Marked as an AI picture</text>
+<text x="832" y="552" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
+</svg>

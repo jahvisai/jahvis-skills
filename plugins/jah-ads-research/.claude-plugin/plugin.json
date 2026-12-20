@@ -1,0 +1,18 @@
+{
+  "name": "jah-ads-research",
+  "version": "1.1.0",
+  "description": "Pull every active ad from each competitor's Facebook Page, rank them by days running and copies, and write research.md with breakdowns and the exact words buyers use. Optional backup source with a spending cap. Has a free no-key way.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "meta-ads",
+    "competitor-research",
+    "ad-library",
+    "scrapecreators",
+    "buyer-research"
+  ]
+}

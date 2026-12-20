@@ -1,0 +1,231 @@
+{
+ "template": "event",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Free hiring workshop | Northside Business Network",
+  "description": "Sample page for a made-up event."
+ },
+ "brand": {
+  "name": "Northside Business Network",
+  "phone": "",
+  "privacy_url": "https://example.com/privacy",
+  "address": "Eastport Library, Room B"
+ },
+ "sticky": {
+  "mode": "cta",
+  "label": "Save my seat"
+ },
+ "flow": {
+  "layout": "compact",
+  "steps": [
+   {
+    "id": "role",
+    "type": "choice",
+    "q": "Which fits you best?",
+    "options": [
+     {
+      "v": "thinking",
+      "l": "Thinking about my first hire"
+     },
+     {
+      "v": "hired",
+      "l": "I have hired before"
+     },
+     {
+      "v": "advisor",
+      "l": "I advise business owners"
+     }
+    ],
+    "error": "Please pick one."
+   }
+  ],
+  "contact": {
+   "title": "Almost done",
+   "fields": {
+    "name": "required",
+    "email": "required"
+   },
+   "consent": "I agree that Northside Business Network may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Save my seat",
+   "note": "Free. We email a reminder and the room details."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "advisor",
+    "if": [
+     {
+      "q": "role",
+      "eq": "advisor"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/advisor"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "You are on the list.",
+   "text": "We sent the details to your email. Add the date to your calendar now.",
+   "steps": [
+    "Open the email and add it to your calendar.",
+    "Bring your questions.",
+    "Doors open at 6:00 pm."
+   ]
+  },
+  "advisor": {
+   "headline": "You are on the list.",
+   "text": "Advisors are welcome. We will also send you the slides after the night.",
+   "steps": [
+    "Open the email and add it to your calendar.",
+    "Bring a card to swap with owners.",
+    "Doors open at 6:00 pm."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.event",
+   "eyebrow": "Free workshop, in person",
+   "headline": "Hire your first *employee* without the guesswork",
+   "sub": "Two hours with a local lawyer, an accountant and an owner who has done it. Leave with a checklist.",
+   "when": {
+    "date": "Thursday, 12 March",
+    "time": "6:30 to 8:30 pm",
+    "where": "Eastport Library, Room B"
+   },
+   "form_title": "Save your seat",
+   "image": {
+    "name": "event-hero",
+    "alt": "People seated at round tables in a warm room, listening to a speaker at the front",
+    "focus": "50% 45%"
+   },
+   "proof_line": "Sample event for a made-up group"
+  },
+  {
+   "c": "agenda",
+   "kicker": "The night",
+   "title": "What we will cover",
+   "items": [
+    {
+     "time": "6:30",
+     "t": "Do you need to hire?",
+     "d": "Three questions to ask before you post a job."
+    },
+    {
+     "time": "7:00",
+     "t": "The real cost of a hire",
+     "d": "Pay, taxes and the hidden costs, with example numbers."
+    },
+    {
+     "time": "7:40",
+     "t": "Paperwork that protects you",
+     "d": "What to sign, what to keep, and for how long."
+    },
+    {
+     "time": "8:10",
+     "t": "Your questions",
+     "d": "Bring one. We answer as many as we can."
+    }
+   ]
+  },
+  {
+   "c": "team",
+   "kicker": "Speakers",
+   "title": "Who is on stage",
+   "people": [
+    {
+     "name": "Ana Reyes",
+     "role": "Employment lawyer (sample person)",
+     "bio": "Replace with your real speaker and a one-line credential."
+    },
+    {
+     "name": "Ben Okafor",
+     "role": "Accountant (sample person)",
+     "bio": "Replace with your real speaker and a one-line credential."
+    },
+    {
+     "name": "Cleo Hart",
+     "role": "Owner of a 9-person shop (sample person)",
+     "bio": "Replace with your real speaker and a one-line credential."
+    }
+   ]
+  },
+  {
+   "c": "features",
+   "kicker": "Who it is for",
+   "title": "Come if",
+   "items": [
+    {
+     "t": "You are thinking about a first hire",
+     "d": "You want to know what it really takes."
+    },
+    {
+     "t": "You hired once and it was messy",
+     "d": "You want a cleaner way to do it next time."
+    },
+    {
+     "t": "You advise owners",
+     "d": "You want one place to send clients who ask."
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Good to know",
+   "items": [
+    {
+     "q": "Is it really free?",
+     "a": "Yes. There is no card and no sales pitch."
+    },
+    {
+     "q": "Will there be slides?",
+     "a": "Yes. We email them to everyone who registers."
+    },
+    {
+     "q": "Can I bring someone?",
+     "a": "Yes. Each person registers on their own."
+    }
+   ]
+  },
+  {
+   "c": "info",
+   "kicker": "Where and when",
+   "title": "Getting there",
+   "rows": [
+    {
+     "l": "Date",
+     "v": "Thursday, 12 March"
+    },
+    {
+     "l": "Time",
+     "v": "Doors 6:00, starts 6:30"
+    },
+    {
+     "l": "Place",
+     "v": "Eastport Library, Room B"
+    },
+    {
+     "l": "Parking",
+     "v": "Free in the library lot"
+    }
+   ],
+   "map_link": "https://example.com/map"
+  },
+  {
+   "c": "cta",
+   "headline": "Save your seat",
+   "sub": "It takes 30 seconds.",
+   "label": "Save my seat",
+   "call": false
+  }
+ ]
+}

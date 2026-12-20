@@ -1,0 +1,14 @@
+{
+  "title": "jah-meta-client-intake",
+  "prompt": "/jah-meta-client-intake Start the intake for Bright Smile Dental in my-clients/bright-smile. Fill client.json from their website, check it, and build the offline form.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(intake.py init my-clients/bright-smile --key bright-smile ...)"},
+    {"kind": "tool", "text": "Read(https://bright-smile-dental.example)"},
+    {"kind": "text", "text": "Filled 11 facts from the website. Left budget, tools and access empty: I could not source them."},
+    {"kind": "tool", "text": "Bash(intake.py check my-clients/bright-smile)"},
+    {"kind": "ok", "text": "11 known items to approve, 13 questions to ask, 4 assets to share"},
+    {"kind": "tool", "text": "Bash(intake.py build-form my-clients/bright-smile --offline)"},
+    {"kind": "file", "text": "intake/form-offline/index.html (online form: can send you a notice when they answer)"},
+    {"kind": "warn", "text": "Still needed from you: your business portfolio ID (placeholder in form.config.json)."}
+  ]
+}

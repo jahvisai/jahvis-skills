@@ -1,0 +1,21 @@
+{
+  "id": "saas", "name": "SaaS Trial", "visitor_does": "Says how big their team is, adds an email, starts a free trial",
+  "regulated": false,
+  "fonts": [
+    {"family": "Newsreader", "file": "newsreader-latin-wght-normal.woff2", "weight": "200 800"},
+    {"family": "Newsreader", "file": "newsreader-latin-wght-italic.woff2", "weight": "200 800", "style": "italic"},
+    {"family": "IBM Plex Sans", "file": "ibm-plex-sans-latin-wght-normal.woff2", "weight": "100 700"},
+    {"family": "IBM Plex Mono", "file": "ibm-plex-mono-latin-500-normal.woff2", "weight": "500"}
+  ],
+  "font_head": "\"Newsreader\",Georgia,\"Times New Roman\",serif,system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "font_body": "\"IBM Plex Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "font_mono": "\"IBM Plex Mono\",ui-monospace,Menlo,monospace",
+  "styles": {
+    "a": {"name": "Paper and tomato", "note": "Warm paper, ink text, one tomato-red button, a schedule board and a text message as the product screen.",
+      "tokens": {"bg": "#f6f1e7", "ink": "#1c1a17", "muted": "#58534a", "accent": "#c4380f", "accent_ink": "#ffffff", "accent2": "#1f4d3a",
+                 "surface": "#fffdf8", "dark": "#1c1a17", "dark_ink": "#f6f1e7", "line": "rgba(28,26,23,.16)", "line_strong": "#8a8375"}},
+    "b": {"name": "Linen and forest", "note": "Pale green-grey, deep forest buttons, a rust note.",
+      "tokens": {"bg": "#e9eee4", "ink": "#12261c", "muted": "#41524a", "accent": "#1f5c3f", "accent_ink": "#ffffff", "accent2": "#a8410f",
+                 "surface": "#fbfcf8", "dark": "#12261c", "dark_ink": "#e9eee4", "line": "rgba(18,38,28,.16)", "line_strong": "#7b8a80"}}
+  }
+}

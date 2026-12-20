@@ -1,0 +1,14 @@
+{
+  "title": "jah-ads-database",
+  "prompt": "/jah-ads-database Save this week's history for bright-smile, then tell me which ads spent money and got 0 results.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(node scripts/ads_db.mjs sync --client ../clients/bright-smile)"},
+    {"kind": "ok", "text": "Added 24 new row(s) in all. Running this again with the same files adds 0."},
+    {"kind": "tool", "text": "Bash(node scripts/ads_db.mjs pull-days --client ../clients/bright-smile --days 28)"},
+    {"kind": "ok", "text": "Pulled 6 ad-day row(s): 2026-12-07 to 2026-12-20. Currency USD, account time zone America/New_York."},
+    {"kind": "tool", "text": "Bash(node scripts/ads_db.mjs query --question spend_with_no_results)"},
+    {"kind": "code", "text": "saturday-open | static | v1   spend 110.00   results 0"},
+    {"kind": "text", "text": "One ad spent $110.00 and got 0 leads between Dec 8 and Dec 15. Every day of it has result data, so this is a real 0."},
+    {"kind": "warn", "text": "Stop it only after you check tracking works (9.2). Nothing was changed in Meta."}
+  ]
+}

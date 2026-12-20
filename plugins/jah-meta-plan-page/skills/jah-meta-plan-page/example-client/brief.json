@@ -1,0 +1,140 @@
+{
+  "client_key": "bright-smile-dental",
+  "built": "2026-12-19",
+  "offer_score": {
+    "parts": {
+      "clear_result": {
+        "score": 1,
+        "why": "Whiter teeth in 1 visit."
+      },
+      "proof": {
+        "score": 1,
+        "why": "212 reviews at 4.9 stars."
+      },
+      "low_risk": {
+        "score": 1,
+        "why": "Refund if not happy."
+      },
+      "reason_to_act_now": {
+        "score": 1,
+        "why": "Price ends January 31."
+      }
+    },
+    "weakest": "reason_to_act_now",
+    "total": 4,
+    "fixes": [
+      {
+        "fix": "Keep the January 31 date and show it on every ad.",
+        "needs_from_client": ""
+      }
+    ]
+  },
+  "ideas": [
+    {
+      "id": "i01",
+      "name": "1 visit, $199",
+      "status": "proposed",
+      "format": "static",
+      "hook": "Whiter teeth in 1 visit for $199.",
+      "main_point": "One visit, one price.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "100000000001",
+        "link": "https://www.facebook.com/ads/library/?id=100000000001"
+      },
+      "rule": "Show the price and the number of visits in the first line.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "Booked by January 31: professional whitening, 1 visit, $199 (normally $320). Not happy? We refund you in full.",
+          "212 patients rated us 4.9 stars. Whiter teeth in 1 visit, $199.",
+          "Your whitening visit takes about an hour. $199 until January 31."
+        ],
+        "headlines": [
+          "Whitening $199, 1 visit",
+          "Book whitening in 1 minute",
+          "Price ends January 31"
+        ],
+        "descriptions": [
+          "Book online in 1 minute",
+          "Refund if not happy"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "Whiter teeth in 1 visit. $199."
+      }
+    },
+    {
+      "id": "i02",
+      "name": "The refund promise",
+      "status": "proposed",
+      "format": "static",
+      "hook": "Not happy after 1 visit? You get your money back.",
+      "main_point": "No risk to try.",
+      "learns_from": {
+        "competitor": "Smile Co (example)",
+        "ad_archive_id": "100000000002",
+        "link": "https://www.facebook.com/ads/library/?id=100000000002"
+      },
+      "rule": "Say the refund in plain words and name the time limit.",
+      "rule_source": "ours",
+      "proof_used": [
+        "212 patient reviews, 4.9 stars"
+      ],
+      "copy": {
+        "primary_texts": [
+          "212 patients rated us 4.9 stars. If you are not happy after your whitening visit, we refund you.",
+          "Try whitening with no risk. Not happy? Full refund.",
+          "Book 1 visit. If you do not love the result, you pay nothing."
+        ],
+        "headlines": [
+          "Refund if not happy",
+          "Whitening with no risk",
+          "Full refund promise"
+        ],
+        "descriptions": [
+          "Book online in 1 minute",
+          "4.9 stars, 212 reviews"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "Not happy? Full refund."
+      }
+    },
+    {
+      "id": "i03",
+      "name": "No pain, no waiting",
+      "status": "proposed",
+      "format": "video",
+      "hook": "Worried it will hurt?",
+      "main_point": "Most patients feel nothing.",
+      "learns_from": {
+        "competitor": "Bright Dental (example)",
+        "ad_archive_id": "100000000003",
+        "link": "https://www.facebook.com/ads/library/?id=100000000003"
+      },
+      "rule": "Answer the pain worry in the first 3 seconds.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Most patients feel nothing. Book 1 visit and see.",
+          "Worried whitening will hurt? Most of our patients say it does not.",
+          "Gentle whitening, 1 visit, no waiting list."
+        ],
+        "headlines": [
+          "Painless whitening",
+          "Gentle, 1 visit",
+          "Book whitening today"
+        ],
+        "descriptions": [
+          "Book online in 1 minute",
+          "No waiting list"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "Whitening that does not hurt."
+      }
+    }
+  ]
+}

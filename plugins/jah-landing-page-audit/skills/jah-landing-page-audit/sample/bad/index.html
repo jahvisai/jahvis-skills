@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bright Smile Dental</title>
+<script>!function(f){if(f.fbq)return;var n=f.fbq=function(){n.queue.push(arguments)};n.queue=[];f._fbq=n}(window);
+fbq('init','123456789012345');fbq('track','PageView');</script>
+<script async src="/fbevents.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 Georgia,serif;color:#555;background:#fff}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+nav{display:flex;gap:14px;padding:14px 0;width:520px}nav a{color:#5b87b5;font-size:13px}
+.timer{background:#c22;color:#fff;text-align:center;padding:8px;font-weight:bold}
+.hero img{width:100%;height:430px;object-fit:cover;display:block}
+h1{font-size:34px;color:#33506b;margin:26px 0 8px}
+.badge{display:inline-block;background:#33506b;color:#fff;padding:5px 12px;margin:12px 0}
+form{max-width:420px;margin:30px 0}
+form input:not([type=checkbox]),form textarea{display:block;width:100%;padding:6px;margin-bottom:7px;border:1px solid #ccc;font-size:13px}
+button{background:#cfe0ee;color:#fff;border:0;padding:5px 12px;font-size:12px}
+footer{padding:30px 0;color:#bbb;font-size:12px}
+</style>
+</head>
+<body>
+<div class="timer">Offer ends in <span id="t">09:59</span>. Only 2 spots left!</div>
+<div class="wrap"><nav><a href="/bad/">Home</a><a href="/bad/">About our team</a><a href="/bad/">Services</a><a href="/bad/">Blog</a><a href="/bad/">Careers</a><a href="/bad/">Contact</a></nav></div>
+<div class="hero"><img src="/bad/hero.bmp" alt=""></div>
+<div class="wrap">
+  <h1>Welcome to the Bright Smile family</h1>
+  <p>We are passionate about delivering world-class dental solutions in a comfortable, state-of-the-art environment for patients of all ages.</p>
+  <p class="badge">Whitening from $249</p>
+  <p>Our treatment is guaranteed to cure gum disease forever. Everyone loves us!</p>
+  <form id="lead">
+    <input name="first" placeholder="First name"><input name="last" placeholder="Last name"><input name="email" placeholder="Email"><input name="phone" placeholder="Phone">
+    <input name="address" placeholder="Home address"><input name="birthday" placeholder="Date of birth"><input name="insurance" placeholder="Insurance company"><input name="member" placeholder="Insurance member number">
+    <textarea name="message" placeholder="Tell us about your dental history"></textarea>
+    <label><input type="checkbox" name="news" checked> Send me offers from our partners</label><br>
+    <button type="submit">Submit</button>
+  </form>
+  <div id="done" hidden><h2>Thank you! We will be in touch.</h2></div>
+</div>
+<footer><div class="wrap">Copyright Bright Smile Dental</div></footer>
+<script>
+var left=599; // planted: a new 10 minutes for every visitor
+setInterval(function(){left--;document.getElementById('t').textContent='0'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},1000);
+document.getElementById('lead').addEventListener('submit',function(e){
+  e.preventDefault();var b={};new FormData(this).forEach(function(v,k){b[k]=v});
+  fetch('/bad/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}); // planted: never looks at the answer
+  fbq('track','Lead');document.getElementById('done').hidden=false;
+});
+</script>
+</body>
+</html>

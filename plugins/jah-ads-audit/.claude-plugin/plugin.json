@@ -1,0 +1,19 @@
+{
+  "name": "jah-ads-audit",
+  "version": "1.1.0",
+  "description": "Audit a Meta ad account read-only: setup, tracking, structure, spend with no results, ad fatigue and delivery limits, with a ranked fix list and what the audit cannot see.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "meta",
+    "ads",
+    "audit",
+    "facebook",
+    "instagram",
+    "read-only"
+  ]
+}

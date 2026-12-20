@@ -1,0 +1,42 @@
+{
+  "title": "jah-ads-audit",
+  "prompt": "/jah-ads-audit Audit the ad account in this folder. The result that counts is leads. Read only.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Bash(check .env has META_ACCESS_TOKEN and META_AD_ACCOUNT_ID, names only)"
+    },
+    {
+      "kind": "ok",
+      "text": "Both names found. No value shown."
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/audit.py --client .)"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote reference/audit-2026-12-19.md and reference/numbers.json (8 fixes)"
+    },
+    {
+      "kind": "text",
+      "text": "Setup: minor items only. Tracking: no problems found. Structure, spend, delivery: need fixing."
+    },
+    {
+      "kind": "warn",
+      "text": "Fix 1: 1 ad spent 480.00 USD with no results. Owner: You. About 15 minutes (estimate)."
+    },
+    {
+      "kind": "text",
+      "text": "Fix 2: 1 ad is disapproved. Fix 3: 1 active campaign delivered nothing."
+    },
+    {
+      "kind": "text",
+      "text": "What the audit cannot see: your landing page, Conversions API, and who has access."
+    },
+    {
+      "kind": "ok",
+      "text": "Nothing was changed in Meta."
+    }
+  ]
+}

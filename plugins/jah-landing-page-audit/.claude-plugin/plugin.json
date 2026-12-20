@@ -1,0 +1,12 @@
+{
+  "name": "jah-landing-page-audit",
+  "version": "1.0.0",
+  "description": "Score a landing page out of 100 before you send ads to it, with the top fixes rewritten for you, then test that its lead form saves, stops bad answers and keeps the ad tags. Dry run until you say yes.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": ["landing-page", "audit", "lead-form", "meta-ads", "copywriting"]
+}

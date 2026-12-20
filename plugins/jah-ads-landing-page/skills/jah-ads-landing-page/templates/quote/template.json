@@ -1,0 +1,18 @@
+{
+  "id": "quote", "name": "Instant Quote", "visitor_does": "Types an address and answers two questions to get a price",
+  "regulated": false,
+  "fonts": [
+    {"family": "Bricolage Grotesque", "file": "bricolage-grotesque-latin-wght-normal.woff2", "weight": "200 800"},
+    {"family": "DM Sans", "file": "dm-sans-latin-wght-normal.woff2", "weight": "100 1000"}
+  ],
+  "font_head": "\"Bricolage Grotesque\",\"Trebuchet MS\",system-ui,sans-serif",
+  "font_body": "\"DM Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "styles": {
+    "a": {"name": "Paper and blue", "note": "Warm paper, navy ink, one trust blue. Photo in a big rounded frame.",
+      "tokens": {"bg": "#f4f0e8", "ink": "#10213f", "muted": "#47536a", "accent": "#1647c9", "accent_ink": "#ffffff", "accent2": "#14783f",
+                 "surface": "#ffffff", "dark": "#10213f", "dark_ink": "#f4f0e8", "line": "rgba(16,33,63,.16)", "line_strong": "#7b8494"}},
+    "b": {"name": "Night navy and lime", "note": "Dark navy page, lime buttons, photo with a hard lime offset shadow.",
+      "tokens": {"bg": "#0e1c38", "ink": "#f4f0e8", "muted": "#c3cde0", "accent": "#c8f169", "accent_ink": "#0e1c38", "accent2": "#c8f169",
+                 "surface": "#16294d", "dark": "#08122a", "dark_ink": "#f4f0e8", "line": "rgba(244,240,232,.2)", "line_strong": "#8d9bb8"}}
+  }
+}

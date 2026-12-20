@@ -1,0 +1,38 @@
+{
+  "client_key": "oto-coffee-gear",
+  "name": "Oto Coffee Gear (made up)",
+  "website": "https://otogear.example",
+  "product": "the Oto pour-over kettle",
+  "place": "a bright home kitchen",
+  "goal": {
+    "result": "sales",
+    "monthly_target": 40
+  },
+  "offer": {
+    "what": "Oto pour-over kettle",
+    "price": "$64",
+    "deadline": "free shipping this week",
+    "guarantee": "30 day returns",
+    "proof": [
+      "Walnut handle",
+      "Dial thermometer in the lid"
+    ]
+  },
+  "product_facts": [
+    "gooseneck spout for a thin steady pour",
+    "dial thermometer in the lid",
+    "walnut handle",
+    "matte sage green finish"
+  ],
+  "brand": {
+    "colors": [
+      "#2f4a3a",
+      "#e9b44c"
+    ],
+    "fonts": [
+      "Montserrat"
+    ]
+  },
+  "rules": [],
+  "open_items": []
+}

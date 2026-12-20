@@ -1,0 +1,46 @@
+{
+  "title": "jah-ads-research",
+  "prompt": "/jah-ads-research Research competitor ads for Bright Smile Dental. Page cap 5.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(client.json, research/competitors.json)"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(adlib.py plan --max-pages 5)"
+    },
+    {
+      "kind": "text",
+      "text": "4 competitors. Most calls: 20 (20 credits). Credits now: 480. Backup: Apify, up to $1.00 more."
+    },
+    {
+      "kind": "warn",
+      "text": "Most it can cost: 20 credits, plus $1.00 if the backup runs. Say yes to run: pull --confirm 20"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(adlib.py pull --max-pages 5 --confirm 20)"
+    },
+    {
+      "kind": "ok",
+      "text": "7 ads saved to research/ads-raw.json. Credits used: 4. Done. Complete."
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(adlib.py rank --top 12)"
+    },
+    {
+      "kind": "text",
+      "text": "Longest running: Lakeside Family Dental, 292 days, 6 copies. Days running is not proof of profit."
+    },
+    {
+      "kind": "file",
+      "text": "Wrote research.md: 5 breakdowns (1 outside the industry), 3 buyer quotes with links"
+    },
+    {
+      "kind": "ok",
+      "text": "check_research.py: 0 errors, 0 warnings"
+    }
+  ]
+}

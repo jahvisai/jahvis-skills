@@ -1,0 +1,46 @@
+{
+  "title": "jah-video-ads",
+  "prompt": "/jah-video-ads Make the approved video idea for this client. Product demo, 15 seconds, 2 hooks. Use the product photos as references. Free path first.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(brief.json, client.json)"
+    },
+    {
+      "kind": "text",
+      "text": "1 approved video idea: Pour slower. Product demo, 15 seconds, 2 hooks."
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/video_ads.py plan brief.json --idea kettle-pour --hooks 2)"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote video.json with 5 beats and 2 hooks"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/video_ads.py cost video.json)"
+    },
+    {
+      "kind": "ok",
+      "text": "Expected $0.00 (Codex stills, motion in code). Worst case $0.00. Cap $5"
+    },
+    {
+      "kind": "warn",
+      "text": "4 stills made from the reference photo. Waiting for you to compare each with the real kettle"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/video_ads.py render video.json)"
+    },
+    {
+      "kind": "ok",
+      "text": "2 hooks x 3 sizes rendered. 14 checks each: all pass"
+    },
+    {
+      "kind": "warn",
+      "text": "Voice is a computer placeholder. Replace it before launch. Rows added as approved: false"
+    }
+  ]
+}

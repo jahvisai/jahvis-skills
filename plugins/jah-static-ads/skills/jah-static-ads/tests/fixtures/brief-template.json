@@ -1,0 +1,40 @@
+{
+  "client_key": "your-client",
+  "built": "YYYY-MM-DD",
+  "offer_score": {
+    "parts": {
+      "clear_result": {"score": 1, "why": "One line from the facts on file."},
+      "proof": {"score": 1, "why": "One line."},
+      "low_risk": {"score": 1, "why": "One line."},
+      "reason_to_act_now": {"score": 1, "why": "One line."}
+    },
+    "weakest": "reason_to_act_now",
+    "total": 4,
+    "fixes": [
+      {"fix": "First way to fix the weakest part.", "needs_from_client": "what we need, or leave out"},
+      {"fix": "Second way.", "needs_from_client": ""},
+      {"fix": "Third way.", "needs_from_client": ""}
+    ]
+  },
+  "ideas": [
+    {
+      "id": "i01",
+      "name": "Short name",
+      "status": "proposed",
+      "format": "static",
+      "hook": "The first line the buyer sees or hears.",
+      "main_point": "One point.",
+      "learns_from": {"competitor": "Name from research.md", "ad_archive_id": "ID from research.md", "link": "ad library link"},
+      "rule": "One rule this ad must pass before it runs.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": ["one", "two", "three"],
+        "headlines": ["27 characters or fewer", "second", "third"],
+        "descriptions": ["one", "two"],
+        "cta": "Book Now",
+        "on_image_line": "12 words or fewer"
+      }
+    }
+  ]
+}

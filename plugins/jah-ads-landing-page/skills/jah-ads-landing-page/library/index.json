@@ -1,0 +1,434 @@
+{
+ "version": "1.1.0",
+ "templates": {
+  "quote": {
+   "name": "Instant Quote",
+   "visitor": "Wants a price now",
+   "form": "Address first, then 2 questions",
+   "regulated": false,
+   "fonts": "Bricolage Grotesque + DM Sans",
+   "look": "Big headline, address box in the first screen, real job photo",
+   "styles": {
+    "a": "Light, blue button",
+    "b": "Navy, lime button"
+   },
+   "sample_a": "samples/quote-a/index.html",
+   "sample_b": "samples/quote-b/index.html",
+   "thumb": "thumbs/quote.jpg"
+  },
+  "visit": {
+   "name": "Book a Visit",
+   "visitor": "Wants a time slot",
+   "form": "Reason, then contact",
+   "regulated": true,
+   "fonts": "Newsreader + DM Sans",
+   "look": "Warm paper, serif headline, arched photo, calm",
+   "styles": {
+    "a": "Cream and brick",
+    "b": "Sage and forest"
+   },
+   "sample_a": "samples/visit-a/index.html",
+   "sample_b": "samples/visit-b/index.html",
+   "thumb": "thumbs/visit.jpg"
+  },
+  "quiz": {
+   "name": "Quiz",
+   "visitor": "Wants advice that fits",
+   "form": "One question per screen, answers route",
+   "regulated": true,
+   "fonts": "Archivo (heavy) + Instrument Sans",
+   "look": "Loud colour blocks, hard shadows, tilted photo",
+   "styles": {
+    "a": "Red and black",
+    "b": "Yellow and green"
+   },
+   "sample_a": "samples/quiz-a/index.html",
+   "sample_b": "samples/quiz-b/index.html",
+   "thumb": "thumbs/quiz.jpg"
+  },
+  "trial": {
+   "name": "Free Trial",
+   "visitor": "Wants to try before paying",
+   "form": "Pick a class time, then contact",
+   "regulated": false,
+   "fonts": "Barlow Condensed + Barlow",
+   "look": "Dark full-bleed photo, condensed caps, form bar over the photo",
+   "styles": {
+    "a": "Orange on black",
+    "b": "Lime on black and white"
+   },
+   "sample_a": "samples/trial-a/index.html",
+   "sample_b": "samples/trial-b/index.html",
+   "thumb": "thumbs/trial.jpg"
+  },
+  "consult": {
+   "name": "Free Consultation",
+   "visitor": "Wants to talk to a person first",
+   "form": "What is it about, then contact",
+   "regulated": true,
+   "fonts": "Source Serif 4 + Source Sans 3",
+   "look": "Calm and formal, text-led, credentials before the form",
+   "styles": {
+    "a": "Cream and navy",
+    "b": "Navy and gold"
+   },
+   "sample_a": "samples/consult-a/index.html",
+   "sample_b": "samples/consult-b/index.html",
+   "thumb": "thumbs/consult.jpg"
+  },
+  "product": {
+   "name": "Product Offer",
+   "visitor": "Wants to buy one thing",
+   "form": "Pick a size, then go to checkout",
+   "regulated": false,
+   "fonts": "Manrope + Newsreader italic",
+   "look": "Product photo first, price block, size picker, no long form",
+   "styles": {
+    "a": "Stone and rust",
+    "b": "Espresso and amber"
+   },
+   "sample_a": "samples/product-a/index.html",
+   "sample_b": "samples/product-b/index.html",
+   "thumb": "thumbs/product.jpg"
+  },
+  "saas": {
+   "name": "SaaS Trial",
+   "visitor": "Wants to see the tool",
+   "form": "Team size, then work email",
+   "regulated": false,
+   "fonts": "Newsreader + IBM Plex Sans",
+   "look": "Editorial serif headline, a schedule board, a job card and a text message as the product screen",
+   "styles": {
+    "a": "Paper and tomato",
+    "b": "Linen and forest"
+   },
+   "sample_a": "samples/saas-a/index.html",
+   "sample_b": "samples/saas-b/index.html",
+   "thumb": "thumbs/saas.jpg"
+  },
+  "event": {
+   "name": "Event Registration",
+   "visitor": "Wants a seat",
+   "form": "Short, date and place on top",
+   "regulated": false,
+   "fonts": "Syne + Work Sans",
+   "look": "Date and place first, poster type, duotone photo",
+   "styles": {
+    "a": "Cobalt and yellow",
+    "b": "Paper and coral"
+   },
+   "sample_a": "samples/event-a/index.html",
+   "sample_b": "samples/event-b/index.html",
+   "thumb": "thumbs/event.jpg"
+  },
+  "voucher": {
+   "name": "Local Voucher",
+   "visitor": "Wants the deal on their phone",
+   "form": "Name and email, voucher by email",
+   "regulated": false,
+   "fonts": "Anton + Work Sans",
+   "look": "Coupon card with a dashed edge, big food photo, one offer",
+   "styles": {
+    "a": "Yellow and red",
+    "b": "Red and cream"
+   },
+   "sample_a": "samples/voucher-a/index.html",
+   "sample_b": "samples/voucher-b/index.html",
+   "thumb": "thumbs/voucher.jpg"
+  }
+ },
+ "businesses": [
+  {
+   "id": "roofer",
+   "label": "Roofer or home service",
+   "group": "Home services",
+   "best": "quote",
+   "style": "a",
+   "runner_up": "consult",
+   "why": "People want a price range before they call anyone.",
+   "regulated": false
+  },
+  {
+   "id": "hvac",
+   "label": "HVAC, plumbing, electrical",
+   "group": "Home services",
+   "best": "quote",
+   "style": "b",
+   "runner_up": "visit",
+   "why": "Price first, emergency calls go to the phone.",
+   "regulated": false
+  },
+  {
+   "id": "cleaning",
+   "label": "Cleaning or lawn care",
+   "group": "Home services",
+   "best": "quote",
+   "style": "a",
+   "runner_up": "voucher",
+   "why": "Address in, price out. Fast.",
+   "regulated": false
+  },
+  {
+   "id": "solar",
+   "label": "Solar or windows",
+   "group": "Home services",
+   "best": "consult",
+   "style": "b",
+   "runner_up": "quote",
+   "why": "Big spend, so a call with a person comes first.",
+   "regulated": true
+  },
+  {
+   "id": "dentist",
+   "label": "Dentist or orthodontist",
+   "group": "Health (regulated)",
+   "best": "visit",
+   "style": "a",
+   "runner_up": "voucher",
+   "why": "Book a slot. No outcome promises.",
+   "regulated": true
+  },
+  {
+   "id": "medspa",
+   "label": "Med spa or clinic",
+   "group": "Health (regulated)",
+   "best": "quiz",
+   "style": "b",
+   "runner_up": "visit",
+   "why": "A short quiz fits treatments. Warn on claims.",
+   "regulated": true
+  },
+  {
+   "id": "chiro",
+   "label": "Chiropractor or physio",
+   "group": "Health (regulated)",
+   "best": "visit",
+   "style": "b",
+   "runner_up": "consult",
+   "why": "Book a first visit.",
+   "regulated": true
+  },
+  {
+   "id": "therapy",
+   "label": "Therapy or counselling",
+   "group": "Health (regulated)",
+   "best": "consult",
+   "style": "a",
+   "runner_up": "visit",
+   "why": "Calm, a person replies. No promises.",
+   "regulated": true
+  },
+  {
+   "id": "gym",
+   "label": "Gym or studio",
+   "group": "Fitness",
+   "best": "trial",
+   "style": "a",
+   "runner_up": "voucher",
+   "why": "Free class: pick a time.",
+   "regulated": false
+  },
+  {
+   "id": "yoga",
+   "label": "Yoga, pilates, martial arts",
+   "group": "Fitness",
+   "best": "trial",
+   "style": "b",
+   "runner_up": "event",
+   "why": "Free first class.",
+   "regulated": false
+  },
+  {
+   "id": "coach",
+   "label": "Coach or course",
+   "group": "Coaching and courses",
+   "best": "quiz",
+   "style": "a",
+   "runner_up": "event",
+   "why": "A quiz sorts people and routes each answer.",
+   "regulated": true
+  },
+  {
+   "id": "course",
+   "label": "Online course or membership",
+   "group": "Coaching and courses",
+   "best": "event",
+   "style": "b",
+   "runner_up": "quiz",
+   "why": "A webinar or live session registration.",
+   "regulated": false
+  },
+  {
+   "id": "mortgage",
+   "label": "Mortgage or loans",
+   "group": "Money (regulated)",
+   "best": "consult",
+   "style": "b",
+   "runner_up": "quiz",
+   "why": "A call with a licensed person. Show licence numbers.",
+   "regulated": true
+  },
+  {
+   "id": "accounting",
+   "label": "Accountant or tax",
+   "group": "Money (regulated)",
+   "best": "consult",
+   "style": "a",
+   "runner_up": "visit",
+   "why": "Free 20-minute call.",
+   "regulated": true
+  },
+  {
+   "id": "insurance",
+   "label": "Insurance or financial planner",
+   "group": "Money (regulated)",
+   "best": "consult",
+   "style": "b",
+   "runner_up": "quiz",
+   "why": "A call. Never promise rates or returns.",
+   "regulated": true
+  },
+  {
+   "id": "law",
+   "label": "Law firm",
+   "group": "Legal (regulated)",
+   "best": "consult",
+   "style": "b",
+   "runner_up": "quiz",
+   "why": "Free case review. Route by case type.",
+   "regulated": true
+  },
+  {
+   "id": "realtor",
+   "label": "Realtor or home buyer",
+   "group": "Housing (regulated)",
+   "best": "quote",
+   "style": "b",
+   "runner_up": "consult",
+   "why": "Home value in a minute, then a call.",
+   "regulated": true
+  },
+  {
+   "id": "property",
+   "label": "Property manager or landlord",
+   "group": "Housing (regulated)",
+   "best": "visit",
+   "style": "a",
+   "runner_up": "consult",
+   "why": "Book a viewing. Follow fair-housing rules.",
+   "regulated": true
+  },
+  {
+   "id": "agency",
+   "label": "Agency or consultant",
+   "group": "B2B",
+   "best": "consult",
+   "style": "a",
+   "runner_up": "event",
+   "why": "Free strategy call.",
+   "regulated": true
+  },
+  {
+   "id": "saas",
+   "label": "SaaS or software",
+   "group": "B2B",
+   "best": "saas",
+   "style": "a",
+   "runner_up": "event",
+   "why": "Show the screen, start the trial.",
+   "regulated": false
+  },
+  {
+   "id": "b2b",
+   "label": "B2B services",
+   "group": "B2B",
+   "best": "consult",
+   "style": "b",
+   "runner_up": "saas",
+   "why": "A short call, routed by company size.",
+   "regulated": true
+  },
+  {
+   "id": "event",
+   "label": "Event, workshop or webinar",
+   "group": "Events",
+   "best": "event",
+   "style": "a",
+   "runner_up": "voucher",
+   "why": "Date and place first.",
+   "regulated": false
+  },
+  {
+   "id": "restaurant",
+   "label": "Restaurant or cafe",
+   "group": "Local offers",
+   "best": "voucher",
+   "style": "a",
+   "runner_up": "event",
+   "why": "One offer, a voucher by email.",
+   "regulated": false
+  },
+  {
+   "id": "salon",
+   "label": "Salon, barber or spa",
+   "group": "Local offers",
+   "best": "voucher",
+   "style": "b",
+   "runner_up": "visit",
+   "why": "Welcome offer, then book.",
+   "regulated": false
+  },
+  {
+   "id": "retail",
+   "label": "Local shop",
+   "group": "Local offers",
+   "best": "voucher",
+   "style": "b",
+   "runner_up": "product",
+   "why": "Show the deal on the phone.",
+   "regulated": false
+  },
+  {
+   "id": "ecommerce",
+   "label": "Online store, one product",
+   "group": "Shops",
+   "best": "product",
+   "style": "a",
+   "runner_up": "voucher",
+   "why": "One product, one price, one button.",
+   "regulated": false
+  },
+  {
+   "id": "subscription",
+   "label": "Subscription box or food",
+   "group": "Shops",
+   "best": "product",
+   "style": "b",
+   "runner_up": "trial",
+   "why": "Choose a size, ship it.",
+   "regulated": false
+  },
+  {
+   "id": "auto",
+   "label": "Auto repair or detailing",
+   "group": "Local offers",
+   "best": "quote",
+   "style": "a",
+   "runner_up": "voucher",
+   "why": "Quote by plate or ZIP, or a coupon.",
+   "regulated": false
+  },
+  {
+   "id": "education",
+   "label": "Tutor or school",
+   "group": "Coaching and courses",
+   "best": "quiz",
+   "style": "b",
+   "runner_up": "visit",
+   "why": "A quiz finds the right class.",
+   "regulated": true
+  }
+ ],
+ "fonts": "fonts/FONTS.md",
+ "photos": "photos/PHOTOS.md"
+}

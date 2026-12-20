@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__TITLE__</title>
+<style>
+:root{--primary:__PRIMARY__;--on-primary:__ON_PRIMARY__;--accent:__ACCENT__;--bg:__BG__;--text:__TEXT__;--card:#fff;--line:#d9e0ea;--muted:#55627a;--ok:#0f7a3d;--bad:#b42318;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 __FONT__}
+header{background:var(--primary);color:var(--on-primary);padding:22px 16px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:14px;align-items:center}
+header img{max-height:48px;max-width:140px;border-radius:8px;background:#fff;padding:4px}
+header h1{font-size:1.25rem;line-height:1.25;margin:0}
+header p{margin:2px 0 0;opacity:.9;font-size:.95rem}
+main{padding:20px 0 60px}
+.intro{margin:0 0 18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+h2 .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-size:.9rem;display:grid;place-items:center}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-of-type{border-top:0}
+.label{font-weight:650;display:block;margin-bottom:2px}
+.help{color:var(--muted);font-size:.9rem;margin:0 0 6px}
+.value{background:var(--bg);border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #b8c3d4;border-radius:10px;background:#fff;color:var(--text)}
+textarea{min-height:92px;resize:vertical}
+.row+textarea{margin-top:10px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:650;min-height:46px;padding:10px 16px;border-radius:10px;border:2px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.primary,.btn.primary{background:var(--primary);color:var(--on-primary)}
+button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+button:disabled{opacity:.6;cursor:wait}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--bad);margin-left:6px}
+.idbox{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:6px 0 14px}
+.idbox code{flex:1 1 200px;background:var(--bg);border:1px dashed #98a6bd;border-radius:10px;padding:11px 12px;font-size:1.15rem;letter-spacing:.04em;overflow-wrap:anywhere}
+ol.steps{margin:6px 0 10px;padding-left:22px}
+ol.steps li{margin:5px 0}
+.asset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.asset h3{margin:0 0 4px;font-size:1rem}
+.level{background:var(--bg);border-left:4px solid var(--accent);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:.95rem}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0 0;font-weight:650;min-height:44px}
+.check input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--primary)}
+.files{list-style:none;padding:0;margin:8px 0}
+.files li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.status{margin:12px 0 0;padding:12px;border-radius:10px;display:none}
+.status.show{display:block}
+.status.ok{background:#e7f6ec;color:var(--ok);border:1px solid #b6e2c4}
+.status.err{background:#fdeceb;color:var(--bad);border:1px solid #f4c3bf}
+.note{font-size:.9rem;color:var(--muted)}
+noscript{display:block;padding:16px;background:#fff3cd}
+@media (max-width:480px){header h1{font-size:1.1rem}section{padding:16px 14px}.btn,#send,.idbox button{width:100%}.item .row button{flex:1 1 0;padding:10px 8px}.item .row{flex-wrap:nowrap}}
+</style>
+</head>
+<body>
+<noscript>This form needs JavaScript. Please turn it on, or open the form in another browser.</noscript>
+<header><div class="wrap" id="head"></div></header>
+<main><div class="wrap" id="app"></div></main>
+<script type="application/json" id="form-data">__DATA__</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('form-data').textContent);
+  var app = document.getElementById('app');
+  var offline = D.mode === 'offline';
+  var draftKey = 'intake-draft-' + D.client.key;
+  var state = { answers: {}, reviews: {}, access: {}, notes: '', links: '', files: [], code: '', draft: '' };
+  var saved = null;
+
+  // ---- tiny DOM helper: client text only ever goes through textContent ----
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      var v = attrs[k];
+      if (k === 'text') el.textContent = v;
+      else if (k === 'class') el.className = v;
+      else if (k === 'href') { if (/^https:\/\//i.test(v)) el.setAttribute('href', v); }
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null) continue;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return el;
+  }
+  function show(v) { return Array.isArray(v) ? v.join('\n') : (v == null ? '' : String(v)); }
+  var uid = 0;
+  function nid() { uid += 1; return 'f' + uid; }
+
+  // ---- draft (answers survive a refresh on this device) ----
+  function newDraftId() {
+    var a = new Uint8Array(8); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 256; });
+    return 'd-' + Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function loadDraft() {
+    try { var s = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (s && s.draft) { state.answers = s.answers || {}; state.reviews = s.reviews || {}; state.access = s.access || {}; state.notes = s.notes || ''; state.links = s.links || ''; state.draft = s.draft; } } catch (e) {}
+    if (!state.draft) state.draft = newDraftId();
+  }
+  function saveDraft() {
+    try { localStorage.setItem(draftKey, JSON.stringify({ draft: state.draft, answers: state.answers, reviews: state.reviews, access: state.access, notes: state.notes, links: state.links })); } catch (e) {}
+  }
+
+  // ---- header ----
+  var head = document.getElementById('head');
+  if (D.brand.logo) head.appendChild(h('img', { src: D.brand.logo, alt: D.brand.name + ' logo' }));
+  head.appendChild(h('div', {}, h('h1', { text: D.text.title }), h('p', { text: 'For ' + D.client.name + ' | from ' + D.brand.name })));
+
+  function section(n, title, sub) {
+    var s = h('section', {}, h('h2', {}, h('span', { class: 'n', text: String(n) }), title));
+    if (sub) s.appendChild(h('p', { class: 'sub', text: sub }));
+    app.appendChild(s);
+    return s;
+  }
+
+  function field(q, parent) {
+    var id = nid(), cur = state.answers[q.path] != null ? state.answers[q.path] : '';
+    var wrap = h('div', { class: 'item' });
+    var lab = h('label', { class: 'label', for: id, text: q.label });
+    if (q.required) lab.appendChild(h('span', { class: 'tag', text: 'Required' }));
+    wrap.appendChild(lab);
+    if (q.help) wrap.appendChild(h('p', { class: 'help', text: q.help }));
+    var input;
+    if (q.type === 'textarea' || q.type === 'list') input = h('textarea', { id: id, rows: 3 });
+    else if (q.type === 'select') {
+      input = h('select', { id: id }, h('option', { value: '', text: 'Choose one' }));
+      (q.options || []).forEach(function (o) { input.appendChild(h('option', { value: o, text: o })); });
+    } else input = h('input', { id: id, type: 'text', inputmode: q.type === 'number' ? 'decimal' : null, placeholder: q.placeholder || null, autocomplete: 'off' });
+    input.value = show(cur);
+    input.addEventListener('input', function () { state.answers[q.path] = input.value; saveDraft(); });
+    wrap.appendChild(input);
+    parent.appendChild(wrap);
+    return input;
+  }
+
+  // ---- 0. access code (online only) ----
+  if (D.access_code) {
+    var s0 = h('section', {}, h('label', { class: 'label', for: 'code', text: 'Access code' }),
+      h('p', { class: 'help', text: 'We sent you this code in a separate message.' }));
+    var code = h('input', { id: 'code', type: 'password', autocomplete: 'off' });
+    code.addEventListener('input', function () { state.code = code.value; });
+    s0.appendChild(code);
+    app.appendChild(s0);
+  }
+  app.appendChild(h('p', { class: 'intro', text: D.text.intro }));
+  loadDraft();
+
+  // ---- 1. known items ----
+  var n = 1;
+  if (D.known.length) {
+    var s1 = section(n++, 'Check what we already know', 'Tap Approve if it is right. Tap Suggest an edit if it needs a change.');
+    s1.appendChild(h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', text: 'Approve everything below', onclick: function () {
+      D.known.forEach(function (q) { if (!state.reviews[q.path] || state.reviews[q.path].decision !== 'edit') state.reviews[q.path] = { decision: 'approve' }; });
+      saveDraft(); paintReviews();
+    } })));
+    var reviewEls = {};
+    D.known.forEach(function (q) {
+      var box = h('div', { class: 'item' }, h('span', { class: 'label', text: q.label }), h('div', { class: 'value', text: show(q.value) }));
+      var ap = h('button', { type: 'button', text: 'Approve', 'aria-pressed': 'false' });
+      var ed = h('button', { type: 'button', text: 'Suggest an edit', 'aria-pressed': 'false' });
+      var sid = nid();
+      var sug = h('textarea', { id: sid, rows: 2, 'aria-label': 'Your edit for ' + q.label, placeholder: 'Write the right answer', hidden: true });
+      ap.addEventListener('click', function () { state.reviews[q.path] = { decision: 'approve' }; saveDraft(); paintReviews(); });
+      ed.addEventListener('click', function () { state.reviews[q.path] = { decision: 'edit', suggestion: (state.reviews[q.path] || {}).suggestion || '' }; saveDraft(); paintReviews(); sug.focus(); });
+      sug.addEventListener('input', function () { state.reviews[q.path] = { decision: 'edit', suggestion: sug.value }; saveDraft(); });
+      box.appendChild(h('div', { class: 'row' }, ap, ed));
+      box.appendChild(sug);
+      s1.appendChild(box);
+      reviewEls[q.path] = { ap: ap, ed: ed, sug: sug };
+    });
+    var paintReviews = function () {
+      D.known.forEach(function (q) {
+        var r = state.reviews[q.path] || {}, e = reviewEls[q.path];
+        e.ap.setAttribute('aria-pressed', r.decision === 'approve' ? 'true' : 'false');
+        e.ed.setAttribute('aria-pressed', r.decision === 'edit' ? 'true' : 'false');
+        e.sug.hidden = r.decision !== 'edit';
+        if (r.decision === 'edit') e.sug.value = r.suggestion || '';
+      });
+    };
+    paintReviews();
+  }
+
+  // ---- 2. asked ----
+  var inlineAsked = {};
+  var plain = D.asked.filter(function (q) { if (q.inline) { inlineAsked[q.inline] = q; return false; } return true; });
+  if (plain.length) {
+    var s2 = section(n++, 'Tell us what is missing', 'Only the questions we could not answer ourselves.');
+    plain.forEach(function (q) { field(q, s2); });
+  }
+
+  // ---- 3. notes, links, files ----
+  var s3 = section(n++, 'Add notes, links or files', 'Anything else we should know. Optional.');
+  var nbox = h('div', { class: 'item' }, h('label', { class: 'label', for: 'notes', text: 'Notes' }));
+  var notes = h('textarea', { id: 'notes', rows: 4, maxlength: D.limits.max_note_chars }); notes.value = state.notes;
+  notes.addEventListener('input', function () { state.notes = notes.value; saveDraft(); });
+  nbox.appendChild(notes); s3.appendChild(nbox);
+  var lbox = h('div', { class: 'item' }, h('label', { class: 'label', for: 'links', text: 'Links' }), h('p', { class: 'help', text: 'One link per line. Each must start with https://' }));
+  var links = h('textarea', { id: 'links', rows: 3 }); links.value = state.links;
+  links.addEventListener('input', function () { state.links = links.value; saveDraft(); });
+  lbox.appendChild(links); s3.appendChild(lbox);
+  var fbox = h('div', { class: 'item' }, h('label', { class: 'label', for: 'file', text: 'Files' }),
+    h('p', { class: 'help', text: 'Up to ' + D.limits.max_files + ' files, ' + D.limits.max_file_kb + ' KB each (png, jpg, webp, gif, pdf or txt). Bigger files go in the shared folder below.' }));
+  var fileIn = h('input', { id: 'file', type: 'file', multiple: true, accept: '.png,.jpg,.jpeg,.webp,.gif,.pdf,.txt' });
+  var fileList = h('ul', { class: 'files' });
+  function paintFiles() {
+    fileList.textContent = '';
+    state.files.forEach(function (f, i) {
+      fileList.appendChild(h('li', {}, h('span', { text: f.name + ' (' + Math.ceil(f.size / 1024) + ' KB)' }), h('button', { type: 'button', text: 'Remove', onclick: function () { state.files.splice(i, 1); paintFiles(); } })));
+    });
+  }
+  fileIn.addEventListener('change', function () {
+    var list = Array.prototype.slice.call(fileIn.files); fileIn.value = '';
+    list.forEach(function (f) {
+      if (state.files.length >= D.limits.max_files) return say('err', 'You can add up to ' + D.limits.max_files + ' files.');
+      if (f.size > D.limits.max_file_kb * 1024) return say('err', f.name + ' is bigger than ' + D.limits.max_file_kb + ' KB. Put it in the shared folder instead.');
+      var r = new FileReader();
+      r.onload = function () { state.files.push({ name: f.name, size: f.size, data_b64: String(r.result).split(',')[1] || '' }); paintFiles(); };
+      r.readAsDataURL(f);
+    });
+  });
+  fbox.appendChild(fileIn); fbox.appendChild(fileList); s3.appendChild(fbox);
+
+  // ---- 4. drive ----
+  if (D.drive.url) {
+    var s4 = section(n++, 'Photos, logos and videos', D.drive.note);
+    s4.appendChild(h('a', { class: 'btn primary', href: D.drive.url, target: '_blank', rel: 'noopener noreferrer', text: D.drive.label }));
+  }
+
+  // ---- 5. access ----
+  var s5 = section(n++, 'Give us access in Meta', 'Meta calls this partner access. Do the 5 steps once for each of the 4 things below. Sharing only the Page is the most common mistake: we need all 4.');
+  s5.appendChild(h('span', { class: 'label', text: 'Our business portfolio ID (' + D.agency.name + ')' }));
+  var copyBtn = h('button', { type: 'button', text: 'Copy', onclick: function () { copyText(D.agency.portfolio_id, copyBtn); } });
+  s5.appendChild(h('div', { class: 'idbox' }, h('code', { text: D.agency.portfolio_id }), copyBtn));
+  var shared = ['Open business.facebook.com and go to Settings for YOUR business portfolio. You need full control of it.',
+    'In the left menu, open Users, then Partners.',
+    'Click Add, then choose "Give a partner access to your assets".',
+    'Paste our portfolio ID above and click Next.',
+    'Pick the type of asset, tick your item, choose the access level below, then click Assign assets.'];
+  var ol = h('ol', { class: 'steps' }); shared.forEach(function (t) { ol.appendChild(h('li', { text: t })); }); s5.appendChild(ol);
+  s5.appendChild(h('p', { class: 'note', text: 'Meta may ask you to turn on two-factor sign-in first, or someone else with full control may need to approve. Button names can change a little. If a name differs, pick the closest one.' }));
+  D.access_steps.forEach(function (a) {
+    var id = nid(), cb = h('input', { type: 'checkbox', id: id });
+    cb.checked = !!state.access[a.id];
+    cb.addEventListener('change', function () { state.access[a.id] = cb.checked; saveDraft(); });
+    s5.appendChild(h('div', { class: 'asset' }, h('h3', { text: a.title }), h('p', { class: 'help', text: 'Pick ' + a.pick + '.' }),
+      h('div', { class: 'level' }, h('b', { text: 'Access level: ' }), a.level_text),
+      h('label', { class: 'check', for: id }, cb, h('span', { text: a.tick }))));
+  });
+  var asked5 = D.asked.filter(function (q) { return q.path === 'access.dataset.exists'; });
+
+  // ---- 6. payment ----
+  var s6 = section(n++, 'Payment and spending limit', 'You do these two yourself in Ads Manager, because only you can add a card.');
+  D.payment_steps.forEach(function (p) {
+    var id = nid(), cb = h('input', { type: 'checkbox', id: id });
+    cb.checked = !!state.access[p.id];
+    cb.addEventListener('change', function () { state.access[p.id] = cb.checked; saveDraft(); });
+    var ol2 = h('ol', { class: 'steps' }); p.steps.forEach(function (t) { ol2.appendChild(h('li', { text: t })); });
+    var box = h('div', { class: 'asset' }, h('h3', { text: p.title }), ol2);
+    if (inlineAsked[p.id]) field(inlineAsked[p.id], box);
+    box.appendChild(h('label', { class: 'check', for: id }, cb, h('span', { text: p.tick })));
+    s6.appendChild(box);
+  });
+
+  // ---- 7. send ----
+  var s7 = section(n++, offline ? 'Finish' : 'Send', offline ? 'This saves a file on your device. Then send the file to ' + D.agency.name + (D.agency.send_to ? ' at ' + D.agency.send_to : '') + '.' : 'Nothing is sent until you tap the button.');
+  var sendBtn = h('button', { type: 'button', class: 'primary', text: offline ? 'Download my answers' : 'Send my answers', id: 'send' });
+  var statusEl = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
+  s7.appendChild(sendBtn); s7.appendChild(statusEl);
+
+  function say(kind, text) { statusEl.className = 'status show ' + kind; statusEl.textContent = text; statusEl.scrollIntoView({ block: 'nearest' }); }
+
+  function copyText(text, btn) {
+    var done = function () { var old = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = old; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { var t = h('textarea', { 'aria-hidden': 'true' }); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(t); }
+  }
+
+  function problems() {
+    var out = [];
+    if (D.access_code && !state.code.trim()) out.push('Type the access code at the top.');
+    D.known.forEach(function (q) {
+      var r = state.reviews[q.path];
+      if (!r) out.push('Approve or edit: ' + q.label);
+      else if (r.decision === 'edit' && !(r.suggestion || '').trim()) out.push('Write your edit for: ' + q.label);
+    });
+    D.asked.forEach(function (q) { if (q.required && !(state.answers[q.path] || '').toString().trim()) out.push('Answer: ' + q.label); });
+    state.links.split(/\r?\n/).forEach(function (l) { if (l.trim() && !/^https:\/\//i.test(l.trim())) out.push('Every link must start with https:// (' + l.trim().slice(0, 40) + ')'); });
+    return out;
+  }
+  function record() {
+    var a = {}; Object.keys(state.answers).forEach(function (k) { var v = state.answers[k]; if (v != null && String(v).trim() !== '') a[k] = String(v); });
+    return { v: 1, draft_id: state.draft, client_key: D.client.key, answers: a, reviews: state.reviews, access: state.access,
+      extra: { notes: state.notes.trim(), links: state.links.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean) },
+      files: state.files.map(function (f) { return { name: f.name, data_b64: f.data_b64 }; }) };
+  }
+  function download(rec) {
+    var blob = new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' });
+    var a = h('a', { download: 'intake-answers-' + D.client.key + '.json' }); a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 500);
+  }
+
+  sendBtn.addEventListener('click', function () {
+    var p = problems();
+    if (p.length) return say('err', 'Not sent yet. ' + p.slice(0, 4).join(' ') + (p.length > 4 ? ' (and ' + (p.length - 4) + ' more)' : ''));
+    var rec = record();
+    if (offline) { download(rec); return say('ok', D.text.thanks_offline); }
+    sendBtn.disabled = true; sendBtn.textContent = 'Sending...';
+    fetch(D.endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'x-intake-code': state.code }, body: JSON.stringify(rec) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); })
+      .then(function (res) {
+        if (res.status === 200 && res.body.saved === true) {
+          saved = res.body.ref;
+          try { localStorage.removeItem(draftKey); } catch (e) {}
+          say('ok', D.text.thanks_online + ' Reference: ' + saved);
+          sendBtn.textContent = 'Saved';
+          var again = h('button', { type: 'button', text: 'Download a copy of my answers', onclick: function () { download(rec); } });
+          s7.appendChild(h('div', { class: 'row', style: 'margin-top:10px' }, again));
+          return;
+        }
+        throw new Error(res.status === 401 ? 'That access code did not work. Check it and try again.' : (res.body.error || 'We could not save your answers.') + ' Your answers are still here.');
+      })
+      .catch(function (e) { sendBtn.disabled = false; sendBtn.textContent = 'Send my answers'; say('err', e && e.message && e.name !== 'TypeError' ? e.message : 'We could not reach the form. Your answers are still here. Check your connection and try again.'); });
+  });
+})();
+</script>
+</body>
+</html>

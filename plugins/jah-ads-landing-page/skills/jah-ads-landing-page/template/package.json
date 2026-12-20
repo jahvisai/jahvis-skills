@@ -1,0 +1,7 @@
+{
+  "name": "ads-landing-page",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/*.test.js" },
+  "dependencies": { "@vercel/blob": "^2.3.0" }
+}

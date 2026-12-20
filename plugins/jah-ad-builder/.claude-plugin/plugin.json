@@ -1,0 +1,12 @@
+{
+  "name": "jah-ad-builder",
+  "version": "1.0.0",
+  "description": "Check the offer and copy, decide where each ad goes, write launch/ad-package.json, validate it, and draft everything PAUSED in Meta through the jah-meta skill. It never turns an ad on.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": ["meta-ads", "campaign", "paused", "ad-set", "ads-cli"]
+}

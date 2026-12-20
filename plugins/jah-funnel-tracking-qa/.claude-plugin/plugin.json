@@ -1,0 +1,12 @@
+{
+  "name": "jah-funnel-tracking-qa",
+  "version": "1.0.0",
+  "description": "The go-live tracking check for Meta ads: test each way a lead comes in, grade the evidence, and write tracking/proof.json. Missing evidence fails. Zero paths tested fails.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": ["meta-ads", "tracking", "pixel", "conversions-api", "qa"]
+}

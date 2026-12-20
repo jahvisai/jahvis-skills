@@ -1,0 +1,218 @@
+{
+ "template": "product",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Small-batch coffee, roasted this week | Oak & Ember",
+  "description": "Sample page for a made-up coffee shop."
+ },
+ "brand": {
+  "name": "Oak & Ember Coffee",
+  "phone": "",
+  "privacy_url": "https://example.com/privacy",
+  "address": ""
+ },
+ "checkout_url": "https://example.com/cart",
+ "sticky": {
+  "mode": "cta",
+  "label": "Add to cart"
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Thanks",
+   "text": "",
+   "steps": []
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.product",
+   "eyebrow": "Small-batch coffee",
+   "headline": "Coffee roasted this week, *at your door*",
+   "price": "$16",
+   "unit_price": "about $0.89 a cup (18 cups a bag)",
+   "sub": "Whole-bean coffee roasted in small batches and shipped within two days. The roast date is printed on every bag.",
+   "image": {
+    "name": "product-hero",
+    "alt": "A plain kraft coffee bag beside a white cup of coffee on a warm grey background",
+    "focus": "38% 50%"
+   },
+   "bundles": [
+    {
+     "id": "one",
+     "name": "1 bag",
+     "note": "12 oz, whole bean",
+     "price": "$16"
+    },
+    {
+     "id": "two",
+     "name": "2 bags",
+     "save": "Save $4",
+     "note": "Our most chosen size (sample)",
+     "price": "$28"
+    },
+    {
+     "id": "sub",
+     "name": "Every 2 weeks",
+     "save": "Save 10%",
+     "note": "Skip or cancel any time",
+     "price": "$14.40"
+    }
+   ],
+   "cta_label": "Add to cart",
+   "fine": "Free shipping over $30. 30-day money-back guarantee.",
+   "bullets": [
+    "Roast date on every bag",
+    "Whole bean, never pre-ground",
+    "Ships in 2 days"
+   ],
+   "proof_line": "Sample rating: 4.8 from 640 reviews"
+  },
+  {
+   "c": "features",
+   "kicker": "Why it tastes different",
+   "title": "Fresh is the whole trick",
+   "items": [
+    {
+     "t": "Roasted to order",
+     "d": "We roast on Tuesdays and Thursdays and ship the same week.",
+     "r": "Tue + Thu"
+    },
+    {
+     "t": "One origin per bag",
+     "d": "Each bag names the farm region, so you know what you are drinking.",
+     "r": "Named farm"
+    },
+    {
+     "t": "Packed the same day",
+     "d": "One-way valve bags keep the beans fresh until you open them.",
+     "r": "Valve bag"
+    }
+   ]
+  },
+  {
+   "c": "comparison",
+   "kicker": "Side by side",
+   "title": "Oak & Ember vs supermarket coffee",
+   "cols": [
+    "Oak & Ember",
+    "Supermarket bag"
+   ],
+   "rows": [
+    {
+     "l": "Roast date printed",
+     "v": [
+      true,
+      false
+     ]
+    },
+    {
+     "l": "Whole bean only",
+     "v": [
+      true,
+      "Often ground"
+     ]
+    },
+    {
+     "l": "Farm region named",
+     "v": [
+      true,
+      false
+     ]
+    },
+    {
+     "l": "Price per cup",
+     "v": [
+      "$0.89",
+      "$0.35"
+     ]
+    }
+   ],
+   "note": "Sample comparison for a made-up shop. Only compare what you can prove."
+  },
+  {
+   "c": "gallery",
+   "kicker": "Your morning",
+   "title": "Made for the kitchen counter",
+   "images": [
+    {
+     "name": "product-lifestyle",
+     "alt": "A hand pours fresh coffee from a glass pot into a ceramic mug beside a window",
+     "span": "2",
+     "caption": "Sample photo"
+    },
+    {
+     "name": "product-hero",
+     "alt": "Coffee bag and cup",
+     "caption": "Sample photo"
+    }
+   ],
+   "note": "Sample photos made with AI. Use photos of your own product."
+  },
+  {
+   "c": "proof.band",
+   "kicker": "Reviews",
+   "title": "What people write",
+   "rating": "4.8",
+   "rating_label": "from 640 reviews",
+   "source": "Sample data. Link the real review page.",
+   "quotes": [
+    {
+     "q": "The roast date on the bag is a small thing that made me trust it.",
+     "who": "Lena P.",
+     "where": "Verified buyer"
+    },
+    {
+     "q": "Fresh and smooth. We switched our whole office.",
+     "who": "Jon M.",
+     "where": "Verified buyer"
+    }
+   ]
+  },
+  {
+   "c": "tiles",
+   "kicker": "No risk",
+   "title": "If you do not love it",
+   "items": [
+    {
+     "t": "30-day guarantee",
+     "d": "Tell us. We refund the bag."
+    },
+    {
+     "t": "Free shipping over $30",
+     "d": "Under $30 is a flat $4."
+    },
+    {
+     "t": "Cancel any time",
+     "d": "Skip, pause or stop a subscription in two clicks."
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Before you order",
+   "items": [
+    {
+     "q": "How fresh is the coffee?",
+     "a": "We roast Tuesday and Thursday and ship within two days. The roast date is on the bag."
+    },
+    {
+     "q": "Do you grind it?",
+     "a": "No. We sell whole bean only, because ground coffee goes stale fast."
+    },
+    {
+     "q": "Can I skip a delivery?",
+     "a": "Yes. Skip, pause or cancel from your account."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Try a bag this week",
+   "sub": "If you do not like it, we refund it.",
+   "label": "Add to cart",
+   "call": false
+  }
+ ]
+}

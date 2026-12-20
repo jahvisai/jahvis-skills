@@ -1,0 +1,262 @@
+{
+ "template": "trial",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Your first class is free | Forge & Form Training",
+  "description": "Sample page for a made-up gym."
+ },
+ "brand": {
+  "name": "Forge & Form",
+  "phone": "(555) 010-0163",
+  "privacy_url": "https://example.com/privacy",
+  "address": "48 Mill Road, Millbrook"
+ },
+ "sticky": {
+  "mode": "both",
+  "label": "Free class"
+ },
+ "flow": {
+  "layout": "bar",
+  "steps": [
+   {
+    "id": "slot",
+    "type": "choice",
+    "q": "Pick your free class",
+    "options": [
+     {
+      "v": "mon",
+      "l": "Mon 6:00 pm",
+      "sub": "Strength"
+     },
+     {
+      "v": "wed",
+      "l": "Wed 6:30 am",
+      "sub": "Conditioning"
+     },
+     {
+      "v": "sat",
+      "l": "Sat 9:00 am",
+      "sub": "Strength and mobility"
+     }
+    ],
+    "error": "Pick a class."
+   }
+  ],
+  "contact": {
+   "title": "Almost done. Who is coming?",
+   "fields": {
+    "name": "required",
+    "email": "required",
+    "phone": "required"
+   },
+   "consent": "I agree that Forge & Form may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Reserve my free class",
+   "note": "No card. No contract. Come once and decide."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "saturday",
+    "if": [
+     {
+      "q": "slot",
+      "eq": "sat"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/sat"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "You are in. See you there.",
+   "text": "We will text you a reminder the day before.",
+   "steps": [
+    "Wear shoes you can move in.",
+    "Bring water and a towel.",
+    "Arrive 10 minutes early. Ask for a coach."
+   ]
+  },
+  "sat": {
+   "headline": "Saturday it is. See you there.",
+   "text": "Saturday classes fill early, so please arrive 15 minutes before 9.",
+   "steps": [
+    "Bring water and a towel.",
+    "Park on Mill Road.",
+    "Ask for a coach at the door."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.poster",
+   "eyebrow": "Strength classes, Millbrook",
+   "headline": "Train hard. First class *free*.",
+   "sub": "Small group classes with a coach who watches your form. Come once. No card needed.",
+   "image": {
+    "name": "trial-hero",
+    "alt": "An athlete mid kettlebell swing in a dark gym with orange side light",
+    "focus": "55% 40%"
+   }
+  },
+  {
+   "c": "proof.stats",
+   "kicker": "The facts",
+   "title": "Small classes, real coaching",
+   "items": [
+    {
+     "n": "12",
+     "l": "People at most per class"
+    },
+    {
+     "n": "45",
+     "l": "Minutes, start to finish"
+    },
+    {
+     "n": "6",
+     "l": "Classes every week"
+    },
+    {
+     "n": "0",
+     "l": "Contracts to sign"
+    }
+   ],
+   "note": "Sample numbers for a made-up gym."
+  },
+  {
+   "c": "schedule",
+   "kicker": "This week",
+   "title": "Pick a time",
+   "days": [
+    {
+     "day": "Monday",
+     "items": [
+      {
+       "time": "6:00 am",
+       "name": "Strength"
+      },
+      {
+       "time": "6:00 pm",
+       "name": "Strength"
+      }
+     ]
+    },
+    {
+     "day": "Wednesday",
+     "items": [
+      {
+       "time": "6:30 am",
+       "name": "Conditioning"
+      },
+      {
+       "time": "6:30 pm",
+       "name": "Conditioning"
+      }
+     ]
+    },
+    {
+     "day": "Saturday",
+     "items": [
+      {
+       "time": "9:00 am",
+       "name": "Strength and mobility"
+      },
+      {
+       "time": "10:15 am",
+       "name": "Open gym"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "gallery",
+   "kicker": "Inside",
+   "title": "Chalk, steel and good coaches",
+   "images": [
+    {
+     "name": "trial-detail",
+     "alt": "Chalked hands gripping a barbell",
+     "span": "2",
+     "caption": "Sample photo"
+    },
+    {
+     "name": "trial-hero",
+     "alt": "Athlete swinging a kettlebell",
+     "caption": "Sample photo"
+    }
+   ],
+   "note": "Sample photos made with AI. Use photos of your own gym and members (with their OK)."
+  },
+  {
+   "c": "pricing",
+   "kicker": "After your free class",
+   "title": "If you like it",
+   "plans": [
+    {
+     "name": "Drop-in",
+     "price": "$20",
+     "per": "per class",
+     "items": [
+      "Any class",
+      "No sign-up"
+     ],
+     "cta": "Try free first"
+    },
+    {
+     "name": "Monthly 8",
+     "price": "$119",
+     "per": "per month",
+     "items": [
+      "8 classes a month",
+      "Pause any time"
+     ],
+     "featured": true,
+     "cta": "Try free first"
+    },
+    {
+     "name": "Unlimited",
+     "price": "$169",
+     "per": "per month",
+     "items": [
+      "Every class",
+      "Open gym"
+     ],
+     "cta": "Try free first"
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "First-timer questions",
+   "items": [
+    {
+     "q": "I have never lifted. Is that okay?",
+     "a": "Yes. Every move has an easier version. The coach shows you."
+    },
+    {
+     "q": "What do I need to bring?",
+     "a": "Shoes you can move in, water and a towel."
+    },
+    {
+     "q": "Is the first class really free?",
+     "a": "Yes. No card, no contract, no sales call unless you ask."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Your first class is on us",
+   "sub": "Pick a time. Show up. That is it.",
+   "label": "Reserve my class"
+  }
+ ]
+}

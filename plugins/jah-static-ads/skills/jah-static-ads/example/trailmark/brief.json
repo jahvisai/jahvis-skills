@@ -1,0 +1,557 @@
+{
+  "client_key": "trailmark",
+  "built": "2026-12-19",
+  "offer_score": {
+    "parts": {},
+    "weakest": "reason_to_act_now",
+    "total": 3,
+    "fixes": []
+  },
+  "ideas": [
+    {
+      "id": "hero-summit",
+      "name": "Summit hero",
+      "status": "approved",
+      "format": "static",
+      "hook": "Water should taste like water.",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Water should taste like water. Trailmark 750 ml steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "Water should taste like wat"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop the 750 ml",
+        "on_image_line": "Water should taste like *water*."
+      },
+      "static_design": {
+        "style": "product-hero",
+        "kicker": "Trailmark 750 ml",
+        "sub": "18/8 stainless steel. No plastic taste.",
+        "cta_sub": "",
+        "photo_focus": {
+          "1x1": "50% 50%",
+          "4x5": "50% 50%",
+          "9x16": "50% 50%"
+        },
+        "shot": {
+          "type": "hero",
+          "scene": "The bottle stands upright on a flat granite ledge at a mountain lookout at sunrise, soft pink-gold light, a blurred misty valley far behind.",
+          "refs": [
+            "brand/references/bottle-front.jpg"
+          ],
+          "needs_product": true,
+          "person": {
+            "type": "none"
+          },
+          "compose": {
+            "4x5": "right",
+            "9x16": "low"
+          }
+        }
+      }
+    },
+    {
+      "id": "pack-pocket",
+      "name": "Side pocket",
+      "status": "approved",
+      "format": "static",
+      "hook": "Fits the side pocket",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Fits the side pocket. Trailmark 750 ml steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "Fits the side pocket."
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now, $34",
+        "on_image_line": "Fits the *side pocket*."
+      },
+      "static_design": {
+        "style": "bold-type",
+        "kicker": "7.4 cm wide",
+        "sub": "750 ml. 340 g empty. 30-day returns.",
+        "photo_focus": {
+          "1x1": "50% 50%",
+          "4x5": "50% 50%",
+          "9x16": "50% 55%"
+        },
+        "shot": {
+          "type": "on_location",
+          "scene": "The bottle stands in the side pocket of a green canvas backpack set on a rock beside a calm alpine lake, late afternoon light, mountains blurred behind.",
+          "refs": [
+            "brand/references/bottle-front.jpg"
+          ],
+          "needs_product": true,
+          "person": {
+            "type": "none"
+          },
+          "compose": {
+            "9x16": "centre"
+          },
+          "use_tall": true
+        }
+      }
+    },
+    {
+      "id": "flatlay-kit",
+      "name": "Flat lay offer",
+      "status": "approved",
+      "format": "static",
+      "hook": "Replace the cracked one.",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Replace the cracked one. Trailmark 750 ml steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "Replace the cracked one."
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now, $34",
+        "on_image_line": "Replace the *cracked* one."
+      },
+      "static_design": {
+        "style": "feature-callout",
+        "kicker": "Trailmark 750 ml",
+        "callouts": [
+          {
+            "text": "Leak-tested screw cap",
+            "at": [
+              0.5,
+              0.03
+            ]
+          },
+          {
+            "text": "18/8 steel. No plastic taste",
+            "at": [
+              0.3,
+              0.12
+            ]
+          },
+          {
+            "text": "7.4 cm wide. Fits a side pocket",
+            "at": [
+              0.0,
+              0.21
+            ]
+          }
+        ],
+        "photo_focus": {
+          "1x1": "50% 30%",
+          "4x5": "50% 50%",
+          "9x16": "50% 50%"
+        },
+        "shot": {
+          "type": "on_location",
+          "scene": "The bottle stands upright on a weathered wooden camp table, a folded paper trail map and a brass compass lie at its base, warm morning light, soft blurred forest behind.",
+          "refs": [
+            "brand/references/bottle-front.jpg"
+          ],
+          "needs_product": true,
+          "person": {
+            "type": "none"
+          },
+          "compose": {
+            "4x5": "right",
+            "9x16": "right"
+          }
+        }
+      }
+    },
+    {
+      "id": "hands-trail",
+      "name": "Phone photo",
+      "status": "approved",
+      "format": "static",
+      "hook": "Trail test: 750 ml, 340 g.",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Trail test: 750 ml, 340 g empty, $34. Trailmark 750 ml steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "Trail test: 750 ml, 340 g e"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "Trail test: 750 ml, 340 g empty, $34."
+      },
+      "static_design": {
+        "style": "phone-photo",
+        "sub": "",
+        "photo_focus": {
+          "1x1": "50% 0%",
+          "4x5": "50% 0%",
+          "9x16": "50% 0%"
+        },
+        "shot": {
+          "type": "hands",
+          "scene": "A hiker's hand and forearm, cropped at the shoulder, hold the bottle upright by its lower body on a forest trail, blurred green trees behind, a backpack strap visible. It looks like a casual phone photo.",
+          "refs": [
+            "brand/references/bottle-front.jpg"
+          ],
+          "needs_product": true,
+          "person": {
+            "type": "ai",
+            "role": "hiker"
+          },
+          "compose": {
+            "4x5": "high",
+            "9x16": "high"
+          }
+        }
+      }
+    },
+    {
+      "id": "review-quote",
+      "name": "Real review",
+      "status": "approved",
+      "format": "static",
+      "hook": "\"Fits my pack pocket and survived a summer of drops.\"",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "\"Fits my pack pocket and survived a summer of drops.\" Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "\"Fits my pack pocket and su"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "\"Fits my pack pocket and survived a summer of drops.\""
+      },
+      "static_design": {
+        "style": "review-quote",
+        "proof": "4.8 out of 5 from 212 reviews (sample data)",
+        "quote_by": "Sample reviewer, verified buyer (sample data)"
+      }
+    },
+    {
+      "id": "us-vs-them",
+      "name": "Us versus the usual",
+      "status": "approved",
+      "format": "static",
+      "hook": "Why buy *another* bottle every summer?",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Why buy another bottle every summer? Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "Why buy another bottle ever"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "Why buy *another* bottle every summer?"
+      },
+      "static_design": {
+        "style": "us-vs-them",
+        "compare": {
+          "left_title": "The usual way",
+          "left": [
+            "Plastic that cracks",
+            "Buy again every summer"
+          ],
+          "right_title": "Trailmark",
+          "right": [
+            "One steel bottle",
+            "750 ml",
+            "30-day returns"
+          ]
+        }
+      }
+    },
+    {
+      "id": "offer-card",
+      "name": "Offer card",
+      "status": "approved",
+      "format": "static",
+      "hook": "The *750 ml* bottle. $34.",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "The 750 ml bottle. $34. Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "The 750 ml bottle. $34."
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "The *750 ml* bottle. $34."
+      },
+      "static_design": {
+        "style": "offer-card",
+        "items": [
+          "Insulated steel",
+          "Matte forest green",
+          "30-day returns"
+        ],
+        "badge": {
+          "top": "Only",
+          "big": "$34",
+          "bottom": "750 ml"
+        }
+      }
+    },
+    {
+      "id": "problem-fix",
+      "name": "Problem and fix",
+      "status": "approved",
+      "format": "static",
+      "hook": "Tired of bottles that *do not last*?",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Tired of bottles that do not last? Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "Tired of bottles that do no"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "Tired of bottles that *do not last*?"
+      },
+      "static_design": {
+        "style": "problem-fix",
+        "problem": "Plastic bottles crack, stain and end up in the bin.",
+        "fix": "One 750 ml steel bottle, with a black screw cap. 30-day returns."
+      }
+    },
+    {
+      "id": "text-thread",
+      "name": "Question and answer",
+      "status": "approved",
+      "format": "static",
+      "hook": "The question we get *most*",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "The question we get most Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "The question we get most"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "The question we get *most*"
+      },
+      "static_design": {
+        "style": "text-thread",
+        "thread_title": "Trailmark Help",
+        "thread": [
+          {
+            "from": "them",
+            "text": "Will the 750 ml fit a pack side pocket?"
+          },
+          {
+            "from": "us",
+            "text": "It is made for side pockets. Not a fit? Return it within 30 days."
+          }
+        ]
+      }
+    },
+    {
+      "id": "checklist",
+      "name": "What you get",
+      "status": "approved",
+      "format": "static",
+      "hook": "What is in the *box*",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "What is in the box Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "What is in the box"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "What is in the *box*"
+      },
+      "static_design": {
+        "style": "checklist",
+        "items": [
+          "750 ml insulated steel bottle",
+          "Black screw cap",
+          "Matte forest-green finish",
+          "30-day returns"
+        ]
+      }
+    },
+    {
+      "id": "founder",
+      "name": "Founder",
+      "status": "approved",
+      "format": "static",
+      "hook": "I started Trailmark to *replace* the plastic bottle.",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "I started Trailmark to replace the plastic bottle. Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "I started Trailmark to repl"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "I started Trailmark to *replace* the plastic bottle."
+      },
+      "static_design": {
+        "style": "founder",
+        "photo": "brand/placeholders/founder.svg",
+        "photo_source": "client",
+        "shot": {
+          "type": "team_at_work",
+          "scene": "",
+          "refs": [],
+          "needs_product": false,
+          "person": {
+            "type": "real",
+            "name": "Sam Example",
+            "role": "Founder"
+          }
+        }
+      }
+    },
+    {
+      "id": "stat",
+      "name": "One number",
+      "status": "approved",
+      "format": "static",
+      "hook": "average rating from *212* reviews",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "average rating from 212 reviews Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "average rating from 212 rev"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "average rating from *212* reviews"
+      },
+      "static_design": {
+        "style": "stat",
+        "stat": "4.8/5",
+        "source": "Trailmark store reviews, Dec 2026 (sample data)",
+        "source_url": "https://trailmark.example/reviews"
+      }
+    },
+    {
+      "id": "before-after",
+      "name": "Before and after",
+      "status": "approved",
+      "format": "static",
+      "hook": "A *real* clean-up",
+      "main_point": "",
+      "learns_from": {},
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "A real clean-up Trailmark 750 ml insulated steel bottle, $34. 30-day returns."
+        ],
+        "headlines": [
+          "A real clean-up"
+        ],
+        "descriptions": [
+          "30-day returns"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "A *real* clean-up"
+      },
+      "static_design": {
+        "style": "before-after",
+        "photo": "brand/placeholders/before.svg",
+        "photo_source": "client",
+        "before_after": {
+          "before": "brand/placeholders/before.svg",
+          "after": "brand/placeholders/after.svg",
+          "who": "Sam Example (layout demo with placeholder photos)",
+          "date": "2026-12-19",
+          "consent": "Sam Example",
+          "policy_checked": true
+        }
+      }
+    }
+  ]
+}

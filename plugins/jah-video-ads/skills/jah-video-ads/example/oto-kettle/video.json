@@ -1,0 +1,240 @@
+{
+  "idea": "kettle-pour",
+  "format": "product-demo",
+  "length": 15,
+  "brand": {
+    "primary": "#2f4a3a",
+    "accent": "#e9b44c",
+    "ink": "#16231c",
+    "font": "Montserrat"
+  },
+  "logo": "",
+  "facts": [
+    "gooseneck spout for a thin steady pour",
+    "dial thermometer in the lid",
+    "walnut handle",
+    "matte sage green finish"
+  ],
+  "spell_ok": [
+    "oto",
+    "otogear",
+    "gooseneck",
+    "pour-over"
+  ],
+  "voice": {
+    "kind": "none"
+  },
+  "music": "audio/bed.m4a",
+  "music_db": -17,
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "photo",
+      "duration": 2.0,
+      "media": "stills/stream.jpg",
+      "shows": "product",
+      "claim": "gooseneck spout for a thin steady pour",
+      "title": "Pour slower. Brew better.",
+      "caption": "Pour-over too fast?",
+      "motion": "push_slow",
+      "spoken": "Pour-over too fast?",
+      "key": [
+        0.03,
+        0.36,
+        0.13,
+        0.25
+      ],
+      "hook": true
+    },
+    {
+      "id": "spout",
+      "kind": "photo",
+      "duration": 1.5,
+      "media": "stills/spout.jpg",
+      "shows": "product",
+      "claim": "gooseneck spout for a thin steady pour",
+      "title": "",
+      "caption": "Gooseneck spout.",
+      "motion": "pan_right",
+      "spoken": "Gooseneck spout.",
+      "key": [
+        0.22,
+        0.22,
+        0.36,
+        0.17
+      ]
+    },
+    {
+      "id": "pour",
+      "kind": "photo",
+      "duration": 1.5,
+      "media": "stills/pour.jpg",
+      "shows": "product",
+      "claim": "gooseneck spout for a thin steady pour",
+      "title": "",
+      "caption": "Thin and steady.",
+      "motion": "pull_back",
+      "spoken": "Thin and steady.",
+      "key": [
+        0.02,
+        0.36,
+        0.2,
+        0.3
+      ]
+    },
+    {
+      "id": "handle",
+      "kind": "photo",
+      "duration": 1.5,
+      "media": "stills/lift.jpg",
+      "shows": "product",
+      "claim": "walnut handle",
+      "title": "",
+      "caption": "Walnut handle.",
+      "motion": "push_slow",
+      "spoken": "Walnut handle.",
+      "key": [
+        0.75,
+        0.3,
+        0.24,
+        0.27
+      ]
+    },
+    {
+      "id": "dial",
+      "kind": "photo",
+      "duration": 1.5,
+      "media": "stills/dial.jpg",
+      "shows": "product",
+      "claim": "dial thermometer in the lid",
+      "title": "",
+      "caption": "Dial in the lid.",
+      "motion": "parallax",
+      "spoken": "Dial in the lid.",
+      "key": [
+        0.25,
+        0.3,
+        0.5,
+        0.2
+      ]
+    },
+    {
+      "id": "finish",
+      "kind": "photo",
+      "duration": 1.5,
+      "media": "stills/top.jpg",
+      "shows": "product",
+      "claim": "matte sage green finish",
+      "title": "",
+      "caption": "Matte sage green.",
+      "motion": "pan_left",
+      "spoken": "Matte sage green.",
+      "key": [
+        0.43,
+        0.31,
+        0.18,
+        0.08
+      ],
+      "cap_at": "top"
+    },
+    {
+      "id": "cup",
+      "kind": "photo",
+      "duration": 2.0,
+      "media": "stills/steam.jpg",
+      "shows": "product",
+      "claim": "matte sage green finish",
+      "title": "",
+      "caption": "Brew better.",
+      "motion": "push_slow",
+      "spoken": "Brew better.",
+      "key": [
+        0.4,
+        0.18,
+        0.2,
+        0.1
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "cta",
+      "duration": 3.5,
+      "shows": "product",
+      "title": "Oto kettle *$64*",
+      "offer": "Free shipping this week",
+      "button": "Shop Now",
+      "spoken": "Order at otogear dot example.",
+      "caption": "otogear.example",
+      "motion": "push_slow",
+      "media": "stills/end.jpg",
+      "media_4x5": "stills/end45.jpg",
+      "media_1x1": "stills/end11.jpg",
+      "key": [
+        0,
+        0.5,
+        1,
+        0.5
+      ],
+      "key_4x5": [
+        0,
+        0.37,
+        1,
+        0.63
+      ],
+      "key_1x1": [
+        0,
+        0.44,
+        1,
+        0.56
+      ],
+      "claim": "gooseneck spout for a thin steady pour"
+    }
+  ],
+  "hooks": [
+    {
+      "id": "h1",
+      "pattern": "problem",
+      "picture": "stills/stream.jpg",
+      "claim": "gooseneck spout for a thin steady pour",
+      "spoken": "Pour-over too fast?",
+      "on_screen": "Pour slower. Brew better.",
+      "key": [
+        0.03,
+        0.36,
+        0.13,
+        0.25
+      ],
+      "motion": "push_slow"
+    },
+    {
+      "id": "h2",
+      "pattern": "promise",
+      "picture": "stills/dial.jpg",
+      "claim": "dial thermometer in the lid",
+      "spoken": "Know when it is ready.",
+      "on_screen": "Water temp, at a glance",
+      "caption": "Know when it's ready.",
+      "key": [
+        0.3,
+        0.33,
+        0.4,
+        0.15
+      ],
+      "motion": "push_slow"
+    }
+  ],
+  "ad": {
+    "primary_texts": [
+      "A gooseneck spout for a thin, steady pour and a dial in the lid so you know the water is ready. The Oto kettle is $64 and ships free this week."
+    ],
+    "headlines": [
+      "Pour slower. Brew better.",
+      "The kettle with a dial",
+      "Free shipping this week"
+    ],
+    "descriptions": [
+      "Order at otogear.example"
+    ],
+    "cta": "SHOP_NOW"
+  }
+}

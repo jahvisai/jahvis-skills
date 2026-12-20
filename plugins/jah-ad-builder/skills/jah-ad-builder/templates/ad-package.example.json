@@ -1,0 +1,22 @@
+{
+  "client_key": "bright-smile-dental",
+  "created": "2026-12-19",
+  "special_ad_categories": [],
+  "placement": {"decision": "new_campaign", "reason": "No campaign for this goal exists yet. The 3 old campaigns are paused and had a different goal."},
+  "economics": {"target_cost_per_result": 45},
+  "ids": {"page_id": "100000000000001", "pixel_id": "200000000000002"},
+  "campaign": {"name": "Whitening | Leads | 2026-12", "objective": "OUTCOME_LEADS", "existing_id": null},
+  "ad_set": {"name": "Broad US | Lead | 2026-12", "optimization_goal": "OFFSITE_CONVERSIONS", "billing_event": "IMPRESSIONS", "custom_event_type": "LEAD", "daily_budget_cents": 10000, "countries": ["US"], "advantage_audience": true},
+  "ads": [
+    {"name": "i01 | static | v1", "idea": "i01",
+     "files": {"1x1": "creative/i01/1x1.png", "4x5": "creative/i01/4x5.png", "9x16": "creative/i01/9x16.png"},
+     "primary_texts": ["Booked by January 31: professional whitening, 1 visit, $199 (normally $320). Not happy? We refund you in full.", "212 patients rated us 4.9 stars. Whiter teeth in 1 visit, $199."],
+     "headlines": ["Whitening $199, 1 visit"], "descriptions": ["Book online in 1 minute"], "cta": "SIGN_UP", "url": "https://brightsmile.example.com/whitening",
+     "utm": {"source": "meta", "medium": "paid", "campaign": "whitening-leads", "term": "broad-us", "content": "i01"}},
+    {"name": "i02 | static | v1", "idea": "i02",
+     "files": {"1x1": "creative/i02/1x1.png", "4x5": "creative/i02/4x5.png", "9x16": "creative/i02/9x16.png"},
+     "primary_texts": ["Not happy after your whitening visit? We refund you. 4.9 stars from 212 reviews."],
+     "headlines": ["Refund if you are not happy"], "descriptions": ["Book online in 1 minute"], "cta": "SIGN_UP", "url": "https://brightsmile.example.com/whitening",
+     "utm": {"source": "meta", "medium": "paid", "campaign": "whitening-leads", "term": "broad-us", "content": "i02"}}
+  ]
+}

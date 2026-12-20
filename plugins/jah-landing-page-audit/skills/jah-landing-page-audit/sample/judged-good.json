@@ -1,0 +1,156 @@
+{
+  "how": "A finished example. Audit the practice page, copy this over the blank judged.json, then run score.",
+  "checks": [
+    {
+      "id": "same_promise",
+      "of": 6,
+      "points": 6,
+      "hard_fail": false,
+      "why": "The ad says $199 and 1 visit. The page says the same price, the same usual price and the same end date.",
+      "quote": "$199 teeth whitening in 1 visit",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "same_look",
+      "of": 6,
+      "points": 4,
+      "why": "The words match. There is no picture from the ad on the page, so it feels a little different.",
+      "quote": "",
+      "screenshot": "phone-first-screen.png",
+      "fix": {
+        "now": "(no picture at the top)",
+        "change_to": "The same photo the ad uses, beside the headline",
+        "where": "The top of the page",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "clear_result",
+      "of": 5,
+      "points": 5,
+      "why": "The first line says what you get and how many visits.",
+      "quote": "$199 teeth whitening in 1 visit",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "clear_price",
+      "of": 4,
+      "points": 4,
+      "why": "The price is the first thing on the page.",
+      "quote": "Normally $320.",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "low_risk",
+      "of": 3,
+      "points": 3,
+      "why": "A refund, and no payment today.",
+      "quote": "No payment today.",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "reason_now",
+      "of": 3,
+      "points": 3,
+      "why": "The end date matches client.json.",
+      "quote": "Book by January 31.",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "specific_proof",
+      "of": 6,
+      "points": 6,
+      "why": "A score, a count, names and months.",
+      "quote": "4.9 stars from 212 patient reviews on Google",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "proof_near_form",
+      "of": 5,
+      "points": 5,
+      "why": "The star line sits right above the form on a phone.",
+      "quote": "4.9 stars from 212 patient reviews on Google",
+      "screenshot": "phone-first-screen.png",
+      "fix": null
+    },
+    {
+      "id": "proof_checkable",
+      "of": 4,
+      "points": 3,
+      "why": "It says Google, but it does not link there.",
+      "quote": "Dana R., Google review, October 2026",
+      "screenshot": "",
+      "fix": {
+        "now": "4.9 stars from 212 patient reviews on Google",
+        "change_to": "4.9 stars from 212 patient reviews on Google (make this line a link to the Google reviews)",
+        "where": "The star line",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "only_needed",
+      "of": 4,
+      "points": 4,
+      "why": "Name, email and the reason. The phone box opens only for a person in pain.",
+      "quote": "What do you need?",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "claims_backed",
+      "of": 4,
+      "points": 4,
+      "hard_fail": false,
+      "why": "It promises a refund, not a medical result.",
+      "quote": "Results vary from person to person.",
+      "screenshot": "",
+      "fix": null
+    },
+    {
+      "id": "honest_urgency",
+      "of": 3,
+      "points": 3,
+      "hard_fail": false,
+      "why": "One real date, the same as in client.json. No countdown.",
+      "quote": "Book by January 31.",
+      "screenshot": "",
+      "fix": null
+    }
+  ],
+  "copy": {
+    "headline": {
+      "now": "$199 teeth whitening in 1 visit",
+      "options": [
+        "$199 teeth whitening in 1 visit",
+        "Whiter teeth in 1 visit. $199, or we refund you.",
+        "Coffee stains? Teeth whitening in 1 visit, $199"
+      ],
+      "best": 1,
+      "why": "It repeats the ad word for word."
+    },
+    "offer": {
+      "now": "Normally $320. Book by January 31. If you are not happy with the result, we refund you.",
+      "change_to": "Normally $320. Book by January 31. Not happy? We refund you."
+    },
+    "button": {
+      "now": "Book my visit",
+      "change_to": "Book my $199 visit"
+    },
+    "proof": {
+      "now": "4.9 stars from 212 patient reviews on Google",
+      "change_to": "4.9 stars from 212 Google reviews"
+    }
+  },
+  "ruled_out": [
+    "The refund line agrees with client.json"
+  ],
+  "could_not_check": [
+    "If the 3 reviews are real. Ask the owner for the links"
+  ]
+}

@@ -1,0 +1,56 @@
+/* SaaS Trial: editorial serif headline, plain sans body, mono labels. The product screen is a schedule board, a job card and a text message drawn in CSS. */
+.t-saas{--r-btn:6px;--r-card:10px;--r-field:6px;--r-opt:6px}
+.t-saas .top{border-bottom:1px solid var(--line)}
+.t-saas .brand{font:600 1.3rem var(--f-head);letter-spacing:-.01em}
+.t-saas .call{display:none}
+.t-saas .eyebrow,.t-saas .kicker{font-family:var(--f-mono);font-weight:500;letter-spacing:.04em;text-transform:none;font-size:.85rem;color:var(--accent2)}
+.t-saas h1{font:500 clamp(2.4rem,7.4vw,4.4rem)/1.02 var(--f-head);letter-spacing:-.025em}
+.t-saas h1 em{font-style:italic;color:var(--accent)}
+.t-saas .hero-grid{display:grid;gap:34px;padding:34px 0 56px}
+.t-saas .formwrap{margin-top:26px;max-width:520px}
+.t-saas .flow{background:var(--surface);border:1px solid var(--line-strong);padding:16px;border-radius:10px;box-shadow:6px 6px 0 var(--line)}
+.t-saas .flow legend{font:600 1.1rem var(--f-body);margin-bottom:6px}
+.t-saas .flow .opts{grid-template-columns:1fr 1fr}
+.t-saas .flow .opt-b{min-height:50px;font-weight:600}
+.t-saas .opt input:checked+.opt-b{background:var(--accent);color:var(--accent-ink);box-shadow:none;border-color:var(--accent)}
+.t-saas .flow .btn{font-weight:600;min-height:54px}
+.t-saas .flow[data-at="1"] .back{display:none}
+.t-saas .proofline{font-family:var(--f-mono);font-size:.82rem}
+/* schedule board */
+.t-saas .mock.board{position:relative;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:14px 14px 18px;box-shadow:10px 10px 0 var(--line);font-size:.8rem}
+.t-saas .b-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.95rem;margin-bottom:10px}
+.t-saas .b-pill{font:500 .72rem var(--f-mono);background:var(--bg);border:1px solid var(--line-strong);border-radius:99px;padding:3px 10px}
+.t-saas .b-times{display:grid;grid-template-columns:74px 1fr;margin-bottom:4px}
+.t-saas .b-times div{display:grid;grid-template-columns:repeat(7,1fr)}
+.t-saas .b-times i{font:500 .68rem var(--f-mono);font-style:normal;color:var(--muted);border-left:1px solid var(--line);padding-left:4px}
+.t-saas .b-row{display:grid;grid-template-columns:74px 1fr;align-items:stretch;border-top:1px solid var(--line)}
+.t-saas .b-crew{font-weight:600;font-size:.72rem;padding:10px 6px 0 0;line-height:1.2}
+.t-saas .b-track{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:5px 0;min-height:62px;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc(100%/7) 100%}
+.t-saas .b-job{grid-column:calc(var(--s) + 1)/span var(--l);border-radius:5px;padding:5px 7px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;border-left:4px solid}
+.t-saas .b-job b{font-size:.74rem;line-height:1.15}.t-saas .b-job small{font-size:.66rem;opacity:.85;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.t-saas .tone-a{background:#f9d9cc;color:#4a1708;border-color:#c4380f}
+.t-saas .tone-b{background:#d6e6dc;color:#0f2c1f;border-color:#1f4d3a}
+.t-saas .tone-c{background:#f3e5b8;color:#3f3000;border-color:#9a7400}
+.t-saas .b-card{margin-top:12px;border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.t-saas .b-ct{font-weight:600;font-size:.85rem;margin-bottom:4px}
+.t-saas .b-card li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid var(--line);font-size:.76rem}
+.t-saas .b-card li b{font-family:var(--f-mono);font-weight:500}
+.t-saas .sms{position:relative;width:min(100%,250px);margin:-10px 0 -34px auto;background:#1c1a17;color:#fff;border-radius:22px;padding:12px 12px 14px;display:grid;gap:6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.5);border:3px solid #0d0c0a}
+.t-saas .sms-h{font:500 .66rem var(--f-mono);text-align:center;color:#bdb7aa}
+.t-saas .sms p.in,.t-saas .sms p.out{font-size:.76rem;line-height:1.3;padding:7px 10px;border-radius:14px;max-width:88%}
+.t-saas .sms p.in{background:#3a3730;justify-self:start;border-bottom-left-radius:4px}
+.t-saas .sms p.out{background:#2e7d5b;justify-self:end;border-bottom-right-radius:4px}
+@media(min-width:900px){.t-saas .hero-grid{grid-template-columns:1fr 1.1fr;gap:56px;align-items:center;padding:64px 0 100px}.t-saas .mock.board{padding:18px 18px 20px;font-size:.9rem}.t-saas .b-track{min-height:70px}.t-saas .sms{position:absolute;right:-26px;bottom:-44px;margin:0}.t-saas .b-card{width:calc(100% - 250px)}.t-saas .b-job b{font-size:.82rem}}
+.t-saas .sec h2{font:500 clamp(1.8rem,4.4vw,2.8rem)/1.1 var(--f-head);letter-spacing:-.02em}
+.t-saas .tabs{background:var(--surface);border-block:1px solid var(--line)}
+.t-saas .tab-l label{border-radius:6px;font-family:var(--f-mono);font-weight:500;font-size:.9rem}
+.t-saas .pane h3{font:500 1.7rem var(--f-head)}.t-saas .pane p{color:var(--muted);margin:10px 0;max-width:40em}
+.t-saas .stat-list b{font:500 2.6rem var(--f-head);color:var(--accent)}
+.t-saas[data-style=b] .stat-list b{color:var(--accent)}
+.t-saas blockquote{background:var(--surface)}
+.t-saas .plan.feat{box-shadow:0 0 0 2px var(--accent)}
+.t-saas .btn.ghost{color:var(--ink)}
+.t-saas .cta{border-top:1px solid var(--line);text-align:left}
+.t-saas .foot{border-top:1px solid var(--line)}
+.t-saas{--sticky-bg:var(--surface)}
+.t-saas .sticky{border-top:1px solid var(--line)}

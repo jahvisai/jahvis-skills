@@ -1,0 +1,16 @@
+{
+  "title": "jah-meta",
+  "prompt": "/jah-meta Check that Meta is connected, list my campaigns, dry-run a new leads campaign, then pause the Spring Special campaign.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(jah-meta check)"},
+    {"kind": "ok", "text": "OK  Meta ads CLI: meta, version 1.3.1"},
+    {"kind": "ok", "text": "OK  default account: act_1234567890  Bright Smile Dental"},
+    {"kind": "tool", "text": "Bash(jah-meta campaign list)"},
+    {"kind": "text", "text": "2 campaigns: Spring Special (ACTIVE, $20.00 a day) and Retargeting (PAUSED)."},
+    {"kind": "tool", "text": "Bash(jah-meta campaign create --name Test --objective OUTCOME_LEADS --daily-budget 2000 --execution-options validate_only)"},
+    {"kind": "ok", "text": "Dry run passed. Nothing was created."},
+    {"kind": "tool", "text": "Bash(jah-meta campaign update 120200000000001 --status PAUSED)"},
+    {"kind": "ok", "text": "Paused. Read back: Spring Special is PAUSED."},
+    {"kind": "warn", "text": "Turning anything ON or changing a budget opens an Approve pop-up first. Claude cannot click it."}
+  ]
+}

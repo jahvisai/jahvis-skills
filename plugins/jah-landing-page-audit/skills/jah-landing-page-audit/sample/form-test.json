@@ -1,0 +1,7 @@
+{
+  "routes": [
+    { "answers": { "reason": "Teeth whitening" }, "goes_to": "/good/thank-you" },
+    { "answers": { "reason": "Check-up" }, "goes_to": "/good/thank-you" },
+    { "answers": { "reason": "I am in pain now" }, "goes_to": "/good/thank-you-urgent" }
+  ]
+}

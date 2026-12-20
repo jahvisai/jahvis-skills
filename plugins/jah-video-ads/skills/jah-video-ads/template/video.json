@@ -1,0 +1,71 @@
+{
+  "idea": "my-first-video",
+  "format": "text-motion",
+  "length": 15,
+  "brand": {
+    "primary": "#1f3a5f",
+    "accent": "#f2a900",
+    "ink": "#101820",
+    "font": "Montserrat"
+  },
+  "logo": "",
+  "facts": [
+    "Write one true thing your product or service does"
+  ],
+  "spell_ok": [],
+  "voice": {
+    "kind": "none"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "hook": true,
+      "kind": "card",
+      "duration": 3,
+      "title": "The problem your buyer *feels*",
+      "spoken": "Say the problem the way your buyer says it.",
+      "caption": "Say the problem in plain words."
+    },
+    {
+      "id": "answer",
+      "kind": "card",
+      "duration": 3.5,
+      "title": "What you do about it",
+      "caption": "One sentence. No jargon."
+    },
+    {
+      "id": "proof",
+      "kind": "card",
+      "duration": 3,
+      "title": "One *real* fact",
+      "caption": "A number or detail"
+    },
+    {
+      "id": "offer",
+      "kind": "card",
+      "duration": 2.5,
+      "title": "The offer",
+      "caption": "Price, date or limit,"
+    },
+    {
+      "id": "cta",
+      "kind": "cta",
+      "duration": 3,
+      "title": "Next step",
+      "button": "Book now",
+      "sub": "yourbusiness.example",
+      "caption": "Tap to book at yourbusiness.example"
+    }
+  ],
+  "hooks": [],
+  "ad": {
+    "primary_texts": [
+      "Write the primary text from the approved idea."
+    ],
+    "headlines": [
+      "Short headline"
+    ],
+    "descriptions": [],
+    "cta": "LEARN_MORE"
+  }
+}

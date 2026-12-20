@@ -1,0 +1,35 @@
+# Where does each ad go?
+
+Run these in order. The first one that fits wins. Write the answer and the reason in `placement` in `ad-package.json`.
+
+Our rules (they are our own working rules, not Meta rules):
+
+1. **Keep a campaign while its goal stays the same.** The goal means the objective, the result you count (for example Lead), and the page people land on. New ideas for the same goal go into the same campaign.
+2. **Add the ad to an existing ad set** (`fits_existing_ad_set`) when the audience, the country and the result you count are the same. This keeps what the ad set has already learned.
+3. **Make a new ad set** (`new_ad_set`) only when the ad needs a different audience, country or result to count, **and** the budget can pay for about 50 results a week in each ad set. Meta's learning phase needs about 50 results in the week after the last big edit [1]. At less than that you get "learning limited". Splitting into more ad sets makes it worse, not better.
+4. **Make a new campaign** (`new_campaign`) only for a different objective, a different result to count, or a different offer or page you want to measure on its own. A second client is a different account, not a different campaign.
+5. **Never edit a winning ad in place.** Copy it as a new ad with the one change, then pause the old one when the new one has enough results.
+6. **Change one thing at a time**, so you know what caused the move. One new idea per week beats five at once.
+7. **Add ads in batches**, not one at a time. A new ad can count as a significant edit [1].
+
+## Money check before you decide
+
+Smallest daily budget for one ad set = cost per result x 50 / 7.
+
+Example: a result costs $45, so the ad set needs $45 x 50 / 7 = about $321 a day to leave the learning phase fast. At $100 a day you get about 16 results a week. That is fine for a test, but say so: expect "learning limited" and judge on cost per result, not on the label.
+
+## Budget place
+
+With one ad set, put the budget on the ad set. Meta's campaign budget only helps when there are 2 or more ad sets to share it.
+
+## Audience
+
+Start broad: location and age only, with Meta's automatic audience on. Narrow only when you have a reason you can write down.
+
+## Always ask
+
+Is this ad about housing, credit, employment, politics, gambling or financial products? If yes, the campaign needs the matching special ad category (EMPLOYMENT, HOUSING, CREDIT, ISSUES_ELECTIONS_POLITICS, ONLINE_GAMBLING_AND_GAMING, FINANCIAL_PRODUCTS_SERVICES). These categories limit targeting. If none, write `[]`.
+
+## Sources
+
+1. Meta Business Help Center, learning phase and significant edits: https://www.facebook.com/business/help/112167992830700 and https://www.facebook.com/business/help/942374239243867 . The pages did not load for our checker, so the 50-results figure comes from search-result text. Open both and confirm the numbers before you teach them to a client.

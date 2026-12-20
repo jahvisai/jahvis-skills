@@ -1,0 +1,46 @@
+{
+ "checked": "2026-12-19",
+ "rule": "A hook is three parts planned together: the picture, the spoken line, the on-screen line. The spoken line and the on-screen line add to each other and never repeat the same words.",
+ "patterns": [
+  {
+   "id": "problem",
+   "name": "Problem",
+   "picture": "the moment the problem happens, no faces",
+   "spoken": "a question the buyer says out loud",
+   "on_screen": "the problem in 5 words or fewer",
+   "check": "The buyer's problem is real and from research.md."
+  },
+  {
+   "id": "promise",
+   "name": "Promise",
+   "picture": "the result in use, the product at its best",
+   "spoken": "what the buyer gets, in a short sentence",
+   "on_screen": "the promise in 5 words or fewer",
+   "check": "The promise is in the brief and true."
+  },
+  {
+   "id": "proof",
+   "name": "Proof",
+   "picture": "a close detail that proves one true fact",
+   "spoken": "one real fact said plainly",
+   "on_screen": "that fact as a number or short phrase",
+   "check": "The fact is in client.json."
+  },
+  {
+   "id": "curiosity",
+   "name": "Curiosity",
+   "picture": "something unexpected about the product, in frame but not explained",
+   "spoken": "the gap: 'most people do not know...'",
+   "on_screen": "a short teaser",
+   "check": "The teaser is answered in the body."
+  },
+  {
+   "id": "contrast",
+   "name": "Contrast",
+   "picture": "the usual way, then ours, in one frame",
+   "spoken": "the usual way and why it fails",
+   "on_screen": "'Usual way' against 'our way' in 6 words",
+   "check": "Do not name or insult a competitor."
+  }
+ ]
+}

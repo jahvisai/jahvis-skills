@@ -1,0 +1,302 @@
+{
+ "template": "visit",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Book your first visit | Linden Family Dental",
+  "description": "Sample page for a made-up dentist."
+ },
+ "brand": {
+  "name": "Linden Family Dental",
+  "phone": "(555) 010-0177",
+  "privacy_url": "https://example.com/privacy",
+  "address": "12 Linden Street"
+ },
+ "sticky": {
+  "mode": "both",
+  "label": "Book a visit"
+ },
+ "flow": {
+  "layout": "cards",
+  "steps": [
+   {
+    "id": "reason",
+    "type": "choice",
+    "q": "What brings you in?",
+    "options": [
+     {
+      "v": "checkup",
+      "l": "Check-up and cleaning"
+     },
+     {
+      "v": "pain",
+      "l": "Tooth pain or a broken tooth",
+      "sub": "We try to see you today"
+     },
+     {
+      "v": "whitening",
+      "l": "Whitening"
+     },
+     {
+      "v": "braces",
+      "l": "Braces or aligners"
+     }
+    ],
+    "error": "Please pick one."
+   },
+   {
+    "id": "patient",
+    "type": "choice",
+    "q": "Have you been to us before?",
+    "show_if": {
+     "q": "reason",
+     "in": [
+      "checkup",
+      "whitening"
+     ]
+    },
+    "options": [
+     {
+      "v": "new",
+      "l": "No, I am new"
+     },
+     {
+      "v": "existing",
+      "l": "Yes, I am a patient"
+     }
+    ],
+    "error": "Please pick one."
+   }
+  ],
+  "contact": {
+   "title": "Where should we reach you?",
+   "fields": {
+    "name": "required",
+    "email": "required",
+    "phone": "required"
+   },
+   "consent": "I agree that Linden Family Dental may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Request a time",
+   "note": "We call within one business day. Please do not send medical details in this form."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "urgent",
+    "if": [
+     {
+      "q": "reason",
+      "eq": "pain"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/urgent",
+     "inbox": "urgent"
+    }
+   },
+   {
+    "name": "ortho",
+    "if": [
+     {
+      "q": "reason",
+      "eq": "braces"
+     }
+    ],
+    "route": {
+     "redirect": "https://example.com/book-ortho",
+     "inbox": "ortho"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Thanks. We will call you soon.",
+   "text": "Our front desk will call within one business day to find a time that works.",
+   "steps": [
+    "Keep your phone close. We may call from a local number.",
+    "Bring your insurance card if you have one.",
+    "Arrive 10 minutes early for forms."
+   ]
+  },
+  "urgent": {
+   "headline": "Please call us now.",
+   "text": "Calling is fastest for pain or a broken tooth. If you have swelling in your face or trouble breathing, go to an emergency room.",
+   "call": true,
+   "steps": [
+    "Call the office.",
+    "Tell us what happened.",
+    "We will fit you in as soon as we can."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.visit",
+   "eyebrow": "Family dentist in Linden Park",
+   "headline": "Book your first visit. We will *explain every step*.",
+   "sub": "A new patient exam, X-rays and a cleaning for $99 with no insurance. You see the price before you come in.",
+   "image": {
+    "name": "visit-hero",
+    "alt": "A bright, calm dental treatment room with a reclined chair beside a large window",
+    "focus": "50% 55%"
+   },
+   "caption": "Sample photo",
+   "proof_line": "Evening and Saturday hours (sample)"
+  },
+  {
+   "c": "steps",
+   "kicker": "Your first visit",
+   "title": "What happens when you come in",
+   "items": [
+    {
+     "t": "A short chat",
+     "d": "We ask what you want and what worries you."
+    },
+    {
+     "t": "Exam and X-rays",
+     "d": "We look, then explain what we see in plain words."
+    },
+    {
+     "t": "Cleaning and a plan",
+     "d": "You leave with a written plan and prices."
+    }
+   ]
+  },
+  {
+   "c": "team",
+   "kicker": "The team",
+   "title": "People you can ask anything",
+   "people": [
+    {
+     "name": "Jess Moreno",
+     "role": "Hygienist",
+     "bio": "Sample person. Explains each step before she starts.",
+     "image": {
+      "name": "visit-team",
+      "alt": "Smiling dental hygienist in teal scrubs"
+     }
+    },
+    {
+     "name": "Dr. Maya Lin",
+     "role": "Dentist",
+     "bio": "Sample person. Replace with your real dentist, license and years."
+    },
+    {
+     "name": "Sam Ortiz",
+     "role": "Front desk",
+     "bio": "Sample person. Helps with times, insurance and payment plans."
+    }
+   ]
+  },
+  {
+   "c": "gallery",
+   "kicker": "The office",
+   "title": "Come see it first",
+   "images": [
+    {
+     "name": "visit-hero",
+     "alt": "Treatment room with natural light",
+     "span": "2",
+     "caption": "Treatment room (sample photo)"
+    },
+    {
+     "name": "visit-team",
+     "alt": "Hygienist in the clinic",
+     "caption": "Sample photo"
+    }
+   ],
+   "note": "Sample photos made with AI. Use photos of your own office."
+  },
+  {
+   "c": "info",
+   "kicker": "Plan your visit",
+   "title": "Hours, cost and insurance",
+   "rows": [
+    {
+     "l": "Hours",
+     "v": "Mon to Thu 8 to 6, Sat 9 to 1 (sample)"
+    },
+    {
+     "l": "No insurance",
+     "v": "New patient special is $99 (sample)"
+    },
+    {
+     "l": "Insurance",
+     "v": "We work with most plans. Ask us about yours."
+    },
+    {
+     "l": "Payments",
+     "v": "Monthly plans for larger work"
+    },
+    {
+     "l": "Address",
+     "v": "12 Linden Street, Linden Park"
+    }
+   ],
+   "map_link": "https://example.com/map"
+  },
+  {
+   "c": "proof.band",
+   "kicker": "Reviews",
+   "title": "What patients say",
+   "rating": "4.8",
+   "rating_label": "from 304 reviews",
+   "source": "Sample data. Link your real review profile.",
+   "quotes": [
+    {
+     "q": "They showed me the X-ray and told me my options. No pressure.",
+     "who": "Priya K.",
+     "where": "Linden Park"
+    },
+    {
+     "q": "I am nervous at the dentist. They went slowly and checked in with me.",
+     "who": "Tom B.",
+     "where": "Eastgate"
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Cost, nerves and kids",
+   "items": [
+    {
+     "q": "What does the first visit cost?",
+     "a": "The new patient special is $99 with no insurance. If you have insurance we check your plan first and tell you the cost."
+    },
+    {
+     "q": "I am nervous. Can you go slowly?",
+     "a": "Yes. We explain each step and stop when you raise a hand."
+    },
+    {
+     "q": "Do you see children?",
+     "a": "Yes, from age 3. Ask us when you call."
+    },
+    {
+     "q": "Can I pay over time?",
+     "a": "Yes. Ask about monthly plans for larger work."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Pick a time that works for you",
+   "sub": "Answer one question and we will call you.",
+   "label": "Book a visit"
+  },
+  {
+   "c": "disclaimer",
+   "title": "Please read",
+   "items": [
+    "This is a sample page for a made-up office. Names, prices and photos are examples.",
+    "Dental results and costs differ from person to person. Your dentist will tell you what is right for you.",
+    "Do not send medical details through this form. Call the office."
+   ]
+  }
+ ]
+}

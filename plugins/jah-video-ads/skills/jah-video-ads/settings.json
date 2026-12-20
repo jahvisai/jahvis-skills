@@ -1,0 +1,198 @@
+{
+  "_about": "The one place for model ids and prices. Edit this file when a provider changes. Every id and price was read from the provider's own page on the date in 'checked'. A price marked estimate is not measured. Prices are US dollars.",
+  "checked": "2026-12-20",
+  "spend_cap_default": 5.0,
+  "redo_limit": {
+    "still": 3,
+    "clip": 2
+  },
+  "env_keys": {
+    "fal": "FAL_KEY",
+    "openai": "OPENAI_API_KEY",
+    "elevenlabs": "ELEVENLABS_API_KEY"
+  },
+  "roles": {
+    "still_free": "Codex built-in image tool (your ChatGPT plan). No extra charge. You run it and register the file.",
+    "still": "Default paid still from reference photos.",
+    "still_backup": "Backup paid still when the default fails or drifts twice.",
+    "motion_code": "Camera moves, parallax and type made in code by this skill. Free. Always try this first.",
+    "clip_draft": "Cheaper AI clip test: the shortest clip (3 seconds), silent.",
+    "clip": "Default AI clip from an approved still, silent. Voice is added later.",
+    "clip_final": "Final-quality AI clip when the default is not good enough.",
+    "clip_backup": "Backup clip model.",
+    "presenter": "Talking presenter: an approved still plus your voice file becomes a lip-synced clip.",
+    "voice": "Default AI voice for the spoken lines (ElevenLabs). Give --voice a voice id you may use: your own voice or one from their library.",
+    "voice_placeholder": "Free local voice for timing only. Never ship it as the real voice.",
+    "voice_alt": "Second AI voice (OpenAI). Deprecated: shuts down 2027-01-06. The skill refuses it after that date and warns 60 days before."
+  },
+  "routes": {
+    "still_free": {
+      "kind": "manual_codex",
+      "price": 0,
+      "unit": "image",
+      "how": "codex exec --skip-git-repo-check -s workspace-write -i <reference.png> -- \"<prompt>. Save it as stills/<id>.png\"",
+      "note": "Needs a paid ChatGPT plan with Codex. If Codex says the default model is not supported on your account, add -m with a model your account lists. The file is saved where you say, or under your Codex generated_images folder.",
+      "source": "https://developers.openai.com/codex/"
+    },
+    "still": {
+      "kind": "fal_image",
+      "model": "fal-ai/nano-banana-pro/edit",
+      "price": 0.15,
+      "unit": "image",
+      "price_4k_multiple": 2,
+      "max_refs": 14,
+      "payload": {
+        "num_images": 1,
+        "resolution": "2K",
+        "output_format": "png"
+      },
+      "source": "https://fal.ai/models/fal-ai/nano-banana-pro/edit"
+    },
+    "still_backup": {
+      "kind": "fal_image",
+      "model": "openai/gpt-image-2.6/sunburst/edit",
+      "price": 0.11,
+      "unit": "image",
+      "price_note": "estimate: about $0.107 for a 2048 square at high quality, output only; reference images add a little",
+      "max_refs": 16,
+      "payload": {
+        "num_images": 1,
+        "quality": "high",
+        "output_format": "png"
+      },
+      "source": "https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit"
+    },
+    "clip_draft": {
+      "kind": "fal_video",
+      "model": "fal-ai/kling-video/v3/pro/image-to-video",
+      "price": 0.112,
+      "unit": "second",
+      "min_seconds": 3,
+      "max_seconds": 15,
+      "image_field": "start_image_url",
+      "duration_as": "int_string",
+      "payload": {
+        "generate_audio": false
+      },
+      "source": "https://fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video"
+    },
+    "clip": {
+      "kind": "fal_video",
+      "model": "fal-ai/kling-video/v3/pro/image-to-video",
+      "price": 0.112,
+      "unit": "second",
+      "min_seconds": 3,
+      "max_seconds": 15,
+      "image_field": "start_image_url",
+      "duration_as": "int_string",
+      "payload": {
+        "generate_audio": false
+      },
+      "source": "https://fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video"
+    },
+    "clip_final": {
+      "kind": "fal_video",
+      "model": "bytedance/seedance-2.0/fast/image-to-video",
+      "price": 0.2419,
+      "unit": "second",
+      "price_note": "720p. Billing is by tokens, so confirm on your fal dashboard after the first clip",
+      "min_seconds": 4,
+      "max_seconds": 15,
+      "image_field": "image_url",
+      "duration_as": "int_string",
+      "payload": {
+        "generate_audio": false,
+        "resolution": "720p",
+        "aspect_ratio": "9:16"
+      },
+      "source": "https://fal.ai/models/bytedance/seedance-2.0/fast/image-to-video"
+    },
+    "clip_backup": {
+      "kind": "fal_video",
+      "model": "fal-ai/veo3.1/image-to-video",
+      "price": 0.2,
+      "unit": "second",
+      "price_note": "silent, 720p or 1080p. With audio it is $0.40 a second",
+      "min_seconds": 4,
+      "max_seconds": 8,
+      "image_field": "image_url",
+      "duration_as": "veo",
+      "payload": {
+        "generate_audio": false,
+        "resolution": "720p",
+        "aspect_ratio": "9:16"
+      },
+      "source": "https://fal.ai/models/fal-ai/veo3.1/image-to-video"
+    },
+    "presenter": {
+      "kind": "fal_lipsync",
+      "model": "veed/fabric-1.0",
+      "price": 0.15,
+      "unit": "second",
+      "price_note": "720p. 480p is $0.08 a second",
+      "payload": {
+        "resolution": "720p"
+      },
+      "source": "https://fal.ai/models/veed/fabric-1.0"
+    },
+    "voice": {
+      "kind": "tts_elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "price": 0.08,
+      "unit": "1000 characters",
+      "price_note": "ElevenLabs' API pricing page: $0.08 per 1,000 characters for Multilingual v2, v3 and v4. Plan credits may differ: check your plan",
+      "source": "https://elevenlabs.io/pricing/api",
+      "doc": "https://elevenlabs.io/docs/api-reference/text-to-speech/convert",
+      "endpoint": "POST /v1/text-to-speech/{voice_id}, header xi-api-key, fields text and model_id"
+    },
+    "voice_alt": {
+      "kind": "tts_openai",
+      "model": "gpt-4o-mini-tts",
+      "price": 0.015,
+      "unit": "minute",
+      "price_note": "estimate: OpenAI bills text and audio tokens, not minutes. OpenAI says this model shuts down on 2027-01-06. Its named replacement runs only on the Realtime API",
+      "default_voice": "coral",
+      "source": "https://developers.openai.com/api/docs/guides/text-to-speech",
+      "shutdown": "2027-01-06"
+    },
+    "voice_placeholder": {
+      "kind": "local_say",
+      "price": 0,
+      "unit": "minute",
+      "note": "macOS say. Timing only. Label it a placeholder."
+    },
+    "higgsfield": {
+      "kind": "manual",
+      "price": null,
+      "unit": "plan credits",
+      "note": "Only for people who already pay for a Higgsfield plan. Generate in their app, save the file in clips/, then register it with 'clip add'. Prices change: read the cost in their app before you run it, and write it in with 'spend add'."
+    },
+    "heygen": {
+      "kind": "manual",
+      "price": null,
+      "unit": "plan credits",
+      "note": "Only for people who already pay for HeyGen. Make the presenter clip in their app from your approved still and script, save it in clips/, then register it with 'clip add'."
+    }
+  },
+  "fallbacks": {
+    "still": [
+      "still_backup",
+      "still_free"
+    ],
+    "clip": [
+      "clip_backup"
+    ],
+    "clip_draft": [
+      "clip"
+    ],
+    "voice": [
+      "voice_alt",
+      "voice_placeholder"
+    ],
+    "rule": "A fallback is never used on its own. When a route fails, the script prints the next route and its price. You say yes again. A fallback that costs more than the one that failed needs a new yes and counts against the same cap."
+  },
+  "notes": {
+    "openai_replacement": "OpenAI's deprecations page names gpt-realtime-2.1-mini as the replacement for gpt-4o-mini-tts, tts-1 and tts-1-hd (shutdown 2027-01-06). Its speech guide says that model is not supported on /v1/audio/speech, so it needs the Realtime API (a WebSocket session). This skill does not call it. Source: https://developers.openai.com/api/docs/deprecations",
+    "shutdown_rule": "A route may carry 'shutdown' (YYYY-MM-DD). On or after that date the script refuses the route. Within 60 days it prints a warning."
+  }
+}

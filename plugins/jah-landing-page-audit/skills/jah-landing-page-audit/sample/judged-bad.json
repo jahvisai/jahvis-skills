@@ -1,0 +1,204 @@
+{
+  "how": "A finished example. Audit the practice page, copy this over the blank judged.json, then run score.",
+  "checks": [
+    {
+      "id": "same_promise",
+      "of": 6,
+      "points": 0,
+      "hard_fail": true,
+      "why": "The ad says $199 in 1 visit. The page says from $249.",
+      "quote": "Whitening from $249",
+      "screenshot": "",
+      "fix": {
+        "now": "Whitening from $249",
+        "change_to": "Whitening in 1 visit: $199 (normally $320)",
+        "where": "The price badge",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "same_look",
+      "of": 6,
+      "points": 0,
+      "why": "The ad is about whitening. The top of the page is a welcome line and an empty picture.",
+      "quote": "Welcome to the Bright Smile family",
+      "screenshot": "",
+      "fix": {
+        "now": "Welcome to the Bright Smile family",
+        "change_to": "$199 teeth whitening in 1 visit",
+        "where": "The main headline, at the top",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "clear_result",
+      "of": 5,
+      "points": 1,
+      "why": "The first screen talks about the business, not what the person gets.",
+      "quote": "We are passionate about delivering world-class dental solutions",
+      "screenshot": "",
+      "fix": {
+        "now": "We are passionate about delivering world-class dental solutions in a comfortable, state-of-the-art environment for patients of all ages.",
+        "change_to": "Get your teeth whitened in 1 visit. Book by January 31.",
+        "where": "The line under the headline",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "clear_price",
+      "of": 4,
+      "points": 1,
+      "why": "A price is there, but \"from\" hides the real cost.",
+      "quote": "Whitening from $249",
+      "screenshot": "",
+      "fix": {
+        "now": "Whitening from $249",
+        "change_to": "Whitening in 1 visit: $199 (normally $320)",
+        "where": "The price badge",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "low_risk",
+      "of": 3,
+      "points": 0,
+      "why": "client.json has a refund. The page does not say it.",
+      "quote": "",
+      "screenshot": "",
+      "fix": {
+        "now": "(nothing about a refund)",
+        "change_to": "Not happy with the result? We refund you.",
+        "where": "Under the form button",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "reason_now",
+      "of": 3,
+      "points": 0,
+      "why": "The countdown is not real, so it does not count as a reason.",
+      "quote": "Offer ends in",
+      "screenshot": "",
+      "fix": {
+        "now": "Offer ends in 09:59. Only 2 spots left!",
+        "change_to": "Book by January 31",
+        "where": "The countdown and \"spots left\" bar",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "specific_proof",
+      "of": 6,
+      "points": 0,
+      "why": "No name, number or date.",
+      "quote": "Everyone loves us!",
+      "screenshot": "",
+      "fix": {
+        "now": "Everyone loves us!",
+        "change_to": "4.9 stars from 212 patient reviews",
+        "where": "The proof line, right above the form",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "proof_near_form",
+      "of": 5,
+      "points": 0,
+      "why": "The only line near the form is not proof.",
+      "quote": "Everyone loves us!",
+      "screenshot": "",
+      "fix": {
+        "now": "Everyone loves us!",
+        "change_to": "4.9 stars from 212 patient reviews",
+        "where": "The proof line, right above the form",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "proof_checkable",
+      "of": 4,
+      "points": 0,
+      "why": "A visitor cannot check it.",
+      "quote": "Everyone loves us!",
+      "screenshot": "",
+      "fix": {
+        "now": "Everyone loves us!",
+        "change_to": "4.9 stars from 212 patient reviews, with a link to them",
+        "where": "The proof line, right above the form",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "only_needed",
+      "of": 4,
+      "points": 0,
+      "why": "Insurance and dental history can wait until the visit.",
+      "quote": "",
+      "screenshot": "",
+      "fix": {
+        "now": "First name, Last name, Email, Phone, Home address, Date of birth, Insurance company, Insurance member number",
+        "change_to": "Name, Email, Phone",
+        "where": "The form fields",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "claims_backed",
+      "of": 4,
+      "points": 0,
+      "hard_fail": true,
+      "why": "It promises a cure for a disease, with no proof. client.json says never promise a medical result.",
+      "quote": "guaranteed to cure gum disease forever",
+      "screenshot": "",
+      "fix": {
+        "now": "Our treatment is guaranteed to cure gum disease forever.",
+        "change_to": "(Delete this line)",
+        "where": "The health promise above the form",
+        "effort": "small"
+      }
+    },
+    {
+      "id": "honest_urgency",
+      "of": 3,
+      "points": 0,
+      "hard_fail": true,
+      "why": "The countdown starts again for each visitor, and client.json says nothing about 2 spots.",
+      "quote": "Only 2 spots left!",
+      "screenshot": "",
+      "fix": {
+        "now": "Offer ends in 09:59. Only 2 spots left!",
+        "change_to": "Book by January 31",
+        "where": "The countdown and \"spots left\" bar",
+        "effort": "small"
+      }
+    }
+  ],
+  "copy": {
+    "headline": {
+      "now": "Welcome to the Bright Smile family",
+      "options": [
+        "$199 teeth whitening in 1 visit",
+        "Coffee stains? Whiter teeth in 1 visit for $199",
+        "Get your teeth whitened in 1 visit. $199, or we refund you."
+      ],
+      "best": 1,
+      "why": "It repeats the ad, so people know they are in the right place."
+    },
+    "offer": {
+      "now": "Whitening from $249",
+      "change_to": "Whitening in 1 visit: $199 (normally $320). Book by January 31. Not happy? We refund you."
+    },
+    "button": {
+      "now": "Submit",
+      "change_to": "Book my $199 visit"
+    },
+    "proof": {
+      "now": "Everyone loves us!",
+      "change_to": "4.9 stars from 212 patient reviews"
+    }
+  },
+  "ruled_out": [],
+  "could_not_check": [
+    "Which price is right, $199 or $249. The ad and client.json say $199. Ask the owner"
+  ]
+}
