@@ -54,6 +54,9 @@ The audit uses totals for the window, so late results may be missing.
 - Campaign status: ACTIVE 2
 - Objectives: OUTCOME_LEADS 2
 - Newest ad made: 2026-12-01
+- Campaigns aimed at the goal: 2
+- Retired interests in use: none
+- Audiences: 1 custom, 0 lookalike, 0 saved; 0 ad set(s) leave someone out
 
 ## 4. Spend with no results
 
@@ -73,6 +76,7 @@ Rule: an ad is tired when all 3 are true. Frequency of 3 or more in the last 7 d
 - Learning limited ad sets: Families near the clinic
 - Ads disapproved or with issues: 1
 - Budget for 50 results a week, Families near the clinic: too small
+- Planned budget, Families near the clinic: 120 a day, too small
 
 ## Ranked fix list
 
@@ -86,6 +90,14 @@ Minutes are our estimates for one person who knows the account.
 6. **1 active ad set(s) have only one live ad** (low). Evidence: Families near the clinic. Fix: Our rule of thumb: give Meta a few different ads to choose from (a new angle, not a small tweak). Owner: You. About 30 minutes (estimate).
 7. **1 ad(s) may be getting tired. There is not enough data to say** (low). Evidence: Free cleaning offer: frequency 3.4 in the last 7 days. Fix: Save the weekly report each week. The weekly decisions then compare the link CTR with the ad's first week. Owner: You. About 10 minutes (estimate).
 8. **1 ad set budget(s) are too small to reach 50 results a week** (low). Evidence: Families near the clinic: 120.0 a day, needs 595.24. Fix: Our math: cost per result x 50 / 7. Raise the budget, or run fewer ad sets. Owner: Client. About 10 minutes (estimate).
+9. **1 ad set(s) have a daily budget too small for about 50 results a week** (medium). Evidence: at a target of 87.5 per result you need about 625 a day; Families near the clinic: 120 a day. Fix: Our math: target x 50 / 7. Raise the budget, or put the money into fewer ad sets. Owner: Client. About 10 minutes (estimate).
+
+A dormant account (nothing spent in the window) still gets these checks. A made-up example:
+
+- **0 of 12 campaigns use the OUTCOME_LEADS objective, the one that fits the goal** (high)
+- **4 ad set(s) target interests Meta has retired** (medium)
+- **No custom, lookalike or saved audiences in the account** (medium)
+- **3 ad set(s) have a daily budget too small for about 50 results a week** (medium)
 
 ## What this audit cannot see
 

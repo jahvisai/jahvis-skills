@@ -1,6 +1,6 @@
 ---
 name: jah-ads-audit
-description: Audit a Meta (Facebook and Instagram) ad account without changing anything. Reads the account with GET requests only, checks setup, tracking, structure, spend with no results, ad fatigue and delivery limits, then writes reference/audit-YYYY-MM-DD.md and reference/numbers.json with a ranked fix list (owner and minutes) and a list of what the audit cannot see. Missing data shows as no data, never 0. Use when the user says audit this ad account, check the ad account, what is wrong with these ads, first look at a new client account, or /jah-ads-audit.
+description: Audit a Meta (Facebook and Instagram) ad account without changing anything. Reads the account with GET requests only, checks setup, tracking, structure, spend with no results, ad fatigue and delivery limits, then writes reference/audit-YYYY-MM-DD.md, reference/numbers.json and reference/ad-strategy-reference.md with a ranked fix list (owner and minutes) and a list of what the audit cannot see. Missing data shows as no data, never 0. Use when the user says audit this ad account, check the ad account, what is wrong with these ads, first look at a new client account, or /jah-ads-audit.
 ---
 
 # jah-ads-audit
@@ -11,7 +11,7 @@ the result in plain words and help the person decide what to fix first. You chan
 ## What the script does and what you do
 
 - **The script (`scripts/audit.py`)** pulls the data with GET requests only, applies the checks, and writes
-  `reference/audit-YYYY-MM-DD.md` and `reference/numbers.json`. Every number comes from it.
+  `reference/audit-YYYY-MM-DD.md`, `reference/numbers.json` and `reference/ad-strategy-reference.md` (account snapshot, what works, what does not, open gaps with owners; later ad skills read it, and its notes section is kept between runs). Every number comes from it.
 - **You** read the audit aloud in plain words, answer questions, and turn the fix list into a short to-do list with
   an owner on each line. You never add a number the script did not write.
 
@@ -29,8 +29,21 @@ the result in plain words and help the person decide what to fix first. You chan
 python3 "<this skill's folder>/scripts/audit.py" --client "<client folder>"
 ```
 
-Add `--days 60` to look further back, or `--raw <folder>` to re-run on data saved by `scripts/pull_account.py --out`.
+Add `--target 20` to set the target cost per result (else `kpis.json`), `--days 60` to look further back, or `--raw <folder>` to re-run on data saved by `scripts/pull_account.py --out`.
 Exit codes: `0` written, `1` a core read failed (nothing was written: say so and show the error text), `2` a key is missing.
+
+## What it checks
+
+- **Setup:** account status, payment method, spending limit, Page.
+- **Tracking:** pixel, last fire, goal event seen, ad set event, attribution.
+- **Structure:** idle campaigns; objectives that do not fit the goal, both on campaigns that spent and across the whole
+  account (0 campaigns aimed at the goal is high, even with no spend); interests Meta has retired; no custom, lookalike
+  or saved audiences; ad sets with one ad.
+- **Spend with no results**, **Ad fatigue**: as described below.
+- **Delivery limits:** learning limited, disapproved ads, budget against real cost, and the planned daily budget against
+  the target (target x 50 / 7), also when nothing has spent.
+
+The audit finds problems. It fixes nothing.
 
 ## After it runs
 
@@ -64,6 +77,12 @@ Exit codes: `0` written, `1` a core read failed (nothing was written: say so and
 - The audit reads totals, so late results may be missing. Say that before anyone stops an ad.
 - An ad is tired only when 3 things are true, and one of them is its first week. The audit does not read that week, so it says
   "not enough data". Never call an ad tired from the audit alone.
+
+## Weekly run (optional)
+
+Make a Claude scheduled task for Monday morning in the client folder:
+`/jah-ads-audit Audit the ad account in this folder. Read only. Compare with last week's audit and tell me what changed.`
+It runs read only, so it is safe to schedule. Changes still go through `jah-meta`, where a person clicks Approve.
 
 ## Customize it
 
