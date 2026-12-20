@@ -1,0 +1,14 @@
+{
+  "title": "jah-landing-page-audit",
+  "prompt": "/jah-landing-page-audit Audit our whitening page against the ad \"$199 teeth whitening in 1 visit\". Then test the form.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(node scripts/audit.mjs measure --url http://localhost:4180/bad/ --ad ad.json --client .)"},
+    {"kind": "text", "text": "Looking at the 4 screenshots and the page text, then judging the offer, proof and look."},
+    {"kind": "tool", "text": "Bash(node scripts/audit.mjs score --out reference/landing-audit-2026-12-19)"},
+    {"kind": "warn", "text": "FAIL: 5 of 100 points, 5 hard fails, 7 fixes. Wrote audit.md and report.html"},
+    {"kind": "text", "text": "Fix 1, the price badge. Now: Whitening from $249. Change to: Whitening in 1 visit: $199 (normally $320)."},
+    {"kind": "tool", "text": "Bash(node scripts/formtest.mjs test --url http://localhost:4180/bad/ --client .)"},
+    {"kind": "warn", "text": "Dry run, nothing sent. 6 failed. The save was made to fail, and the page still said thank you."},
+    {"kind": "ok", "text": "The good practice page: 97 of 100. Its form: 0 failed. A real test lead waits for your yes."}
+  ]
+}

@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""jah-video-ads: the paid and free routes. Settings, price gate, spend cap, stills, clips, voice.
+
+Rules built in:
+  * every paid call prints its price and needs --yes
+  * every paid call counts against a spend cap in spend.json
+  * a key is read from .env (or the environment) by NAME, sent in a header, and never printed
+  * a failed route prints the next route and its price; it never switches on its own
+  * a still may be remade only up to the redo limit
+Standard library only (ffmpeg for the likeness sheet).
+"""
+from __future__ import annotations
+
+import base64
+import json
+import mimetypes
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SETTINGS = HERE.parent / "settings.json"
+LIKENESS_ITEMS = ["shape", "color", "marks", "parts", "text", "scale"]  # what the person compares
+REFUSED_WORDS = re.compile(r"\b(child|children|kid|kids|baby|babies|toddler|minor|teen|teenager|boy|girl)\b", re.I)
+
+
+class Stop(Exception):
+    pass
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def settings(path: Path | None = None) -> dict:
+    return json.loads((path or SETTINGS).read_text())
+
+
+def today():
+    import datetime
+    return datetime.date.fromisoformat(os.environ["VIDEO_ADS_TODAY"]) if os.environ.get("VIDEO_ADS_TODAY") else datetime.date.today()
+
+
+def check_shutdown(name: str, r: dict) -> None:
+    """A model with a shutdown date is refused on or after that date and warned about within 60 days."""
+    import datetime
+    sd = r.get("shutdown")
+    if not sd:
+        return
+    d = datetime.date.fromisoformat(sd)
+    left = (d - today()).days
+    if left <= 0:
+        raise Stop(f"route {name} ({r.get('model', r['kind'])}) shut down on {sd}. Pick another route. Nothing was sent")
+    if left <= 60:
+        print(f"WARNING: route {name} ({r.get('model', r['kind'])}) shuts down on {sd}, in {left} days. Move to another route now.", file=sys.stderr)
+
+
+def route(name: str, st: dict | None = None) -> dict:
+    st = st or settings()
+    if name not in st["routes"]:
+        raise Stop(f"unknown route '{name}'. Routes: {', '.join(st['routes'])}")
+    check_shutdown(name, st["routes"][name])
+    return st["routes"][name]
+
+
+def speech_quantity(r: dict, text: str) -> float:
+    """How much of the route's unit a line of speech uses: thousands of characters, or seconds for a per-minute price."""
+    if str(r.get("unit", "")).startswith("1000 char"):
+        return max(len(text), 1) / 1000.0
+    return max(len(text.split()) / 2.6, 1.0)
+
+
+# ---------- keys and network ----------
+
+def read_key(env_name: str, env_file: Path) -> str:
+    key = None
+    if env_file.exists():
+        for ln in env_file.read_text().splitlines():
+            if ln.strip().startswith(env_name + "="):
+                key = ln.split("=", 1)[1].strip().strip('"').strip("'")
+    key = key or os.environ.get(env_name)
+    if not key:
+        raise Stop(f"no {env_name} in .env (add it by name; it is never printed)")
+    return key
+
+
+def base_url(default: str, env_var: str) -> str:
+    """Tests point a base at a local fake server. A key may only be sent over https or to this computer."""
+    u = os.environ.get(env_var, default).rstrip("/")
+    host = urllib.parse.urlparse(u).hostname or ""
+    if not (u.startswith("https://") or host in ("127.0.0.1", "localhost")):
+        raise Stop(f"{env_var} must be https (or localhost): a key is never sent over plain http")
+    return u
+
+
+def http(method: str, url: str, headers: dict, body: bytes | None = None, timeout: int = 300) -> bytes:
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        msg = e.read()[:300].decode("utf-8", "replace")
+        raise Stop(f"the provider answered {e.code}: {msg}")
+    except urllib.error.URLError as e:
+        raise Stop(f"could not reach the provider: {e.reason}")
+
+
+def data_uri(path: Path) -> str:
+    mt = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+    return f"data:{mt};base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+# ---------- price gate and ledger ----------
+
+def ledger_path(client: Path) -> Path:
+    return client / "spend.json"
+
+
+def ledger(client: Path) -> dict:
+    p = ledger_path(client)
+    return json.loads(p.read_text()) if p.exists() else {"cap": None, "spent": []}
+
+
+def total_spent(led: dict) -> float:
+    return round(sum(x["amount"] for x in led["spent"]), 4)
+
+
+def set_cap(client: Path, cap: float) -> None:
+    led = ledger(client)
+    led["cap"] = cap
+    ledger_path(client).write_text(json.dumps(led, indent=2) + "\n")
+
+
+def record(client: Path, route_name: str, amount: float, what: str) -> None:
+    led = ledger(client)
+    led["spent"].append({"at": now(), "route": route_name, "amount": round(amount, 4), "what": what})
+    ledger_path(client).write_text(json.dumps(led, indent=2) + "\n")
+
+
+def price_for(r: dict, quantity: float, override: float | None) -> tuple[float, str]:
+    unit_price = override if override is not None else r.get("price")
+    if unit_price is None:
+        raise Stop("this route has no confirmed price. Read the price on the provider's page and pass --price")
+    unit = r.get("unit", "image")
+    if unit == "minute":
+        quantity = quantity / 60.0
+    return round(unit_price * quantity, 4), f"${unit_price:g} per {unit}"
+
+
+def gate(client: Path, route_name: str, r: dict, quantity: float, price: float | None, yes: bool, cap: float | None, label: str) -> float:
+    """Show the price, check the cap, require --yes. Returns the dollar amount."""
+    amount, rate = price_for(r, quantity, price)
+    led = ledger(client)
+    use_cap = cap if cap is not None else led.get("cap")
+    if use_cap is None:
+        use_cap = settings()["spend_cap_default"]
+    spent = total_spent(led)
+    print(f"Route: {route_name} ({r.get('model', r['kind'])})\nFor: {label}\nPrice: {rate}, {quantity:g} {r.get('unit')}{'s' if quantity != 1 else ''} = ${amount:.2f}"
+          + (f" ({r['price_note']})" if r.get("price_note") else ""))
+    print(f"Spent so far: ${spent:.2f}. Cap: ${use_cap:.2f}. After this: ${spent + amount:.2f}")
+    if spent + amount > use_cap + 1e-9:
+        raise Stop(f"this would pass the spend cap of ${use_cap:.2f}. Nothing was bought. Raise the cap on purpose with --cap, or pick a cheaper route")
+    if not yes:
+        print("Nothing bought. Say yes by running the same command again with --yes.")
+        raise SystemExit(0)
+    return amount
+
+
+def fallback_hint(role: str, failed: str, st: dict) -> str:
+    nxt = st["fallbacks"].get(role) or []
+    parts = []
+    for n in nxt:
+        r = st["routes"][n]
+        parts.append(f"{n} ({r.get('model', r['kind'])}, {('$' + format(r['price'], 'g') + ' per ' + r['unit']) if r.get('price') is not None else 'price on its own page'})")
+    return f"{failed} failed. Nothing was recorded as spent. Next route: " + ("; ".join(parts) if parts else "none") + ". Say yes again to use it."
+
+
+# ---------- fal queue ----------
+
+def fal_run(model: str, payload: dict, key: str) -> dict:
+    base = base_url("https://queue.fal.run", "VIDEO_ADS_FAL_BASE")
+    head = {"Authorization": f"Key {key}", "Content-Type": "application/json"}
+    job = json.loads(http("POST", f"{base}/{model}", head, json.dumps(payload).encode()))
+    status_url, result_url = job.get("status_url"), job.get("response_url")
+    if not status_url or not result_url:
+        raise Stop("the provider did not return a job address")
+    for _ in range(int(os.environ.get("VIDEO_ADS_POLLS", "240"))):
+        st = json.loads(http("GET", status_url, head))
+        if st.get("status") == "COMPLETED":
+            return json.loads(http("GET", result_url, head))
+        if st.get("status") in ("FAILED", "ERROR"):
+            raise Stop("the provider reported the job failed")
+        time.sleep(float(os.environ.get("VIDEO_ADS_POLL_SECONDS", "4")))
+    raise Stop("the job timed out")
+
+
+def download(url: str, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(http("GET", url, {}))
+    if out.stat().st_size == 0:
+        raise Stop("the downloaded file is empty")
+
+
+# ---------- stills registry ----------
+
+def stills_path(client: Path) -> Path:
+    return client / "stills" / "stills.json"
+
+
+def load_stills(client: Path) -> dict:
+    p = stills_path(client)
+    return json.loads(p.read_text()) if p.exists() else {"items": []}
+
+
+def save_stills(client: Path, d: dict) -> None:
+    p = stills_path(client)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, indent=2) + "\n")
+
+
+def find_still(d: dict, sid: str) -> dict | None:
+    return next((i for i in d["items"] if i["id"] == sid), None)
+
+
+def check_prompt(prompt: str) -> None:
+    if REFUSED_WORDS.search(prompt):
+        raise Stop("the prompt shows a child or minor. This skill does not make that. Remove it")
+
+
+def register_still(client: Path, sid: str, file: str, refs: list[str], prompt: str, route_name: str, person_ref: bool = False,
+                   permission: str = "") -> dict:
+    """Add a made still (from any route) to the registry. Each call for the same id is one attempt, up to the redo limit."""
+    check_prompt(prompt)
+    if not refs:
+        raise Stop("a still needs at least one reference photo (--ref). AI shows the product only from a reference")
+    for rf in refs:
+        if not (client / rf).exists():
+            raise Stop(f"reference {rf} not found")
+    if not (client / file).exists():
+        raise Stop(f"{file} not found. Save the picture there first")
+    if person_ref and not (permission and (client / permission).exists()):
+        raise Stop("a real person's photo as a reference needs their written permission file (--permission). No file, no still")
+    d = load_stills(client)
+    it = find_still(d, sid)
+    limit = settings()["redo_limit"]["still"]
+    if it is None:
+        it = {"id": sid, "attempt": 0, "history": []}
+        d["items"].append(it)
+    if it["attempt"] >= limit:
+        raise Stop(f"still '{sid}' already used its {limit} attempts. Change the references or the idea instead of rolling again")
+    it["attempt"] += 1
+    it.update({"file": file, "refs": refs, "prompt": prompt, "route": route_name, "status": "pending", "person_ref": person_ref,
+               "permission": permission, "likeness": {"sheet": "", "checked": {}}, "approved_by": "", "approved_at": ""})
+    it["history"].append({"attempt": it["attempt"], "file": file, "route": route_name, "at": now()})
+    save_stills(client, d)
+    return it
+
+
+def likeness_sheet(client: Path, sid: str) -> Path:
+    """Put the references next to the new still, same height, so a person can compare them."""
+    d = load_stills(client)
+    it = find_still(d, sid)
+    if not it:
+        raise Stop(f"still '{sid}' is not registered")
+    if not shutil.which("ffmpeg"):
+        raise Stop("ffmpeg not found")
+    files = [client / r for r in it["refs"][:3]] + [client / it["file"]]
+    out = client / "stills" / "checks" / f"{sid}-likeness.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y"]
+    for f in files:
+        cmd += ["-i", str(f)]
+    n = len(files)
+    chains = "".join(f"[{i}:v]scale=-2:640:flags=lanczos,format=rgb24[v{i}];" for i in range(n))
+    cmd += ["-filter_complex", chains + "".join(f"[v{i}]" for i in range(n)) + f"hstack=inputs={n}", "-frames:v", "1", str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0 or not out.exists():
+        raise Stop("could not make the comparison sheet: " + r.stderr[-200:])
+    it["likeness"]["sheet"] = str(out.relative_to(client))
+    save_stills(client, d)
+    return out
+
+
+def approve_still(client: Path, sid: str, by: str, passed: list[str], note: str = "") -> dict:
+    d = load_stills(client)
+    it = find_still(d, sid)
+    if not it:
+        raise Stop(f"still '{sid}' is not registered")
+    if not by.strip():
+        raise Stop("a person must approve a still: pass --by with their name")
+    if not it["likeness"].get("sheet") or not (client / it["likeness"]["sheet"]).exists():
+        raise Stop("make the comparison sheet first (still check) and look at it")
+    missing = [i for i in LIKENESS_ITEMS if i not in passed]
+    if missing:
+        raise Stop("approval needs every likeness item checked by a person. Missing: " + ", ".join(missing)
+                   + f". Items: {', '.join(LIKENESS_ITEMS)} (pass them with --passed or --all-pass after you looked)")
+    it["status"] = "approved"
+    it["likeness"]["checked"] = {i: True for i in LIKENESS_ITEMS}
+    it["approved_by"], it["approved_at"], it["note"] = by.strip(), now(), note
+    save_stills(client, d)
+    return it
+
+
+def reject_still(client: Path, sid: str, reason: str) -> dict:
+    d = load_stills(client)
+    it = find_still(d, sid)
+    if not it:
+        raise Stop(f"still '{sid}' is not registered")
+    it["status"] = "rejected"
+    it["reason"] = reason
+    save_stills(client, d)
+    left = settings()["redo_limit"]["still"] - it["attempt"]
+    print(f"rejected. {left} attempt(s) left for this still." if left > 0 else "rejected. No attempts left: change the references or the idea.")
+    return it
+
+
+# ---------- paid still ----------
+
+def make_still(client: Path, sid: str, route_name: str, refs: list[str], prompt: str, aspect: str, yes: bool, cap, price, env_file: Path,
+               person_ref: bool = False, permission: str = "") -> int:
+    st = settings()
+    r = route(route_name, st)
+    if r["kind"] != "fal_image":
+        raise Stop(f"route {route_name} is not a paid image route here ({r['kind']}). For the free route run the Codex command in the guide, then 'still add'")
+    check_prompt(prompt)
+    if len(refs) > r["max_refs"]:
+        raise Stop(f"{route_name} takes up to {r['max_refs']} reference photos")
+    d = load_stills(client)
+    it = find_still(d, sid)
+    if it and it["attempt"] >= st["redo_limit"]["still"]:
+        raise Stop(f"still '{sid}' already used its {st['redo_limit']['still']} attempts")
+    for rf in refs:
+        if not (client / rf).exists():
+            raise Stop(f"reference {rf} not found")
+    amount = gate(client, route_name, r, 1, price, yes, cap, f"still '{sid}'")
+    key = read_key(st["env_keys"]["fal"], env_file)
+    payload = {"prompt": prompt, "image_urls": [data_uri(client / x) for x in refs], **r["payload"]}
+    if r["model"].startswith("fal-ai/nano-banana"):
+        payload["aspect_ratio"] = aspect
+    else:
+        payload["image_size"] = {"9:16": "portrait_16_9", "1:1": "square_hd", "4:5": "portrait_4_3"}.get(aspect, "portrait_16_9")
+    try:
+        res = fal_run(r["model"], payload, key)
+        url = ((res.get("images") or [{}])[0]).get("url")
+        if not url:
+            raise Stop("no picture came back")
+        out = client / "stills" / f"{sid}.png"
+        download(url, out)
+    except Stop as e:
+        print(fallback_hint("still", route_name, st))
+        raise Stop(str(e))
+    record(client, route_name, amount, f"still {sid}")
+    register_still(client, sid, f"stills/{sid}.png", refs, prompt, route_name, person_ref, permission)
+    print(f"saved stills/{sid}.png. Next: still check, look at the sheet, then still approve")
+    return 0
+
+
+# ---------- clips (image to video) and presenter ----------
+
+def make_clip(client: Path, role: str, still_id: str, prompt: str, seconds: int, out_rel: str, yes: bool, cap, price, env_file: Path) -> int:
+    st = settings()
+    r = route(role, st)
+    if r["kind"] not in ("fal_video",):
+        raise Stop(f"route {role} is not an AI clip route ({r['kind']})")
+    d = load_stills(client)
+    it = find_still(d, still_id)
+    if not it or it["status"] != "approved":
+        raise Stop(f"still '{still_id}' is not approved. A clip starts only from a still a person approved")
+    check_prompt(prompt)
+    if not r["min_seconds"] <= seconds <= r["max_seconds"]:
+        raise Stop(f"{role} makes {r['min_seconds']} to {r['max_seconds']} second clips")
+    clips_left = st["redo_limit"]["clip"]
+    n_made = sum(1 for x in ledger(client)["spent"] if x["what"].startswith(f"clip {still_id} "))
+    if n_made > clips_left:
+        raise Stop(f"clips from still '{still_id}' reached the redo limit ({clips_left} redos)")
+    amount = gate(client, role, r, seconds, price, yes, cap, f"clip from still '{still_id}'")
+    key = read_key(st["env_keys"]["fal"], env_file)
+    dur = f"{seconds}s" if r["duration_as"] == "veo" else str(seconds)
+    payload = {"prompt": prompt, r["image_field"]: data_uri(client / it["file"]), "duration": dur, **r["payload"]}
+    try:
+        res = fal_run(r["model"], payload, key)
+        url = (res.get("video") or {}).get("url")
+        if not url:
+            raise Stop("no video came back")
+        orig = client / "clips" / "original" / Path(out_rel).name
+        download(url, orig)          # the untouched file from the provider keeps any provenance data it carries
+        out = client / out_rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(orig, out)
+    except Stop as e:
+        print(fallback_hint(role, role, st))
+        raise Stop(str(e))
+    record(client, role, amount, f"clip {still_id} {seconds}s")
+    print(f"saved {out_rel} (original kept in clips/original/). Label it AI on screen.")
+    return 0
+
+
+def make_presenter(client: Path, still_id: str, audio_rel: str, out_rel: str, seconds: float, yes: bool, cap, price, env_file: Path) -> int:
+    st = settings()
+    r = route("presenter", st)
+    d = load_stills(client)
+    it = find_still(d, still_id)
+    if not it or it["status"] != "approved":
+        raise Stop(f"still '{still_id}' is not approved")
+    if not (client / audio_rel).exists():
+        raise Stop(f"audio {audio_rel} not found")
+    amount = gate(client, "presenter", r, seconds, price, yes, cap, f"talking presenter from still '{still_id}'")
+    key = read_key(st["env_keys"]["fal"], env_file)
+    payload = {"image_url": data_uri(client / it["file"]), "audio_url": data_uri(client / audio_rel), **r["payload"]}
+    try:
+        res = fal_run(r["model"], payload, key)
+        url = (res.get("video") or {}).get("url")
+        if not url:
+            raise Stop("no video came back")
+        orig = client / "clips" / "original" / Path(out_rel).name
+        download(url, orig)
+        (client / out_rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(orig, client / out_rel)
+    except Stop as e:
+        print(fallback_hint("presenter", "presenter", st))
+        raise Stop(str(e))
+    record(client, "presenter", amount, f"presenter {still_id} {seconds:g}s")
+    print(f"saved {out_rel}. The presenter speaks for the business and is labeled on screen.")
+    return 0
+
+
+# ---------- voice ----------
+
+def tts(client: Path, route_name: str, text: str, out: Path, voice: str | None, yes: bool, cap, price, env_file: Path, gated: bool = False) -> float:
+    """One line of speech to a file. Returns dollars. Paid routes show the price first."""
+    st = settings()
+    r = route(route_name, st)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if r["kind"] == "local_say":
+        if not shutil.which("say"):
+            raise Stop("macOS 'say' is not on this computer. Use an own recording or a paid voice route")
+        aiff = out.with_suffix(".aiff")
+        rate = os.environ.get("VIDEO_ADS_SAY_RATE", "185")
+        subprocess.run(["say", "-r", rate, "-o", str(aiff), text], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(aiff), "-ar", "44100", "-ac", "1", str(out)], check=True)
+        aiff.unlink()
+        return 0.0
+    amount = 0.0
+    if not gated:   # a caller that already showed one price for all the lines passes gated=True
+        amount = gate(client, route_name, r, speech_quantity(r, text), price, yes, cap, "voice line")
+    if r["kind"] == "tts_openai":
+        key = read_key(st["env_keys"]["openai"], env_file)
+        base = base_url("https://api.openai.com", "VIDEO_ADS_OPENAI_BASE")
+        body = {"model": r["model"], "input": text, "voice": voice or r["default_voice"], "response_format": "wav"}
+        data = http("POST", f"{base}/v1/audio/speech", {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, json.dumps(body).encode())
+    elif r["kind"] == "tts_elevenlabs":
+        if not voice:
+            raise Stop("ElevenLabs needs --voice-id (a voice you may use: your own voice, or one from their library)")
+        key = read_key(st["env_keys"]["elevenlabs"], env_file)
+        base = base_url("https://api.elevenlabs.io", "VIDEO_ADS_ELEVEN_BASE")
+        body = {"text": text, "model_id": r["model"]}
+        data = http("POST", f"{base}/v1/text-to-speech/{urllib.parse.quote(voice)}?output_format=mp3_44100_128",
+                    {"xi-api-key": key, "Content-Type": "application/json"}, json.dumps(body).encode())
+    else:
+        raise Stop(f"{route_name} is not a voice route")
+    if not data:
+        raise Stop("no audio came back")
+    out.write_bytes(data)
+    if not gated:
+        record(client, route_name, amount, f"voice {out.name}")
+    return amount
+
+
+def manual_clip(client: Path, file: str, how: str, ref: str, label: str) -> None:
+    """Register a clip made in an app the person already pays for (Higgsfield, HeyGen) or filmed by them."""
+    if not (client / file).exists():
+        raise Stop(f"{file} not found")
+    p = client / "clips" / "clips.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    d = json.loads(p.read_text()) if p.exists() else {"items": []}
+    d["items"] = [i for i in d["items"] if i["file"] != file] + [{"file": file, "made_with": how, "from_still": ref, "ai": how != "own", "label": label, "at": now()}]
+    p.write_text(json.dumps(d, indent=2) + "\n")
+
+
+def spend_add(client: Path, route_name: str, amount: float, what: str) -> None:
+    """Write down money spent outside the scripts (an app's credits, a manual route)."""
+    if amount < 0:
+        raise Stop("amount must be 0 or more")
+    record(client, route_name, amount, what)

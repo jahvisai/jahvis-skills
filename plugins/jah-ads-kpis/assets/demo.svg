@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="478" viewBox="0 0 860 478" role="img" aria-label="Example Claude Code session: jah-ads-kpis">
+<rect x="0.5" y="0.5" width="859" height="477" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<path d="M1 13a12 12 0 0 1 12-12h834a12 12 0 0 1 12 12v23H1z" fill="#1b1e24"/>
+<circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+<text x="430.0" y="24" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#8a909c">Claude Code  ·  jah-ads-kpis</text>
+<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-ads-kpis Set KPI targets for Bright Smile Dental. Use their own numbers first, then dated industry benchmarks.</text>
+<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(client.json, reference/numbers.json)</text>
+<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/kpis.py math)</text>
+<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Profit per customer $700. 25 of 100 leads buy. Most you can pay per lead: $175. Target:</text>
+<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">  $87.50.</text>
+<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Stop at $437.50 with 0 leads. Add $131.25 for each lead. Scale at 30 leads. Break-even ROAS:</text>
+<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">  1.71.</text>
+<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(web search: dental Facebook leads benchmark, published data sets only)</text>
+<text x="28" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/kpis.py add-benchmark --metric cost_per_lead --value 61.56 ...)</text>
+<text x="28" y="292" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Saved cost per lead $61.56 (WordStream by LocaliQ, 2026, 452 US campaigns)</text>
+<text x="28" y="314" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! Refused a $50 cost per lead from a blog: no source address, no year</text>
+<text x="28" y="336" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/kpis.py build)</text>
+<text x="28" y="358" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#60a5fa" xml:space="preserve">→ Wrote kpis.json and kpis.md</text>
+<text x="28" y="380" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ validate_kpis.py: 0 errors, 0 warnings</text>
+<text x="28" y="402" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Watch cost per lead until you know which leads buy. Then watch cost per customer.</text>
+<text x="832" y="464" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
+</svg>

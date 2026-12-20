@@ -1,0 +1,98 @@
+{
+  "client_key": "bright-smile",
+  "created": "2026-12-19",
+  "special_ad_categories": [],
+  "placement": {
+    "decision": "new_campaign",
+    "reason": "No campaign for this goal exists yet. The 3 old campaigns are paused and had a different goal."
+  },
+  "economics": {
+    "target_cost_per_result": 45
+  },
+  "ids": {
+    "page_id": "100000000000001",
+    "pixel_id": "200000000000002"
+  },
+  "campaign": {
+    "name": "New patients | Leads | 2026-12",
+    "objective": "OUTCOME_LEADS",
+    "existing_id": null
+  },
+  "ad_set": {
+    "name": "Broad US | Lead | 2026-12",
+    "optimization_goal": "OFFSITE_CONVERSIONS",
+    "billing_event": "IMPRESSIONS",
+    "custom_event_type": "LEAD",
+    "daily_budget_cents": 10000,
+    "countries": [
+      "US"
+    ],
+    "advantage_audience": true
+  },
+  "ads": [
+    {
+      "name": "new-patient-99 | static | v1",
+      "idea": "new-patient-99",
+      "files": {
+        "1x1": "creative/new-patient-99/1x1.png",
+        "4x5": "creative/new-patient-99/4x5.png",
+        "9x16": "creative/new-patient-99/9x16.png"
+      },
+      "primary_texts": [
+        "New to the area? Your first visit is $99: exam, X-rays and a cleaning. Pick a time that fits.",
+        "Your first visit with us is $99. You see the price before you book.",
+        "Need a dentist? New patients pay $99 for an exam, X-rays and a cleaning."
+      ],
+      "headlines": [
+        "New patient visit, $99",
+        "Exam, X-rays, cleaning",
+        "See the price first"
+      ],
+      "descriptions": [
+        "Book online in a minute",
+        "Evening hours too"
+      ],
+      "cta": "SIGN_UP",
+      "url": "https://brightsmile.example/new-patient",
+      "utm": {
+        "source": "meta",
+        "medium": "paid",
+        "campaign": "bright-smile-lead",
+        "term": "broad-us",
+        "content": "new-patient-99 | static | v1"
+      }
+    },
+    {
+      "name": "saturday-open | static | v1",
+      "idea": "saturday-open",
+      "files": {
+        "1x1": "creative/saturday-open/1x1.png",
+        "4x5": "creative/saturday-open/4x5.png",
+        "9x16": "creative/saturday-open/9x16.png"
+      },
+      "primary_texts": [
+        "No more taking a day off work. We are open Saturday morning and two evenings a week.",
+        "Work all week? Book a Saturday visit with Bright Smile Dental.",
+        "Saturday 8 to 2 and two evenings a week. Pick a time online."
+      ],
+      "headlines": [
+        "Saturday dentist hours",
+        "Open Saturdays",
+        "Visits that fit your week"
+      ],
+      "descriptions": [
+        "See open times",
+        "Book online"
+      ],
+      "cta": "SIGN_UP",
+      "url": "https://brightsmile.example/new-patient",
+      "utm": {
+        "source": "meta",
+        "medium": "paid",
+        "campaign": "bright-smile-lead",
+        "term": "broad-us",
+        "content": "saturday-open | static | v1"
+      }
+    }
+  ]
+}

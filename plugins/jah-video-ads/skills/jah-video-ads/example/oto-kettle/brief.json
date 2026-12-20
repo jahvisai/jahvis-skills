@@ -1,0 +1,39 @@
+{
+  "client_key": "oto-coffee-gear",
+  "built": "2026-12-19",
+  "ideas": [
+    {
+      "id": "kettle-pour",
+      "name": "Pour slower",
+      "status": "approved",
+      "format": "video",
+      "hook": "Is your pour-over too fast?",
+      "main_point": "A gooseneck spout gives you a thin steady stream.",
+      "learns_from": {
+        "competitor": "made up",
+        "ad_archive_id": "",
+        "link": ""
+      },
+      "rule": "",
+      "rule_source": "",
+      "proof_used": [
+        "Dial thermometer in the lid"
+      ],
+      "copy": {
+        "primary_texts": [
+          "A gooseneck spout for a thin, steady pour and a dial in the lid so you know the water is ready. The Oto kettle is $64 and ships free this week."
+        ],
+        "headlines": [
+          "Pour slower. Brew better.",
+          "The kettle with a dial",
+          "Free shipping this week"
+        ],
+        "descriptions": [
+          "Order at otogear.example"
+        ],
+        "cta": "Shop Now",
+        "on_image_line": "Pour slower. Brew better."
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "jah-ads-landing-page",
+  "prompt": "/jah-ads-landing-page Make a landing page for Bright Smile Dental, a made-up dentist. The ad promises: new patient exam, X-rays and a cleaning for $99.",
+  "lines": [
+    {"kind": "tool", "text": "Read(library/index.json)"},
+    {"kind": "text", "text": "Dentist maps to Book a Visit (style A), runner-up Local Voucher. Opening the gallery."},
+    {"kind": "file", "text": "library/gallery.html"},
+    {"kind": "tool", "text": "Bash(build_page.py init --template visit --style a)"},
+    {"kind": "ok", "text": "Copied a sample to landing/page.json. Replacing every sample fact."},
+    {"kind": "warn", "text": "Dentist is regulated: showing the warning list. Waiting for your yes"},
+    {"kind": "tool", "text": "Bash(build_page.py build --idea new-patient-99 --regulated-ok)"},
+    {"kind": "ok", "text": "Built: headline matches the ad 100%. Disclaimer section present"},
+    {"kind": "tool", "text": "Bash(node --test tests/*.test.js)"},
+    {"kind": "ok", "text": "28 tests pass, 1 skipped: save first, one event_id, routing, notices"},
+    {"kind": "ok", "text": "Phone 390 and desktop 1280 screenshots opened. Pain answer goes to /thank-you/urgent"},
+    {"kind": "warn", "text": "Not deployed. Waiting for your OK"}
+  ]
+}

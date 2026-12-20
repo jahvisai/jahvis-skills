@@ -1,0 +1,68 @@
+{
+ "source": "manual",
+ "pulled_at": "2026-12-19",
+ "country": null,
+ "status": "ACTIVE",
+ "competitors": [
+  {
+   "name": "Example Dental One",
+   "ads_saved": 1,
+   "complete": null
+  },
+  {
+   "name": "Example Dental Two",
+   "ads_saved": 1,
+   "complete": null
+  }
+ ],
+ "ads": [
+  {
+   "ad_archive_id": "900000000000001",
+   "competitor": "Example Dental One",
+   "tier": "direct",
+   "page_id": "1",
+   "page_name": "Example Dental One",
+   "is_active": true,
+   "start_date": "2026-08-01",
+   "format": "static",
+   "primary_text": "Free whitening kit with every new patient exam.",
+   "headline": "New patient offer",
+   "description": null,
+   "cta": "Book Now",
+   "landing_url": "https://example-one.example/offer",
+   "card_count": 0,
+   "copies": 3,
+   "collation_id": null,
+   "platforms": [],
+   "ad_library_url": "https://www.facebook.com/ads/library/?id=900000000000001",
+   "media": [],
+   "source": "manual",
+   "pulled": "2026-12-19",
+   "notes": ""
+  },
+  {
+   "ad_archive_id": "900000000000002",
+   "competitor": "Example Dental Two",
+   "tier": "adjacent",
+   "page_id": "2",
+   "page_name": "Example Dental Two",
+   "is_active": true,
+   "start_date": "2026-11-20",
+   "format": "video",
+   "primary_text": "Meet our team. Same-week appointments.",
+   "headline": "Same-week visits",
+   "description": null,
+   "cta": "Learn More",
+   "landing_url": "https://example-two.example",
+   "card_count": 0,
+   "copies": 1,
+   "collation_id": null,
+   "platforms": [],
+   "ad_library_url": "https://www.facebook.com/ads/library/?id=900000000000002",
+   "media": [],
+   "source": "manual",
+   "pulled": "2026-12-19",
+   "notes": ""
+  }
+ ]
+}

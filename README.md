@@ -103,6 +103,27 @@ Type `/skills` to check it loaded. Not sure which way or which folder? Read
 | [jah-executor](plugins/jah-executor/) | A subagent that carries out your written plan exactly, checks each step and reports real output, instead of redesigning the plan. |
 | [jah-researcher](plugins/jah-researcher/) | A research subagent: give it one question, get back a cited brief with Findings, Contradictions and Open questions, each claim checked against two sources. |
 
+### Meta ads
+
+| Skill | What it does |
+|---|---|
+| [jah-ad-builder](plugins/jah-ad-builder/) | Check the offer and copy, decide where each ad goes, write launch/ad-package.json, validate it, and draft everything PAUSED in Meta through the jah-meta skill. It never turns an ad on. |
+| [jah-ads-audit](plugins/jah-ads-audit/) | Audit a Meta ad account read-only: setup, tracking, structure, spend with no results, ad fatigue and delivery limits, with a ranked fix list and what the audit cannot see. |
+| [jah-ads-brief](plugins/jah-ads-brief/) | Score the client's offer on 4 parts, show the weak part with 3 fixes, then write 8 to 10 Meta ad ideas with full copy, learned from competitor ads. A script checks proof, deadlines, banned words and copy length. |
+| [jah-ads-database](plugins/jah-ads-database/) | Keep the history of every Meta ads client in one Postgres database: save client files, pull daily numbers, save lead tags, ask questions with read-only SQL, export or delete one client. |
+| [jah-ads-kpis](plugins/jah-ads-kpis/) | Set Meta ads targets from the client's own money: the most they can pay per result, their own past numbers, and dated published benchmarks. Writes kpis.json and a plain kpis.md. |
+| [jah-ads-landing-page](plugins/jah-ads-landing-page/) | Pick a landing page from nine tested templates by business type, build it with swappable sections, and ship a lead form that saves the lead first, then sends the same Lead event from the browser pixel and the Conversions API. |
+| [jah-ads-optimizer](plugins/jah-ads-optimizer/) | Sort every ad into keep, fix, stop or too early, find which step broke, and name what to change: the ad, the ad set, the campaign, the page, the follow-up or nothing. Changes nothing itself. |
+| [jah-ads-report](plugins/jah-ads-report/) | Make a one-page weekly Meta ads report and put it where your client wants it: a file, email, Slack, the ads plan page or another portal. Draft first by default. |
+| [jah-ads-research](plugins/jah-ads-research/) | Pull every active ad from each competitor's Facebook Page, rank them by days running and copies, and write research.md with breakdowns and the exact words buyers use. Optional backup source with a spending cap. Has a free no-key way. |
+| [jah-funnel-tracking-qa](plugins/jah-funnel-tracking-qa/) | The go-live tracking check for Meta ads: test each way a lead comes in, grade the evidence, and write tracking/proof.json. Missing evidence fails. Zero paths tested fails. |
+| [jah-landing-page-audit](plugins/jah-landing-page-audit/) | Score a landing page out of 100 before you send ads to it, with the top fixes rewritten for you, then test that its lead form saves, stops bad answers and keeps the ad tags. Dry run until you say yes. |
+| [jah-meta](plugins/jah-meta/) | Read, draft and change Meta (Facebook and Instagram) ads from Claude, with a lock: nothing turns on, changes a budget or gets deleted until a person clicks Approve. |
+| [jah-meta-client-intake](plugins/jah-meta-client-intake/) | Collect everything you need from a new Meta ads client with one form: they approve what you know, answer what is missing, and share the 4 assets in Meta. You get client.json back. |
+| [jah-meta-plan-page](plugins/jah-meta-plan-page/) | Build a private, password-protected ads plan app for a client from your client folder and put it live on Vercel: 9 sections, ad pictures, question cards, Yes / Change it / No on every ad, and one Approve button. |
+| [jah-static-ads](plugins/jah-static-ads/) | Make static Meta ad images from your own reference photos: drop photos of the product, place or team in a folder (or give a web address), pick one of 13 ad styles, and the skill makes new scenes around your real product with Codex, Gemini, fal.ai or Higgsfield. Every picture is checked against the real photo, words are drawn by code, 1x1, 4x5 and 9x16 with safe zones, a contact sheet and launch-sheet rows. Refuses fake customers, fake results and faces without permission. |
+| [jah-video-ads](plugins/jah-video-ads/) | Turn an approved video idea into finished Meta video ads from your reference photos: 9 formats at 6, 15 or 30 seconds, 3 to 5 hooks over one body, stills checked against the real product, motion in code or AI clips, voice and word-timed captions, 9:16, 4:5 and 1:1 renders, checks, a price and spend cap before any paid step, and paused launch rows. |
+
 ### Business operations
 
 | Skill | What it does |

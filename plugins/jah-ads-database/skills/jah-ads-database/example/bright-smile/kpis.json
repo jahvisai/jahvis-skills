@@ -1,0 +1,41 @@
+{
+  "client_key": "bright-smile",
+  "built": "2026-12-19",
+  "goal_event": "lead",
+  "target_cost_per_result": 25.0,
+  "max_cost_per_result": 40.0,
+  "benchmarks": [
+    {
+      "metric": "cost_per_lead",
+      "value": 61.56,
+      "unit": "usd",
+      "source": "https://www.wordstream.com/blog/facebook-ads-benchmarks-2026",
+      "year": 2026,
+      "kind": "benchmark",
+      "measured": "median cost per lead, leads campaigns, dentists, US",
+      "sample": "1,892 US campaigns, all industries",
+      "segment": "dentists"
+    }
+  ],
+  "rules": {
+    "stop_base_multiple": 5,
+    "stop_per_result_multiple": 1.5,
+    "min_days": 3,
+    "ignore_recent_days": 2,
+    "keep_min_results": 20,
+    "keep_multiple": 1.2,
+    "scale_min_results": 30,
+    "scale_window_days": 28,
+    "scale_step_pct": 20,
+    "scale_every_days": 7,
+    "fatigue_frequency": 3,
+    "fatigue_ctr_drop_pct": 20,
+    "fatigue_cost_rise_pct": 25
+  },
+  "rules_label": "Our rules, not Meta's.",
+  "profit_per_customer": 600,
+  "max_cost_per_customer": 120,
+  "target_cost_per_customer": 60,
+  "close_rate": 0.3,
+  "watch_number": "target $25.00, most $40.00."
+}

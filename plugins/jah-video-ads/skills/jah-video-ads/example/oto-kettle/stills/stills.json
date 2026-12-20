@@ -1,0 +1,580 @@
+{
+  "items": [
+    {
+      "id": "hero",
+      "attempt": 2,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/hero.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T04:45:00Z"
+        },
+        {
+          "attempt": 2,
+          "file": "stills/hero.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T04:50:48Z"
+        }
+      ],
+      "file": "stills/hero.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/hero-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T04:50:48Z",
+      "note": ""
+    },
+    {
+      "id": "pour",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/pour.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T04:45:00Z"
+        }
+      ],
+      "file": "stills/pour.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/pour-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T04:45:58Z",
+      "note": ""
+    },
+    {
+      "id": "dial",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/dial.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T04:45:01Z"
+        }
+      ],
+      "file": "stills/dial.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/dial-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T04:45:58Z",
+      "note": ""
+    },
+    {
+      "id": "table",
+      "attempt": 2,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/table.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T04:45:01Z"
+        },
+        {
+          "attempt": 2,
+          "file": "stills/table.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T04:50:48Z"
+        }
+      ],
+      "file": "stills/table.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/table-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T04:50:49Z",
+      "note": ""
+    },
+    {
+      "id": "stream",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/stream.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:36Z"
+        }
+      ],
+      "file": "stills/stream.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/stream-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:36Z",
+      "note": ""
+    },
+    {
+      "id": "spout",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/spout.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:36Z"
+        }
+      ],
+      "file": "stills/spout.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/spout-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:37Z",
+      "note": ""
+    },
+    {
+      "id": "lift",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/lift.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:37Z"
+        }
+      ],
+      "file": "stills/lift.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/lift-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:37Z",
+      "note": ""
+    },
+    {
+      "id": "steam",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/steam.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:37Z"
+        }
+      ],
+      "file": "stills/steam.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/steam-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:38Z",
+      "note": ""
+    },
+    {
+      "id": "top",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/top.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:38Z"
+        }
+      ],
+      "file": "stills/top.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/top-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:38Z",
+      "note": ""
+    },
+    {
+      "id": "pres-base",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/pres-base.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:38Z"
+        }
+      ],
+      "file": "stills/pres-base.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg",
+        "stills/pres-base.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/pres-base-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:38Z",
+      "note": ""
+    },
+    {
+      "id": "pres-pour",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/pres-pour.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:38Z"
+        }
+      ],
+      "file": "stills/pres-pour.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg",
+        "stills/pres-base.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/pres-pour-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:39Z",
+      "note": ""
+    },
+    {
+      "id": "pres-dial",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/pres-dial.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:39Z"
+        }
+      ],
+      "file": "stills/pres-dial.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg",
+        "stills/pres-base.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/pres-dial-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:39Z",
+      "note": ""
+    },
+    {
+      "id": "pres-cup",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/pres-cup.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T05:10:39Z"
+        }
+      ],
+      "file": "stills/pres-cup.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg",
+        "stills/pres-base.jpg"
+      ],
+      "prompt": "scene still from the reference photo",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/pres-cup-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "Example reviewer (a real person signs here)",
+      "approved_at": "2026-12-20T05:10:40Z",
+      "note": ""
+    },
+    {
+      "id": "end",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/end.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T06:08:16Z"
+        }
+      ],
+      "file": "stills/end.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "end card still, kettle in the lower half, clean space above",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/end-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "proof run: Claude compared the sheet; owner not yet signed off",
+      "approved_at": "2026-12-20T06:08:17Z",
+      "note": ""
+    },
+    {
+      "id": "end45",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/end45.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T06:08:17Z"
+        }
+      ],
+      "file": "stills/end45.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "end card still, kettle in the lower half, clean space above",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/end45-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "proof run: Claude compared the sheet; owner not yet signed off",
+      "approved_at": "2026-12-20T06:08:17Z",
+      "note": ""
+    },
+    {
+      "id": "end11",
+      "attempt": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "file": "stills/end11.jpg",
+          "route": "still_free",
+          "at": "2026-12-20T06:08:17Z"
+        }
+      ],
+      "file": "stills/end11.jpg",
+      "refs": [
+        "brand/photos/kettle-ref.jpg"
+      ],
+      "prompt": "end card still, kettle in the lower half, clean space above",
+      "route": "still_free",
+      "status": "approved",
+      "person_ref": false,
+      "permission": "",
+      "likeness": {
+        "sheet": "stills/checks/end11-likeness.jpg",
+        "checked": {
+          "shape": true,
+          "color": true,
+          "marks": true,
+          "parts": true,
+          "text": true,
+          "scale": true
+        }
+      },
+      "approved_by": "proof run: Claude compared the sheet; owner not yet signed off",
+      "approved_at": "2026-12-20T06:08:17Z",
+      "note": ""
+    }
+  ]
+}

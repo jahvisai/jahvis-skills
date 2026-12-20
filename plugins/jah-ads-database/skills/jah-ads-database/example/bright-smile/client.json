@@ -1,0 +1,43 @@
+{
+  "client_key": "bright-smile",
+  "name": "Bright Smile Dental",
+  "website": "https://brightsmile.example/new-patient",
+  "goal": {
+    "result": "lead",
+    "monthly_target": 40
+  },
+  "offer": {
+    "what": "New patient exam, X-rays and cleaning",
+    "price": "$99",
+    "deadline": "",
+    "guarantee": "",
+    "proof": []
+  },
+  "budget": {
+    "monthly": 3000,
+    "approver": "the practice owner"
+  },
+  "rules": [
+    "No before and after photos",
+    "No claims about pain or results"
+  ],
+  "brand": {
+    "colors": [
+      "#0f6e7a",
+      "#ffb703"
+    ],
+    "fonts": []
+  },
+  "open_items": [],
+  "economics": {
+    "revenue_per_customer": 900,
+    "cost_to_deliver": 300,
+    "close_rate": 0.3
+  },
+  "tools": {
+    "website_host": "Vercel",
+    "crm": "Google Sheets",
+    "email": "Gmail",
+    "domain_manager": "Namecheap"
+  }
+}

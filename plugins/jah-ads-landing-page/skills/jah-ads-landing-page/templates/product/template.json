@@ -1,0 +1,15 @@
+{
+  "id": "product", "name": "Product Offer", "visitor_does": "Chooses a size and goes to the store checkout (no lead form)",
+  "regulated": false,
+  "fonts": [{"family": "Manrope", "file": "manrope-latin-wght-normal.woff2", "weight": "200 800"}],
+  "font_head": "\"Manrope\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "font_body": "\"Manrope\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "styles": {
+    "a": {"name": "Warm grey and rust", "note": "Quiet editorial shop. Product on a clean tile, one rust button.",
+      "tokens": {"bg": "#efede7", "ink": "#1b1b1b", "muted": "#56534c", "accent": "#b03a10", "accent_ink": "#ffffff", "accent2": "#b03a10",
+                 "surface": "#ffffff", "dark": "#1b1b1b", "dark_ink": "#efede7", "line": "rgba(27,27,27,.14)", "line_strong": "#8a867c"}},
+    "b": {"name": "Dark roast and amber", "note": "Dark brown page, cream type, amber button.",
+      "tokens": {"bg": "#1c1511", "ink": "#f3ead9", "muted": "#cdbfa7", "accent": "#f0a63a", "accent_ink": "#1c1511", "accent2": "#f0a63a",
+                 "surface": "#2a2019", "dark": "#100b08", "dark_ink": "#f3ead9", "line": "rgba(243,234,217,.18)", "line_strong": "#8d7f68"}}
+  }
+}

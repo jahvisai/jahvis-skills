@@ -1,0 +1,16 @@
+{
+  "reader": "client",
+  "destinations": [
+    {"type": "file"},
+    {"type": "email", "to": ["owner@example.com"], "from": "reports@example.com", "key_env": "RESEND_API_KEY"},
+    {"type": "slack", "channel_id": "C0123456789", "key_env": "SLACK_BOT_TOKEN"},
+    {"type": "plan_page"},
+    {"type": "portal", "url_env": "REPORT_PORTAL_URL", "key_env": "REPORT_PORTAL_KEY"}
+  ],
+  "file_format": "pdf",
+  "day": "monday",
+  "time": "07:00",
+  "send_mode": "draft",
+  "auto_send_turned_on": null,
+  "look": {"accent": "#1f4b3f", "logo": null, "detail": "simple"}
+}

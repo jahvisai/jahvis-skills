@@ -1,0 +1,251 @@
+{
+ "template": "consult",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Free tax call | Marlow & Pine Accounting",
+  "description": "Sample page for a made-up accounting firm."
+ },
+ "brand": {
+  "name": "Marlow & Pine Accounting",
+  "phone": "(555) 010-0121",
+  "privacy_url": "https://example.com/privacy",
+  "address": "220 Harbor Street, Eastport"
+ },
+ "sticky": {
+  "mode": "phone"
+ },
+ "flow": {
+  "layout": "intake",
+  "steps": [
+   {
+    "id": "topic",
+    "type": "choice",
+    "q": "What is this about?",
+    "options": [
+     {
+      "v": "letter",
+      "l": "I got a letter from the tax office"
+     },
+     {
+      "v": "owe",
+      "l": "I owe back taxes"
+     },
+     {
+      "v": "business",
+      "l": "Books and taxes for my business"
+     },
+     {
+      "v": "other",
+      "l": "Something else"
+     }
+    ],
+    "error": "Please pick one."
+   },
+   {
+    "id": "deadline",
+    "type": "choice",
+    "q": "Is there a deadline?",
+    "show_if": {
+     "q": "topic",
+     "in": [
+      "letter",
+      "owe"
+     ]
+    },
+    "options": [
+     {
+      "v": "soon",
+      "l": "Yes, within 2 weeks"
+     },
+     {
+      "v": "later",
+      "l": "Yes, later than that"
+     },
+     {
+      "v": "none",
+      "l": "No deadline"
+     }
+    ],
+    "error": "Please pick one."
+   }
+  ],
+  "contact": {
+   "title": "Who should we call?",
+   "fields": {
+    "name": "required",
+    "email": "required",
+    "phone": "required"
+   },
+   "consent": "I agree that Marlow & Pine Accounting may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Request my free call",
+   "note": "Free 20-minute call. We will tell you if you do not need us."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "deadline-soon",
+    "if": [
+     {
+      "q": "deadline",
+      "eq": "soon"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/urgent",
+     "inbox": "urgent"
+    }
+   },
+   {
+    "name": "business",
+    "if": [
+     {
+      "q": "topic",
+      "eq": "business"
+     }
+    ],
+    "route": {
+     "redirect": "https://example.com/book-bookkeeping",
+     "inbox": "business"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Thanks. We will call you.",
+   "text": "An accountant will call within one business day for your free 20-minute call.",
+   "steps": [
+    "Find the letter or bill and keep it nearby.",
+    "Write down the dates on it.",
+    "We will ask a few questions and tell you what it means."
+   ]
+  },
+  "urgent": {
+   "headline": "Thanks. We will call you today.",
+   "text": "Because your deadline is close, we put your request first. Please keep your phone on.",
+   "call": true,
+   "steps": [
+    "Have the letter in front of you.",
+    "Do not send any money until we talk.",
+    "We will tell you your options."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.statement",
+   "eyebrow": "Tax and accounting in Eastport",
+   "headline": "Got a tax letter? *Talk to a person* first.",
+   "sub": "A free 20-minute call with a licensed accountant. We tell you what the letter means and what fixing it would cost. No pressure to hire us.",
+   "bullets": [
+    "Free 20-minute call",
+    "A written fee quote before any work",
+    "We say so if you do not need us"
+   ],
+   "proof_line": "Sample firm, serving Eastport since 2009",
+   "image": {
+    "name": "consult-desk",
+    "alt": "A woman in a navy blazer on a headset at a tidy desk with a laptop, in a bright office",
+    "focus": "50% 40%"
+   },
+   "caption": "Sample photo, made-up accountant"
+  },
+  {
+   "c": "proof.credentials",
+   "kicker": "Who you will talk to",
+   "title": "Real people, real licences",
+   "items": [
+    {
+     "t": "Licensed accountants",
+     "d": "Show your license number and state here (required in many places)."
+    },
+    {
+     "t": "Fixed-fee quotes",
+     "d": "You see the fee in writing before work starts."
+    },
+    {
+     "t": "Local office",
+     "d": "220 Harbor Street, Eastport. Walk-ins welcome on Fridays."
+    },
+    {
+     "t": "Plain language",
+     "d": "We explain it so you can explain it."
+    }
+   ]
+  },
+  {
+   "c": "steps",
+   "kicker": "How the call works",
+   "title": "Three steps",
+   "items": [
+    {
+     "t": "Send the short form",
+     "d": "It takes about a minute."
+    },
+    {
+     "t": "We call you",
+     "d": "Within one business day, sooner if there is a deadline."
+    },
+    {
+     "t": "You decide",
+     "d": "Hire us, or take our advice and handle it yourself."
+    }
+   ]
+  },
+  {
+   "c": "team",
+   "kicker": "Your accountant",
+   "title": "Meet the person on the phone",
+   "people": [
+    {
+     "name": "Elena Marlow",
+     "role": "Partner (sample person)",
+     "bio": "Replace this with your real accountant, license number and years in practice.",
+     "image": {
+      "name": "consult-portrait",
+      "alt": "A professional woman in a navy blazer in a bright office"
+     }
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Before you call",
+   "items": [
+    {
+     "q": "Is the call really free?",
+     "a": "Yes. 20 minutes, no card."
+    },
+    {
+     "q": "What will it cost to fix?",
+     "a": "We give a written fee quote after the call. You decide."
+    },
+    {
+     "q": "Will you tell the tax office about me?",
+     "a": "We keep what you tell us private, as the law requires. Ask us how this works in your state."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Do not open another letter alone",
+   "sub": "Ask for your free call. It takes a minute.",
+   "label": "Request my call"
+  },
+  {
+   "c": "disclaimer",
+   "title": "Important",
+   "items": [
+    "Sample page for a made-up firm. Names, dates and numbers are examples.",
+    "Nothing on this page is tax or legal advice. Your situation is different from anyone else's.",
+    "A real page must show the firm's license number, state and the real fee terms."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "template": "quiz",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Find your weekly routine | Steady Habits Coaching",
+  "description": "Sample page for a made-up coach."
+ },
+ "brand": {
+  "name": "Steady Habits Coaching",
+  "phone": "",
+  "privacy_url": "https://example.com/privacy",
+  "address": ""
+ },
+ "sticky": {
+  "mode": "cta",
+  "label": "Start the quiz"
+ },
+ "flow": {
+  "layout": "quiz",
+  "steps": [
+   {
+    "id": "goal",
+    "type": "choice",
+    "q": "What do you want most?",
+    "options": [
+     {
+      "v": "energy",
+      "l": "More energy in the day"
+     },
+     {
+      "v": "strength",
+      "l": "To feel stronger"
+     },
+     {
+      "v": "habits",
+      "l": "Habits that stick"
+     }
+    ],
+    "error": "Pick one to continue."
+   },
+   {
+    "id": "time",
+    "type": "choice",
+    "q": "How much time do you have each week?",
+    "options": [
+     {
+      "v": "low",
+      "l": "Under 2 hours"
+     },
+     {
+      "v": "mid",
+      "l": "2 to 5 hours"
+     },
+     {
+      "v": "high",
+      "l": "More than 5 hours"
+     }
+    ],
+    "error": "Pick one to continue."
+   },
+   {
+    "id": "start",
+    "type": "choice",
+    "q": "When do you want to start?",
+    "options": [
+     {
+      "v": "now",
+      "l": "This week"
+     },
+     {
+      "v": "soon",
+      "l": "This month"
+     },
+     {
+      "v": "looking",
+      "l": "I am just looking"
+     }
+    ],
+    "error": "Pick one to continue."
+   },
+   {
+    "id": "support",
+    "type": "choice",
+    "q": "What helps you most?",
+    "options": [
+     {
+      "v": "coach",
+      "l": "A coach who checks in"
+     },
+     {
+      "v": "alone",
+      "l": "A plan I do on my own"
+     }
+    ],
+    "error": "Pick one to continue."
+   }
+  ],
+  "contact": {
+   "title": "Last step: where do we send your plan?",
+   "fields": {
+    "name": "required",
+    "email": "required"
+   },
+   "consent": "I agree that Steady Habits Coaching may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Send my plan",
+   "note": "One plan by email. Unsubscribe in one click."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "just-looking",
+    "if": [
+     {
+      "q": "start",
+      "eq": "looking"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/later",
+     "lead_event": false
+    }
+   },
+   {
+    "name": "self-serve",
+    "if": [
+     {
+      "q": "support",
+      "eq": "alone"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/self"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Your plan is on its way.",
+   "text": "Check your email in a few minutes. A coach will reply to say hello.",
+   "steps": [
+    "Open the email and read the first week.",
+    "Hit reply to tell us what you think.",
+    "Your coach checks in on day 3."
+   ]
+  },
+  "self": {
+   "headline": "Your plan is on its way.",
+   "text": "It is built to do on your own. You can add a coach later if you want one.",
+   "steps": [
+    "Open the email.",
+    "Pick one habit to start with.",
+    "Reply any time with questions."
+   ]
+  },
+  "later": {
+   "headline": "Thanks. No pressure.",
+   "text": "We will send one short email now. Come back when the time is right.",
+   "steps": [
+    "Look for one email from us.",
+    "We will not call you."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.quiz",
+   "eyebrow": "4 questions, 1 minute",
+   "headline": "Find the *routine* that fits your week",
+   "sub": "Answer four quick questions. Get a simple plan from a real coach, by email.",
+   "image": {
+    "name": "quiz-hero",
+    "alt": "Oats with berries, a notebook, a glass of water and white running shoes on a red background"
+   },
+   "proof_line": "Free. No card. No call unless you ask."
+  },
+  {
+   "c": "steps",
+   "kicker": "How it works",
+   "title": "Quiz, plan, check-in",
+   "items": [
+    {
+     "t": "Answer 4 questions",
+     "d": "Your goal, your time and how you like support."
+    },
+    {
+     "t": "Get a one-page plan",
+     "d": "One habit to start. No crash diets."
+    },
+    {
+     "t": "Hear from a coach",
+     "d": "Only if you chose coaching."
+    }
+   ]
+  },
+  {
+   "c": "tiles",
+   "kicker": "What we do not do",
+   "title": "Plain promises",
+   "items": [
+    {
+     "t": "No weight promises",
+     "d": "We do not promise numbers on a scale."
+    },
+    {
+     "t": "No before and after photos",
+     "d": "Every body is different. So is every week."
+    },
+    {
+     "t": "No medical advice",
+     "d": "Ask your doctor first if you have a health condition."
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Before you start",
+   "items": [
+    {
+     "q": "Is the quiz free?",
+     "a": "Yes. The plan is free. Coaching is a paid extra that you can say no to."
+    },
+    {
+     "q": "Will you call me?",
+     "a": "No. We email. We only call if you ask."
+    },
+    {
+     "q": "Is this a diet?",
+     "a": "No. It is a weekly routine about movement, sleep and food habits."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Ready? It takes a minute.",
+   "sub": "Scroll up and start question one.",
+   "label": "Start the quiz",
+   "call": false
+  },
+  {
+   "c": "disclaimer",
+   "title": "Important",
+   "items": [
+    "Sample page for a made-up coach. Everything here is an example.",
+    "This is general coaching, not medical advice. Talk to your doctor before you change how you eat or exercise.",
+    "Results differ from person to person. No result is promised."
+   ]
+  }
+ ]
+}

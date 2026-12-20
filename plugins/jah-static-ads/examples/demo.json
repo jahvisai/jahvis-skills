@@ -1,0 +1,58 @@
+{
+  "title": "jah-static-ads",
+  "prompt": "/jah-static-ads Make the approved static ads. My product photos are in brand/references/. Check every picture against the real photo.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py doctor)"
+    },
+    {
+      "kind": "text",
+      "text": "Codex image tool ready (free in your plan). Gemini and fal.ai not set up. Spend so far: $0.00."
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py refs)"
+    },
+    {
+      "kind": "file",
+      "text": "brand/references/pack.json: 1 photo (bottle-front.jpg). Label, logo and colours must stay exact"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py shotplan)"
+    },
+    {
+      "kind": "ok",
+      "text": "13 ideas, 4 new scenes to make. Nothing refused. First engine: Codex (free)"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py generate --idea hero-summit)"
+    },
+    {
+      "kind": "file",
+      "text": "creative/hero-summit/compare-1.png: real photo left, new pictures right"
+    },
+    {
+      "kind": "warn",
+      "text": "Open the compare picture. Is the label spelled right? Waiting for your OK"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py box --idea hero-summit --size 4x5 --box 0.635,0.215,0.902,0.878)"
+    },
+    {
+      "kind": "file",
+      "text": "creative/hero-summit/box-2-4x5.png: pink frame around the bottle. Check it holds the whole product"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py render)"
+    },
+    {
+      "kind": "ok",
+      "text": "3 sizes drawn. Text fits, stays off the product, is easy to read (checked on the real pixels) and sits inside the safe box. Marked as an AI picture"
+    }
+  ]
+}

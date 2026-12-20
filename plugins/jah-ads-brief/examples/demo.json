@@ -1,0 +1,42 @@
+{
+  "title": "jah-ads-brief",
+  "prompt": "/jah-ads-brief Score the offer and write the creative brief for Bright Smile Dental.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(client.json, research.md, research/ads-raw.json)"
+    },
+    {
+      "kind": "text",
+      "text": "Offer score 13 of 20. Weakest part: a true reason to act now (1 of 5). No deadline is on file."
+    },
+    {
+      "kind": "text",
+      "text": "3 fixes, each says what the client must give us. I will not invent a deadline."
+    },
+    {
+      "kind": "file",
+      "text": "Wrote brief.json: 8 ideas, 5 static and 3 video, each learns from a competitor ad"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(validate_brief.py brief.json --client client.json --require-proposed)"
+    },
+    {
+      "kind": "warn",
+      "text": "ERROR idea i06: headline is 28 characters (limit 27). Fixed."
+    },
+    {
+      "kind": "ok",
+      "text": "8 ideas checked, 0 errors, 0 warnings"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(brief.py render)"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote brief.md. Every idea starts as proposed."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "client_key": "bright-smile",
+  "name": "Bright Smile Dental",
+  "website": "https://bright-smile-dental.example",
+  "goal": {"result": "Booked new-patient exams", "monthly_target": 30},
+  "offer": {"what": "New patient exam, X-rays and cleaning", "price": "$79", "deadline": "", "guarantee": "", "proof": ["4.9 stars from 212 Google reviews", "Serving Springfield since 2009"]},
+  "budget": {"monthly": null, "approver": ""},
+  "economics": {"revenue_per_customer": 1200, "cost_to_deliver": null, "close_rate": null},
+  "rules": ["No before and after photos", "Never promise pain-free"],
+  "brand": {"colors": ["#1b6ca8", "#ffffff"], "fonts": []},
+  "tools": {"website_host": "", "crm": "Spreadsheet", "email": "", "domain_manager": ""},
+  "access": {
+    "ad_account": {"status": "asked", "level": ""},
+    "page": {"status": "client_says_shared", "level": "Full control"},
+    "instagram": {"status": "missing", "level": ""},
+    "dataset": {"status": "missing", "level": "", "exists": ""},
+    "payment": {"status": "missing", "who_adds": "", "spending_limit": null}
+  },
+  "drive_folder": "https://drive.google.com/drive/folders/EXAMPLE-FOLDER-ID",
+  "open_items": [{"question": "Which phone number goes on the ads?", "owner": "client", "due": "2026-12-23"}]
+}

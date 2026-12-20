@@ -1,0 +1,21 @@
+{
+  "photos": [
+    {
+      "file": "brand/references/bottle-front.jpg",
+      "kind": "product",
+      "shows": "the Trailmark 750 ml insulated bottle, front view, on a plain grey background",
+      "must_stay_exact": [
+        "bottle shape and proportions",
+        "matte forest-green body",
+        "black screw cap",
+        "cream wraparound label",
+        "mountain-peak logo above the word TRAILMARK",
+        "the small line 750 ml"
+      ],
+      "person": {
+        "present": false,
+        "name": ""
+      }
+    }
+  ]
+}

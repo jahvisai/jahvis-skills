@@ -1,0 +1,12 @@
+{
+  "name": "jah-meta",
+  "version": "1.0.0",
+  "description": "Read, draft and change Meta (Facebook and Instagram) ads from Claude, with a lock: nothing turns on, changes a budget or gets deleted until a person clicks Approve.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": ["meta-ads", "facebook-ads", "instagram-ads", "approval", "guard"]
+}

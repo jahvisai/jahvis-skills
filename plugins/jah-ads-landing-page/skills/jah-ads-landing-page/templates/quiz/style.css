@@ -1,0 +1,54 @@
+/* Quiz: colour block, heavy type, hard shadows. Archivo only. */
+.t-quiz{--r-btn:0px;--r-card:0px;--r-field:0px;--r-opt:0px;--opt-line:#17120f;--field-line:#17120f}
+.t-quiz[data-style=b]{--opt-line:#0b3d2e;--field-line:#0b3d2e}
+.t-quiz .top{background:var(--dark);color:var(--dark-ink)}
+.t-quiz .brand{font:900 1.2rem var(--f-head);text-transform:uppercase;letter-spacing:.02em}
+.t-quiz .call{display:none}
+.t-quiz .hero{background:var(--accent);color:var(--accent-ink);overflow:hidden}
+.t-quiz[data-style=b] .hero{background:#ffd23f;color:#0b3d2e}
+.t-quiz .hero-grid{display:grid;gap:26px;padding:30px 0 56px}
+.t-quiz .eyebrow{color:inherit;opacity:.9}
+.t-quiz h1{font:900 clamp(2.5rem,9.5vw,5.6rem)/.92 var(--f-head);letter-spacing:-.045em;text-transform:uppercase;word-spacing:.14em}
+.t-quiz h1 em{font-style:normal;background:#17120f;color:#fff1e4;padding:0 .12em}
+.t-quiz[data-style=b] h1 em{background:#0b3d2e;color:#ffd23f}
+.t-quiz .hero .sub{color:inherit;font-size:1.2rem;margin-top:16px;max-width:26em}
+.t-quiz .hero-fig.sticker{width:min(70%,260px);aspect-ratio:1;border:4px solid #17120f;transform:rotate(-4deg);margin-top:28px;box-shadow:8px 8px 0 #17120f;background:#fff}
+.t-quiz[data-style=b] .hero-fig.sticker{border-color:#0b3d2e;box-shadow:8px 8px 0 #0b3d2e}
+.t-quiz .proofline{color:inherit;font-weight:700}
+.t-quiz .quiz-card{background:#fff;color:#17120f;border:4px solid #17120f;box-shadow:10px 10px 0 #17120f;padding:22px;align-self:start}
+.t-quiz[data-style=b] .quiz-card{border-color:#0b3d2e;box-shadow:10px 10px 0 #0b3d2e;color:#0b3d2e}
+.t-quiz .flow legend{font:900 clamp(1.4rem,5vw,1.9rem)/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:14px}
+.t-quiz .flow .opt-b{border-width:3px;font-weight:800;min-height:62px;font-size:1.05rem}
+.t-quiz .opt input:checked+.opt-b{background:#17120f;color:#fff;box-shadow:none;border-color:#17120f}
+.t-quiz[data-style=b] .opt input:checked+.opt-b{background:#0b3d2e;color:#fff8e0;border-color:#0b3d2e}
+.t-quiz .flow .btn{font-weight:900;text-transform:uppercase;letter-spacing:.04em;min-height:60px}
+.t-quiz .flow-bar{height:12px;background:#eee;border:2px solid #17120f;border-radius:0}
+.t-quiz .flow-bar i{background:#17120f}
+.t-quiz[data-style=b] .flow-bar,.t-quiz[data-style=b] .flow-bar i{border-color:#0b3d2e}
+.t-quiz[data-style=b] .flow-bar i{background:#0b3d2e}
+.t-quiz .flow-count{font-weight:800}
+.t-quiz .flow .back{font-weight:700}
+.t-quiz .flow[data-at="1"] .back{display:none}
+.t-quiz .consent a,.t-quiz .fine{color:inherit}
+@media(min-width:900px){.t-quiz .hero-grid{grid-template-columns:1fr 480px;gap:70px;align-items:center;padding:56px 0 84px}
+ .t-quiz .hero-fig.sticker{width:260px;position:absolute;left:min(48%,640px);bottom:34px;margin:0;transform:rotate(5deg);display:none}}
+.t-quiz .sec h2{font:900 clamp(2rem,5.5vw,3.6rem)/.96 var(--f-head);text-transform:uppercase;letter-spacing:-.035em}
+.t-quiz .sec h3{font-weight:900}
+.t-quiz .step-list li{border-color:var(--ink)}
+.t-quiz .step-list li::before{background:var(--ink);color:var(--bg);width:48px;height:48px;display:grid;place-items:center;font-size:1.4rem}
+.t-quiz .step-list{border-top-width:4px}
+.t-quiz .proof{background:var(--dark);color:var(--dark-ink)}
+.t-quiz .proof blockquote{background:var(--dark-ink);color:var(--dark);border:0;box-shadow:6px 6px 0 var(--accent)}
+.t-quiz .proof .lede,.t-quiz .proof .score small{color:inherit}
+.t-quiz[data-style=b] .proof blockquote{box-shadow:6px 6px 0 #ffd23f}
+.t-quiz .proof .kicker{color:inherit}
+.t-quiz .stat-list b{font-weight:900;color:var(--accent)}
+.t-quiz[data-style=b] .stat-list b{color:#0b3d2e}
+.t-quiz .cta{background:var(--accent);color:var(--accent-ink)}
+.t-quiz[data-style=b] .cta{background:#ffd23f;color:#0b3d2e}
+.t-quiz .cta .btn{background:#17120f;color:#fff1e4}
+.t-quiz[data-style=b] .cta .btn{background:#0b3d2e;color:#fff8e0}
+.t-quiz .disc{background:var(--surface);border-top:4px solid var(--ink)}
+.t-quiz .foot{background:var(--dark);color:var(--dark-ink)}
+.t-quiz .tile-list li{border:3px solid var(--ink);background:var(--surface)}
+.t-quiz{--sticky-bg:var(--dark);--sticky-call-ink:var(--dark-ink)}

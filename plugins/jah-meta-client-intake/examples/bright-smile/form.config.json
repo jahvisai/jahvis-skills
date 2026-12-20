@@ -1,0 +1,261 @@
+{
+  "agency": {
+    "name": "Northwind Ads",
+    "portfolio_id": "123456789012345",
+    "send_to": "hello@northwind-ads.example"
+  },
+  "brand": {
+    "business_name": "Northwind Ads",
+    "logo": "",
+    "colors": {
+      "primary": "#0b5d5a",
+      "accent": "#f2a900",
+      "background": "#f3f8f7",
+      "text": "#10201f"
+    },
+    "font": "rounded"
+  },
+  "text": {
+    "title": "Quick setup for your dental ads",
+    "intro": "Check what we already know about Bright Smile Dental, answer what is missing, and give us access in Meta. About 15 minutes. Your answers are saved on this device as you go.",
+    "thanks_online": "Saved. We got your answers and will reply within 1 business day.",
+    "thanks_offline": "Your answers file was downloaded. Send it to us so we can load it."
+  },
+  "drive": {
+    "label": "Open the shared folder for logos, photos and videos",
+    "note": "Put your logos, product photos and videos in the matching subfolder. Only people we named can open it."
+  },
+  "submit": {
+    "endpoint": "/api/submit",
+    "access_code": true
+  },
+  "limits": {
+    "max_files": 3,
+    "max_file_kb": 900,
+    "max_field_chars": 2000,
+    "max_note_chars": 5000,
+    "max_links": 10
+  },
+  "questions": [
+    {
+      "path": "name",
+      "label": "Business name",
+      "help": "The public name people know you by.",
+      "type": "text",
+      "required": true
+    },
+    {
+      "path": "website",
+      "label": "Website address",
+      "type": "text",
+      "required": true,
+      "placeholder": "https://"
+    },
+    {
+      "path": "goal.result",
+      "label": "The one result that matters most",
+      "help": "For example: booked appointments, leads or online sales.",
+      "type": "text",
+      "required": true
+    },
+    {
+      "path": "goal.monthly_target",
+      "label": "How many of that result you want each month",
+      "type": "number",
+      "required": true
+    },
+    {
+      "path": "offer.what",
+      "label": "What the ad offers",
+      "help": "One sentence. Example: a free first visit.",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "path": "offer.price",
+      "label": "Price (or \"free\")",
+      "type": "text",
+      "required": false
+    },
+    {
+      "path": "offer.deadline",
+      "label": "Deadline for the offer, if any",
+      "type": "text",
+      "required": false
+    },
+    {
+      "path": "offer.guarantee",
+      "label": "Guarantee, if any",
+      "type": "text",
+      "required": false
+    },
+    {
+      "path": "offer.proof",
+      "label": "Proof we may use",
+      "help": "One per line. Reviews, results, awards, years in business.",
+      "type": "list",
+      "required": false
+    },
+    {
+      "path": "budget.monthly",
+      "label": "Monthly ad budget",
+      "help": "Numbers only, in your account currency.",
+      "type": "number",
+      "required": true
+    },
+    {
+      "path": "budget.approver",
+      "label": "Who approves changes to the budget",
+      "type": "text",
+      "required": true
+    },
+    {
+      "path": "economics.revenue_per_customer",
+      "label": "Average money you earn from one new customer",
+      "type": "number",
+      "required": false
+    },
+    {
+      "path": "economics.cost_to_deliver",
+      "label": "What it costs you to serve one customer",
+      "type": "number",
+      "required": false
+    },
+    {
+      "path": "economics.close_rate",
+      "label": "Out of 10 leads, how many become customers",
+      "help": "A guess is fine. Write it as a percent, for example 30.",
+      "type": "number",
+      "required": false
+    },
+    {
+      "path": "rules",
+      "label": "Anything ads must never say or show",
+      "help": "One per line.",
+      "type": "list",
+      "required": false
+    },
+    {
+      "path": "brand.colors",
+      "label": "Brand colors",
+      "help": "One per line. Color codes like #1d4ed8 or plain names.",
+      "type": "list",
+      "required": false
+    },
+    {
+      "path": "brand.fonts",
+      "label": "Brand fonts",
+      "help": "One per line.",
+      "type": "list",
+      "required": false
+    },
+    {
+      "path": "tools.website_host",
+      "label": "What your website is built on",
+      "help": "For example Wix, Shopify, WordPress, Squarespace, custom code, or not sure.",
+      "type": "text",
+      "required": true
+    },
+    {
+      "path": "tools.domain_manager",
+      "label": "Who manages your domain name",
+      "help": "The person or company that controls where your website address points. Example: our web designer, or GoDaddy under my login.",
+      "type": "text",
+      "required": true
+    },
+    {
+      "path": "tools.crm",
+      "label": "Where leads or customers are tracked",
+      "help": "A CRM, a spreadsheet, or nothing yet.",
+      "type": "text",
+      "required": false
+    },
+    {
+      "path": "tools.email",
+      "label": "Email tool you use",
+      "type": "text",
+      "required": false
+    },
+    {
+      "path": "access.dataset.exists",
+      "label": "Do you already have a Meta pixel on your website?",
+      "help": "The pixel (Meta calls it a dataset) is a small piece of code that records visits. Not sure is a fine answer.",
+      "type": "select",
+      "options": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "required": true
+    },
+    {
+      "path": "access.payment.who_adds",
+      "label": "Who will add the payment card to the ad account",
+      "help": "Only the card owner can do this. We never take card numbers.",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "access_steps": [
+    {
+      "id": "ad_account",
+      "title": "Ad account",
+      "pick": "your ad account (find it by name or ID)",
+      "level": "Full control",
+      "level_text": "Choose Full control. If you choose partial access, turn on every task that lets us see results and create and edit ads. Meta's wording can differ.",
+      "tick": "I shared the ad account"
+    },
+    {
+      "id": "page",
+      "title": "Facebook Page",
+      "pick": "your Facebook Page",
+      "level": "Full control",
+      "level_text": "Choose Full control. With partial access, allow creating ads, seeing results and managing content.",
+      "tick": "I shared the Page"
+    },
+    {
+      "id": "instagram",
+      "title": "Instagram account",
+      "pick": "your Instagram account",
+      "level": "Full control",
+      "level_text": "Choose Full control. With partial access, allow content, ads and insights (results).",
+      "tick": "I shared the Instagram account"
+    },
+    {
+      "id": "dataset",
+      "title": "Pixel (Meta calls it a dataset)",
+      "pick": "your pixel or dataset",
+      "level": "Full control",
+      "level_text": "Choose Full control, so we can check that your website sends data to Meta. No pixel yet? Skip this one. We will set it up with you.",
+      "tick": "I shared the pixel (or I have none yet)"
+    }
+  ],
+  "payment_steps": [
+    {
+      "id": "card",
+      "title": "Add your payment method",
+      "steps": [
+        "Open Ads Manager and go to Billing and payments.",
+        "Open the Payment methods tab and click Add payment method.",
+        "Enter your card or other method and save. Only you do this. Never send card numbers to us."
+      ],
+      "tick": "I added the payment method"
+    },
+    {
+      "id": "limit",
+      "title": "Set an account spending limit",
+      "steps": [
+        "In Ads Manager, go to Payment settings. Meta may ask for your password.",
+        "Find Account spending limit, click Options, then Set limit.",
+        "Enter the most you are willing to spend in total. It is a lifetime total, not a monthly cap, and it can't be lower than what you already spent. Click Save, then Done.",
+        "It takes about 15 minutes to start. Ads pause when the total is reached. Accounts that pay from prepaid available funds can't set one."
+      ],
+      "field": {
+        "path": "access.payment.spending_limit",
+        "label": "The spending limit you set",
+        "type": "number"
+      },
+      "tick": "I set the spending limit"
+    }
+  ]
+}

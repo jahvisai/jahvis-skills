@@ -1,0 +1,18 @@
+{
+  "client_key": "bright-smile-dental",
+  "name": "Bright Smile Dental",
+  "website": "https://brightsmile.example.com",
+  "goal": {"result": "New patients who book a whitening visit", "monthly_target": "20 new bookings"},
+  "offer": {"what": "Professional teeth whitening, 1 visit", "price": "$199 (normally $320)", "deadline": "Booked by January 31", "guarantee": "Not happy after 1 visit? We refund you in full.", "proof": ["4.9 stars from 212 Google reviews", "2,400 whitening visits since 2019"]},
+  "budget": {"monthly": 3000, "approver": "Dr. Lee"},
+  "economics": {"revenue_per_customer": 450, "cost_to_deliver": 120, "close_rate": 0.6},
+  "rules": ["No before and after photos of real patients without written consent", "No claims about health outcomes"],
+  "brand": {"colors": ["#0b6e6e", "#f4f9f9"], "fonts": ["Inter"]},
+  "tools": {"website_host": "Squarespace", "crm": "Spreadsheet the front desk checks each morning", "email": "Gmail", "domain_manager": "GoDaddy"},
+  "access": {"ad_account": {"status": "granted", "level": "full"}, "page": {"status": "granted", "level": "full"}, "instagram": {"status": "granted", "level": "content"}, "dataset": {"status": "granted", "level": "full"}},
+  "drive_folder": "",
+  "open_items": [
+    {"question": "Which phone number should the booking page show?", "owner": "Dr. Lee", "due": "2026-12-23"},
+    {"question": "Can we use the front desk photo on the ads?", "owner": "Dr. Lee", "due": "2026-12-23"}
+  ]
+}

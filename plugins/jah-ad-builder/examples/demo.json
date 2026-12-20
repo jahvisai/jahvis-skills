@@ -1,0 +1,16 @@
+{
+  "title": "jah-ad-builder",
+  "prompt": "/jah-ad-builder Draft the Bright Smile Dental ads in Meta, paused. Tell me where each one goes first.",
+  "lines": [
+    {"kind": "tool", "text": "Read(client.json, kpis.json, launch-sheet.json)"},
+    {"kind": "text", "text": "Offer score 4 of 4. 2 ads ready. No campaign exists for this goal."},
+    {"kind": "text", "text": "Question: is this about housing, credit, employment, politics, gambling or financial products? You: no."},
+    {"kind": "file", "text": "Wrote launch/ad-package.json: new_campaign, 1 ad set at $100 a day, 2 ads"},
+    {"kind": "tool", "text": "Bash(python3 scripts/ad_package.py validate launch/ad-package.json)"},
+    {"kind": "warn", "text": "About 16 results a week at $45 each: expect learning limited. Not an error."},
+    {"kind": "tool", "text": "Bash(python3 scripts/ad_package.py commands launch/ad-package.json)"},
+    {"kind": "ok", "text": "7 commands, all PAUSED. Creating the campaign, ad set, 2 creatives, 2 ads through jah-meta."},
+    {"kind": "ok", "text": "Read back: 2 of 2 ads show PAUSED."},
+    {"kind": "warn", "text": "Ads Manager step for you: upload the 9x16 pictures under Placement asset customization."}
+  ]
+}

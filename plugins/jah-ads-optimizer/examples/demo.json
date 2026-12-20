@@ -1,0 +1,38 @@
+{
+  "title": "jah-ads-optimizer",
+  "prompt": "/jah-ads-optimizer Decide what to keep, fix and stop this week, and tell me what broke. Change nothing.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/optimize.py --client .)"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote decisions/2026-12-21.md: keep 1, fix 1, stop 1, too early 0, 1 budget move"
+    },
+    {
+      "kind": "text",
+      "text": "Keep: Free cleaning offer, $65.88 per lead on 34 leads, under the $105 keep line."
+    },
+    {
+      "kind": "text",
+      "text": "Fix: Smile check video. People are tired of it, so change the ad."
+    },
+    {
+      "kind": "text",
+      "text": "Stop: Old whitening offer, $480 and 0 leads. The stop line is $437.50."
+    },
+    {
+      "kind": "text",
+      "text": "Ad set: leave it. Budget: $150 to $180 a day (+20%, our rule)."
+    },
+    {
+      "kind": "code",
+      "text": "jah-meta adset update 120000000003 --daily-budget 18000"
+    },
+    {
+      "kind": "warn",
+      "text": "Waiting for you: each change needs your click in the jah-meta pop-up."
+    }
+  ]
+}

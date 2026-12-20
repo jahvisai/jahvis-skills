@@ -1,0 +1,922 @@
+{
+ "checked": "2026-12-19",
+ "lengths": [
+  6,
+  15,
+  30
+ ],
+ "formats": {
+  "ugc-presenter": {
+   "name": "UGC-style presenter",
+   "what": "An AI presenter speaks for the business, to camera, phone-video style. The presenter is never posed as a customer and never says 'I used it'.",
+   "needs": "A presenter still (made-up person, or the owner with written permission), the product reference photos, a script the business owns.",
+   "rules": [
+    "The presenter says 'we', 'our' or 'this' about the business. Never 'I tried it', 'my results' or 'as a customer'.",
+    "Label the presenter on screen (AI presenter) for the whole clip.",
+    "Owner or staff likeness needs a written permission file."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "presenter",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "{presenter} holding {product}, looking at camera, phone selfie framing, natural window light",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "problem",
+     "role": "problem",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "presenter",
+     "spoken": "{problem}",
+     "title": "{problem_short}",
+     "still": "{presenter} at {place}, talking to camera, same outfit and look as the first shot",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "show",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "{product} in use at {place}, close and sharp, kept exactly like the reference",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "proof",
+     "role": "proof",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "close detail of {product} that proves the fact",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "product-demo": {
+   "name": "Product demo",
+   "what": "Show the product doing the thing it really does, in a few clean shots.",
+   "needs": "2 to 4 clean reference photos of the product from different angles, and a list of what it really does (facts).",
+   "rules": [
+    "Every action shown must be in the product facts list.",
+    "Compare each AI still with the real product before use."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "{product} being used, close shot of the key moment, hands only (no face)",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "benefit1",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "{product} at {place}, hero shot, empty space above for words",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "benefit2",
+     "role": "product",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit2}",
+     "title": "{benefit2_short}",
+     "still": "tight detail of the feature in the second benefit",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "setting",
+     "role": "place",
+     "w": 2.5,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{setting_line}",
+     "title": "{setting_short}",
+     "still": "{product} in its real setting at {place}, wide shot",
+     "motion": "pull_back",
+     "note": ""
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "problem-fix": {
+   "name": "Problem and fix",
+   "what": "Name the buyer's problem, show it, then show the fix.",
+   "needs": "The buyer's problem in the buyer's own words (from research.md) and the product or service that fixes it.",
+   "rules": [
+    "The problem is a real one from research. No invented numbers.",
+    "No before and after of a body or a face."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "the everyday moment where the problem shows up at {place}, no faces, objects and hands",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "agitate",
+     "role": "problem",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{problem}",
+     "title": "{problem_short}",
+     "still": "the same scene one beat later, the problem gets worse, still no faces",
+     "motion": "pan_right",
+     "note": ""
+    },
+    {
+     "id": "fix",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "{product} in the same place, solving it, kept exactly like the reference",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "proof",
+     "role": "proof",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "detail of {product} that shows the fact",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "founder-talk": {
+   "name": "Founder or real team talking",
+   "what": "The owner or a real team member talks to camera in their own footage. No AI person.",
+   "needs": "3 phone clips: the person talking (upright, 10 to 20 seconds), the place, the work. Written OK from anyone on screen.",
+   "rules": [
+    "Footage is the student's own. AI stills may be used only for b-roll of the product, labeled.",
+    "Captions on every line."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "none",
+     "note": "own clip, first line of the person"
+    },
+    {
+     "id": "story",
+     "role": "story",
+     "w": 3,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{problem}",
+     "title": "{problem_short}",
+     "still": "",
+     "motion": "none",
+     "note": "own clip"
+    },
+    {
+     "id": "point",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "",
+     "motion": "none",
+     "note": "own clip"
+    },
+    {
+     "id": "broll",
+     "role": "place",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{setting_line}",
+     "title": "{setting_short}",
+     "still": "{product} at {place}, hero shot",
+     "motion": "push_slow",
+     "note": "b-roll under the voice, labeled AI"
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "how-it-works": {
+   "name": "How it works",
+   "what": "Three plain steps from the first click or visit to the result the business really delivers.",
+   "needs": "The real steps of the service and what the buyer gets at the end.",
+   "rules": [
+    "Steps match how the business really works.",
+    "The result named at the end is a real, stated one."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "the place where step 1 happens, at {place}",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "step1",
+     "role": "step",
+     "w": 2.5,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{step1}",
+     "title": "1. {step1_short}",
+     "still": "step 1 shown at {place}",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "step2",
+     "role": "step",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{step2}",
+     "title": "2. {step2_short}",
+     "still": "step 2 shown at {place}",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "step3",
+     "role": "step",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{step3}",
+     "title": "3. {step3_short}",
+     "still": "step 3 shown at {place}",
+     "motion": "pan_right",
+     "note": ""
+    },
+    {
+     "id": "result",
+     "role": "result",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "the finished result, shown as it really is",
+     "motion": "pull_back",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "offer": {
+   "name": "Offer",
+   "what": "Lead with a real offer: the price, the date or the limit, in the first second.",
+   "needs": "The offer, price, deadline and guarantee, exactly as in client.json.",
+   "rules": [
+    "Every number is in client.json or brief.json.",
+    "A deadline is a real deadline."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "what",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "{product} hero shot at {place}",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "terms",
+     "role": "offer",
+     "w": 3,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "proof",
+     "role": "proof",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "detail that supports the fact",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "deadline",
+     "role": "urgency",
+     "w": 2.5,
+     "lens": [
+      30
+     ],
+     "media": "card",
+     "spoken": "{deadline}",
+     "title": "{deadline_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "unboxing": {
+   "name": "Unboxing or hands-on",
+   "what": "Hands open the box or use the product. No faces needed.",
+   "needs": "Photos of the real box, the product and the inside.",
+   "rules": [
+    "Show what is really in the box and nothing else.",
+    "Hands only. A face needs written permission."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "hands about to open the box of {product} on a table",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "reveal",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "hands lifting {product} out of the box, kept exactly like the reference",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "use",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit2}",
+     "title": "{benefit2_short}",
+     "still": "hands using {product} at {place}",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "detail",
+     "role": "proof",
+     "w": 2.5,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "close detail of {product}",
+     "motion": "pull_back",
+     "note": ""
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "before-after": {
+   "name": "Before and after (only where allowed)",
+   "what": "A real before and after supplied by the client, with the client's permission.",
+   "needs": "A real pair of photos or clips from the client, written permission from the person shown, and a check of the live Meta policy for the category.",
+   "rules": [
+    "AI never makes a before or an after.",
+    "Not allowed: weight-loss, wrinkle or filler side-by-sides. Read the live Meta policy first.",
+    "No result number unless it is real and stated in the brief."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "none",
+     "note": "the real 'before' photo"
+    },
+    {
+     "id": "before",
+     "role": "before",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "real",
+     "spoken": "{problem}",
+     "title": "Before",
+     "still": "",
+     "motion": "none",
+     "note": "real photo"
+    },
+    {
+     "id": "after",
+     "role": "after",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real",
+     "spoken": "{benefit}",
+     "title": "After",
+     "still": "",
+     "motion": "none",
+     "note": "real photo"
+    },
+    {
+     "id": "fact",
+     "role": "proof",
+     "w": 2.5,
+     "lens": [
+      30
+     ],
+     "media": "card",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "text-motion": {
+   "name": "Text-led motion",
+   "what": "Big moving words on brand colors, with a product cut-out. Cheapest to make: no AI video at all.",
+   "needs": "A clean product photo (a cut-out is made from it), brand colors and font.",
+   "rules": [
+    "Every claim is in the brief."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "point1",
+     "role": "product",
+     "w": 2.5,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{benefit}",
+     "title": "{benefit_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "point2",
+     "role": "product",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{benefit2}",
+     "title": "{benefit2_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    },
+    {
+     "id": "proof",
+     "role": "proof",
+     "w": 2.5,
+     "lens": [
+      30
+     ],
+     "media": "card",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2.5,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  }
+ }
+}

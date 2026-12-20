@@ -1,0 +1,66 @@
+{
+  "client_key": "bright-smile",
+  "name": "Bright Smile Dental",
+  "website": "https://brightsmile.example.com",
+  "goal": {
+    "result": "whitening bookings",
+    "monthly_target": 30
+  },
+  "offer": {
+    "what": "Professional whitening in 1 visit",
+    "price": "$199 (normally $320)",
+    "deadline": "January 31",
+    "guarantee": "Refund if not happy",
+    "proof": [
+      "212 patient reviews, 4.9 stars"
+    ]
+  },
+  "budget": {
+    "monthly": 3000,
+    "approver": "Dr. Lee"
+  },
+  "economics": {
+    "revenue_per_customer": 450,
+    "cost_to_deliver": 120,
+    "close_rate": 0.6
+  },
+  "rules": [
+    "Never promise a medical result"
+  ],
+  "brand": {
+    "colors": [],
+    "fonts": []
+  },
+  "tools": {
+    "website_host": "",
+    "crm": "",
+    "email": "",
+    "domain_manager": ""
+  },
+  "access": {
+    "ad_account": {
+      "status": "missing",
+      "level": ""
+    },
+    "page": {
+      "status": "missing",
+      "level": ""
+    },
+    "instagram": {
+      "status": "missing",
+      "level": ""
+    },
+    "dataset": {
+      "status": "missing",
+      "level": "",
+      "exists": ""
+    },
+    "payment": {
+      "status": "missing",
+      "who_adds": "",
+      "spending_limit": null
+    }
+  },
+  "drive_folder": "",
+  "open_items": []
+}

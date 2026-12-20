@@ -1,0 +1,50 @@
+/* Event Registration: poster. Syne display, Work Sans text. Photo is a two-colour duotone. */
+.t-event{--r-btn:0px;--r-card:0px;--r-field:0px;--r-opt:0px}
+.t-event .top .w{min-height:68px}
+.t-event .brand{font:800 1.2rem var(--f-head);letter-spacing:-.02em;text-transform:uppercase}
+.t-event .call{display:none}
+.t-event h1{font:800 clamp(1.9rem,7vw,3.5rem)/1.02 var(--f-head);letter-spacing:-.045em}
+.t-event h1 em{font-style:normal;color:var(--accent);}
+.t-event[data-style=b] h1 em{color:#ff6a4d;text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.1em}
+.t-event .eyebrow{font:700 .85rem var(--f-body);background:var(--accent);color:var(--accent-ink);display:inline-block;padding:6px 12px;letter-spacing:.1em}
+.t-event .hero-grid{display:grid;gap:26px;padding:20px 0 56px}
+.t-event .hero-copy{order:1}.t-event .reg{order:2}.t-event .hero-fig.duo{order:3}
+.t-event .sub{color:var(--muted);margin-top:16px;max-width:28em;font-size:1.15rem}
+.t-event .when{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:26px}
+.t-event .when div{border-top:3px solid var(--ink);padding:10px 0 14px}
+.t-event .when div:last-child{grid-column:1/-1}
+.t-event .when dt{font:700 .75rem var(--f-body);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.t-event .when dd{font:700 1.1rem/1.25 var(--f-head);letter-spacing:-.02em;margin-top:6px}
+.t-event .reg{--field-ink:#0c0c0c;--opt-ink:#0c0c0c;--opt:#fff;--field:#fff;--field-line:#0c0c0c;--opt-line:#0c0c0c;background:var(--surface);color:#0c0c0c;padding:22px;box-shadow:10px 10px 0 var(--accent);border:3px solid #0c0c0c}
+.t-event[data-style=b] .reg{--field-ink:#0f3d2e;--opt-ink:#0f3d2e;--field-line:#0f3d2e;--opt-line:#0f3d2e;box-shadow:10px 10px 0 #ff6a4d;border-color:#0f3d2e;color:#0f3d2e}
+.t-event .reg-t{font:800 1.4rem var(--f-head);letter-spacing:-.03em;margin-bottom:12px}
+.t-event .flow .btn{font:800 1.05rem var(--f-head);min-height:58px}
+.t-event .flow .opt-b{font-weight:700}
+.t-event .hero-fig.duo{background:var(--accent);aspect-ratio:16/10}
+.t-event .hero-fig.duo img{filter:grayscale(1) contrast(1.12);mix-blend-mode:multiply}
+@media(min-width:900px){.t-event .hero-grid{grid-template-columns:1.1fr .9fr;grid-template-rows:auto auto;gap:36px 70px;align-items:start;padding:50px 0 100px}
+ .t-event .hero-copy{grid-row:1/3}.t-event .reg{grid-column:2;grid-row:1;order:1}.t-event .hero-fig.duo{grid-column:2;grid-row:2;aspect-ratio:3/2;order:2}
+ .t-event .when{grid-template-columns:repeat(3,auto);justify-content:start;gap:0 34px}.t-event .when div:last-child{grid-column:auto}}
+.t-event .sec{background:var(--paper);color:var(--paper-ink)}
+.t-event .sec .lede,.t-event .sec p{color:inherit}
+.t-event .sec:nth-of-type(even){background:var(--bg);color:var(--ink)}
+.t-event .sec h2{font:800 clamp(2rem,6.4vw,4rem)/.98 var(--f-head);letter-spacing:-.04em}
+.t-event .kicker{color:inherit;opacity:.85}
+.t-event .agenda-list time{font-family:var(--f-head);font-weight:800;font-size:1.2rem;color:inherit}
+.t-event .agenda-list li{border-top:3px solid currentColor}
+.t-event .step-list{border-top:0}.t-event .step-list li{border-top:3px solid currentColor}
+.t-event .step-list li::before{color:inherit}
+.t-event .person .ph{background:var(--accent);border:3px solid currentColor;border-radius:50%;aspect-ratio:1;width:150px}
+.t-event .person .mono{color:var(--accent-ink);font-weight:800}
+.t-event .people .person{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}
+.t-event .person .ph{grid-row:1/4}
+.t-event .stat-list b{font-weight:800}
+.t-event .cta{background:var(--accent)!important;color:var(--accent-ink)!important}
+.t-event .cta .btn{background:#0c0c0c;color:#fff;font-family:var(--f-head)}
+.t-event[data-style=b] .cta .btn{background:#0f3d2e;color:#f3ece0}
+.t-event .foot{background:#0c0c0c;color:#fff}
+.t-event[data-style=b] .foot{background:#0f3d2e}
+.t-event .faq-list details{border-color:currentColor}
+.t-event .sec blockquote{background:transparent;border:3px solid currentColor}
+.t-event{--sticky-bg:#0c0c0c}
+.t-event .s-go{font-family:var(--f-head)}

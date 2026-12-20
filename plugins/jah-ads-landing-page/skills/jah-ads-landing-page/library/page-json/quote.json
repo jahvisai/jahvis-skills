@@ -1,0 +1,341 @@
+{
+ "template": "quote",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Roof price in 60 seconds | Ridgeline Roofing",
+  "description": "Sample page for a made-up roofer."
+ },
+ "brand": {
+  "name": "Ridgeline Roofing",
+  "phone": "(555) 010-0142",
+  "privacy_url": "https://example.com/privacy",
+  "address": "Serving the Ridgeview area"
+ },
+ "sticky": {
+  "mode": "both",
+  "label": "Get my price"
+ },
+ "flow": {
+  "layout": "inline",
+  "steps": [
+   {
+    "id": "address",
+    "type": "text",
+    "q": "What is the roof address?",
+    "placeholder": "123 Maple Street",
+    "autocomplete": "street-address",
+    "next": "Check my address",
+    "error": "Please type the address of the roof."
+   },
+   {
+    "id": "job",
+    "type": "choice",
+    "q": "What do you need?",
+    "options": [
+     {
+      "v": "repair",
+      "l": "Fix a leak or damage"
+     },
+     {
+      "v": "replace",
+      "l": "Replace the whole roof"
+     },
+     {
+      "v": "inspect",
+      "l": "A roof check before buying"
+     },
+     {
+      "v": "emergency",
+      "l": "Water is coming in now",
+      "sub": "We call you back first"
+     }
+    ],
+    "error": "Please pick one."
+   },
+   {
+    "id": "timing",
+    "type": "choice",
+    "q": "When do you want it done?",
+    "show_if": {
+     "q": "job",
+     "in": [
+      "repair",
+      "replace"
+     ]
+    },
+    "options": [
+     {
+      "v": "week",
+      "l": "This week"
+     },
+     {
+      "v": "month",
+      "l": "This month"
+     },
+     {
+      "v": "planning",
+      "l": "I am just planning"
+     }
+    ],
+    "error": "Please pick one."
+   }
+  ],
+  "contact": {
+   "title": "Where should we send your price?",
+   "fields": {
+    "name": "required",
+    "email": "required",
+    "phone": "required"
+   },
+   "consent": "I agree that Ridgeline Roofing may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Show my price",
+   "note": "No spam. Your address is only used for your quote."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "urgent",
+    "if": [
+     {
+      "q": "job",
+      "eq": "emergency"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/urgent",
+     "inbox": "urgent"
+    }
+   },
+   {
+    "name": "planning",
+    "if": [
+     {
+      "q": "timing",
+      "eq": "planning"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/planning",
+     "lead_event": false
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Thanks. Your price is on its way.",
+   "text": "We will text you a price range within one business hour.",
+   "steps": [
+    "Check your phone for our text.",
+    "Tell us if anything about the roof looks different.",
+    "Pick a time for a free visit if the range works for you."
+   ]
+  },
+  "urgent": {
+   "headline": "Call us now so we can send a crew.",
+   "text": "Water coming in cannot wait for a text. Call and ask for the leak line.",
+   "call": true,
+   "steps": [
+    "Put a bucket under the drip.",
+    "Move anything valuable away from the spot.",
+    "We will ask for your address on the call."
+   ]
+  },
+  "planning": {
+   "headline": "Thanks. We saved your details.",
+   "text": "We will email a short guide to planning a roof job. No call unless you ask.",
+   "steps": [
+    "Look for the guide in your inbox.",
+    "Reply any time with questions."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.quote",
+   "eyebrow": "Roof repair and replacement",
+   "headline": "Your roof price in *60 seconds*",
+   "sub": "Type your address. Answer two questions. See a price range before anyone calls you.",
+   "bullets": [
+    "A price range with no visit",
+    "One written quote after a free visit",
+    "Free to ask, no pressure"
+   ],
+   "image": {
+    "name": "quote-hero",
+    "alt": "Two roofers in hard hats nailing shingles on a pitched roof in late sun",
+    "focus": "45% 40%"
+   },
+   "caption": "Sample photo, made-up crew",
+   "proof_line": "Sample rating: 4.9 from 212 reviews"
+  },
+  {
+   "c": "ticker",
+   "items": [
+    "Price range in 60 seconds",
+    "Written quote, no surprise add-ons",
+    "Same crew from start to finish"
+   ]
+  },
+  {
+   "c": "steps",
+   "kicker": "How it works",
+   "title": "Three steps, no phone tag",
+   "items": [
+    {
+     "t": "Type your address",
+     "d": "We look at your roof size from the address."
+    },
+    {
+     "t": "Answer two questions",
+     "d": "What you need and when. That is all."
+    },
+    {
+     "t": "See your range",
+     "d": "Then pick a time for a free visit, or do nothing."
+    }
+   ]
+  },
+  {
+   "c": "calculator",
+   "kicker": "Rough cost guide",
+   "title": "Move the slider. See a range.",
+   "lede": "This is how the guide on your own page can work. Put your real price list in it.",
+   "inputs": [
+    {
+     "id": "size",
+     "type": "range",
+     "label": "Roof size (square feet)",
+     "min": 800,
+     "max": 4000,
+     "step": 100,
+     "default": 1800
+    },
+    {
+     "id": "type",
+     "type": "select",
+     "label": "Roof type",
+     "options": [
+      "Asphalt shingle",
+      "Metal",
+      "Flat membrane"
+     ]
+    }
+   ],
+   "base": 1500,
+   "terms": [
+    {
+     "input": "size",
+     "rate": 4.2
+    },
+    {
+     "input": "type",
+     "map": {
+      "Asphalt shingle": 0,
+      "Metal": 9000,
+      "Flat membrane": 2500
+     }
+    }
+   ],
+   "spread": 0.15,
+   "round": 50,
+   "result_label": "Typical range",
+   "note": "Sample numbers for a made-up business. Not a quote.",
+   "cta": "Get my exact price"
+  },
+  {
+   "c": "proof.band",
+   "kicker": "What customers say",
+   "title": "Straight talk about price",
+   "rating": "4.9",
+   "rating_label": "from 212 reviews",
+   "source": "Sample data. Use your real Google or Facebook rating and link it.",
+   "quotes": [
+    {
+     "q": "They told me the price up front and showed up on the day they said.",
+     "who": "Dana R.",
+     "where": "Ridgeview"
+    },
+    {
+     "q": "One crew, start to finish. The yard was clean when they left.",
+     "who": "Mike T.",
+     "where": "Oak Hill"
+    }
+   ]
+  },
+  {
+   "c": "comparison",
+   "kicker": "Why people ask us first",
+   "title": "How we quote vs the usual",
+   "cols": [
+    "Ridgeline",
+    "Door-to-door sellers"
+   ],
+   "rows": [
+    {
+     "l": "Price range before a visit",
+     "v": [
+      true,
+      false
+     ]
+    },
+    {
+     "l": "Written fixed quote",
+     "v": [
+      true,
+      "Sometimes"
+     ]
+    },
+    {
+     "l": "Same crew start to finish",
+     "v": [
+      true,
+      false
+     ]
+    },
+    {
+     "l": "Photos of the work sent to you",
+     "v": [
+      true,
+      false
+     ]
+    }
+   ],
+   "note": "Sample comparison for a made-up business. Only compare what you can prove."
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Before you type your address",
+   "items": [
+    {
+     "q": "Is the price range a real quote?",
+     "a": "No. It is a guide from your roof size. You get a fixed written quote after a free visit."
+    },
+    {
+     "q": "Do I have to book a visit?",
+     "a": "No. You can look at the range and stop there."
+    },
+    {
+     "q": "What do you do with my address?",
+     "a": "We use it to size your roof and send your price. We do not sell it."
+    },
+    {
+     "q": "What if my roof is leaking right now?",
+     "a": "Pick the leak answer. We call you back first, before anything else."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Ready to see your range?",
+   "sub": "It takes about a minute.",
+   "label": "Get my price"
+  }
+ ]
+}

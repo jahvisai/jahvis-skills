@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-12-19T10:00:00+00:00",
+  "client": "Bright Smile Dental",
+  "result": "PASS",
+  "paths_tested": 1,
+  "failures": [],
+  "paths": [
+    {
+      "path": "focused_page",
+      "landing_url": "https://brightsmile.example/new-patient",
+      "checks": [
+        {
+          "check": "tags reach the form",
+          "ok": true,
+          "seen": "all 3 tags on the form address"
+        },
+        {
+          "check": "test lead is in the CRM",
+          "ok": true,
+          "seen": "found in crm-export.csv"
+        },
+        {
+          "check": "CRM row shows the right ad name",
+          "ok": true,
+          "seen": "QA-TEST"
+        },
+        {
+          "check": "click id saved with the lead",
+          "ok": true,
+          "seen": "fbclid found in the CRM row"
+        },
+        {
+          "check": "own thank-you page, no auto-redirect",
+          "ok": true,
+          "seen": "its own address, no auto-redirect"
+        },
+        {
+          "check": "Meta counts the event once",
+          "ok": true,
+          "seen": "browser and server copy share 1 event id"
+        },
+        {
+          "check": "Meta's Test events tab sees it",
+          "ok": true,
+          "seen": "Test events tab showed Lead, deduplicated"
+        }
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "check": "the person who deletes the test rows is named",
+      "ok": true,
+      "seen": "owner"
+    },
+    {
+      "check": "the test event code is out of the live sign-up",
+      "ok": true,
+      "seen": "removed"
+    }
+  ]
+}

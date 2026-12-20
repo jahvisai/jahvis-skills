@@ -1,0 +1,148 @@
+{
+ "template": "voucher",
+ "style": "a",
+ "sample": true,
+ "meta": {
+  "title": "Your 3rd taco is free | Casa Brasa Tacos",
+  "description": "Sample page for a made-up restaurant."
+ },
+ "brand": {
+  "name": "Casa Brasa",
+  "phone": "(555) 010-0188",
+  "privacy_url": "https://example.com/privacy",
+  "address": "9 Market Street, Millbrook"
+ },
+ "sticky": {
+  "mode": "both",
+  "label": "Get my voucher"
+ },
+ "flow": {
+  "layout": "compact",
+  "steps": [],
+  "contact": {
+   "title": "Where should we send it?",
+   "fields": {
+    "name": "required",
+    "email": "required"
+   },
+   "consent": "I agree that Casa Brasa may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Email me my voucher",
+   "note": "One voucher per person. We email you the voucher and one deal a month. Unsubscribe any time."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  }
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Your voucher is on its way.",
+   "text": "Check your email. If it is not there in 5 minutes, look in spam.",
+   "steps": [
+    "Open the email.",
+    "Show it on your phone at the counter.",
+    "Order two tacos. The third is free."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.voucher",
+   "eyebrow": "Casa Brasa Tacos, Millbrook",
+   "headline": "Your 3rd taco is *free*",
+   "sub": "Show the voucher on your phone at the counter. Valid on weekday lunch.",
+   "coupon_title": "Get your voucher",
+   "offer": {
+    "big": "3rd taco",
+    "small": "free"
+   },
+   "image": {
+    "name": "voucher-hero",
+    "alt": "Three tacos with lime and cilantro on a plate over blue and yellow tiles",
+    "focus": "50% 50%"
+   },
+   "proof_line": "Sample rating: 4.7 from 388 reviews"
+  },
+  {
+   "c": "features",
+   "kicker": "Best sellers",
+   "title": "What to order",
+   "items": [
+    {
+     "t": "Al pastor",
+     "d": "Pork, pineapple and onion on a corn tortilla.",
+     "r": "$4.25"
+    },
+    {
+     "t": "Carne asada",
+     "d": "Grilled steak, cilantro and lime.",
+     "r": "$4.75"
+    },
+    {
+     "t": "Roasted veg",
+     "d": "Peppers, mushroom and queso fresco.",
+     "r": "$3.95"
+    }
+   ]
+  },
+  {
+   "c": "proof.band",
+   "kicker": "Reviews",
+   "title": "Fast, hot, fair",
+   "rating": "4.7",
+   "rating_label": "from 388 reviews",
+   "source": "Sample data. Link your real review profile.",
+   "quotes": [
+    {
+     "q": "The al pastor is the best lunch under ten dollars in town.",
+     "who": "Rosa D.",
+     "where": "Millbrook"
+    },
+    {
+     "q": "In and out in five minutes. Tortillas made fresh.",
+     "who": "Chris W.",
+     "where": "Market St"
+    }
+   ]
+  },
+  {
+   "c": "info",
+   "kicker": "Find us",
+   "title": "Hours and place",
+   "rows": [
+    {
+     "l": "Mon to Fri",
+     "v": "11 am to 9 pm"
+    },
+    {
+     "l": "Sat and Sun",
+     "v": "12 pm to 10 pm"
+    },
+    {
+     "l": "Address",
+     "v": "9 Market Street, Millbrook"
+    },
+    {
+     "l": "Phone",
+     "v": "(555) 010-0188"
+    }
+   ],
+   "map_link": "https://example.com/map"
+  },
+  {
+   "c": "cta",
+   "headline": "Hungry? Grab your voucher",
+   "sub": "Takes 10 seconds.",
+   "label": "Get my voucher"
+  },
+  {
+   "c": "disclaimer",
+   "title": "Voucher terms",
+   "items": [
+    "Sample page for a made-up restaurant.",
+    "One voucher per person. Weekdays 11 am to 3 pm. Buy two tacos, get the third free. Cannot be combined with other offers."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "quiz", "name": "Quiz", "visitor_does": "Answers four quick questions, then leaves contact details to get the result",
+  "regulated": true,
+  "fonts": [{"family": "Archivo", "file": "archivo-latin-wght-normal.woff2", "weight": "100 900"}],
+  "font_head": "\"Archivo\",\"Arial Black\",system-ui,sans-serif",
+  "font_body": "\"Archivo\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "styles": {
+    "a": {"name": "Tomato block", "note": "A solid red block behind a white quiz card with a hard black shadow.",
+      "tokens": {"bg": "#fff1e4", "ink": "#17120f", "muted": "#4a403a", "accent": "#c8200e", "accent_ink": "#ffffff", "accent2": "#c8200e",
+                 "surface": "#ffffff", "dark": "#17120f", "dark_ink": "#fff1e4", "line": "rgba(23,18,15,.2)", "line_strong": "#17120f"}},
+    "b": {"name": "Butter and green", "note": "Butter yellow block, deep green ink and buttons.",
+      "tokens": {"bg": "#fff8e0", "ink": "#0b3d2e", "muted": "#31574a", "accent": "#0b3d2e", "accent_ink": "#fff8e0", "accent2": "#0b3d2e",
+                 "surface": "#ffffff", "dark": "#0b3d2e", "dark_ink": "#fff8e0", "line": "rgba(11,61,46,.22)", "line_strong": "#0b3d2e"}}
+  }
+}

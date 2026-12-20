@@ -1,0 +1,344 @@
+{
+  "client_key": "bright-smile",
+  "built": "2026-12-19",
+  "offer_score": {
+    "parts": {
+      "clear_result": {
+        "score": 1,
+        "why": "New patient visit with a stated price."
+      },
+      "proof": {
+        "score": 2,
+        "why": "Made-up example: a rating and one review on file, plus the opening hours."
+      },
+      "low_risk": {
+        "score": 1,
+        "why": "Price told before the visit."
+      },
+      "reason_to_act_now": {
+        "score": 0,
+        "why": "No deadline yet."
+      }
+    },
+    "weakest": "reason_to_act_now",
+    "total": 3,
+    "fixes": [
+      {
+        "fix": "Add a booking deadline the client can honor.",
+        "needs_from_client": "a real date"
+      }
+    ]
+  },
+  "ideas": [
+    {
+      "id": "new-patient-99",
+      "name": "New patient special",
+      "status": "approved",
+      "format": "static",
+      "hook": "New patient exam, X-rays and a cleaning for $99",
+      "main_point": "A clear price before you come in.",
+      "learns_from": {
+        "competitor": "Example competitor",
+        "ad_archive_id": "000000000000000",
+        "link": "https://www.facebook.com/ads/library/?id=000000000000000"
+      },
+      "rule": "Say the price before the visit. No claims about pain or results.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "New to the area? Your first visit is $99: exam, X-rays and a cleaning. Pick a time that fits.",
+          "Your first visit with us is $99. You see the price before you book.",
+          "Need a dentist? New patients pay $99 for an exam, X-rays and a cleaning."
+        ],
+        "headlines": [
+          "New patient visit, $99",
+          "Exam, X-rays, cleaning",
+          "See the price first"
+        ],
+        "descriptions": [
+          "Book online in a minute",
+          "Evening hours too"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "Exam, X-rays and a cleaning"
+      },
+      "static_design": {
+        "layout": "split",
+        "photo": "brand/photos/front-desk.jpg",
+        "photo_source": "ai",
+        "photo_subject": "scene",
+        "photo_focus": {
+          "1x1": "1.1@50% 100%@50% 100%",
+          "4x5": "1.0@50% 50%",
+          "9x16": "0.8@50% 40%@50% 0%"
+        },
+        "kicker": "New patients only",
+        "headline": "Exam, X-rays and a *cleaning*",
+        "items": [
+          "Same-week appointments",
+          "Clear price before we start"
+        ],
+        "badge": {
+          "top": "Total",
+          "big": "$99",
+          "bottom": "New patients"
+        },
+        "cta_sub": "brightsmile.example",
+        "footer": "New patients without insurance. Ask us for details.",
+        "sub": "",
+        "photo_min": {
+          "1x1": 0.44,
+          "4x5": 0.54,
+          "9x16": 0.44
+        }
+      },
+      "landing": {
+        "headline": "Exam, X-rays and a *cleaning* for $99",
+        "form_title": "Book your $99 visit",
+        "button": "Book my visit",
+        "bullets": [
+          "Same-week appointments",
+          "Price told before the visit",
+          "Open Saturdays and two evenings"
+        ],
+        "thank_headline": "Thanks. We have your request.",
+        "thank_text": "Bright Smile Dental will contact you to pick a time.",
+        "next_steps": [
+          "Watch for a call or text from us.",
+          "Have your insurance card handy if you have one."
+        ]
+      }
+    },
+    {
+      "id": "saturday-open",
+      "name": "Saturday hours",
+      "status": "approved",
+      "format": "static",
+      "hook": "A dentist visit that fits your week",
+      "main_point": "Open Saturday 8 to 2, plus two evenings.",
+      "learns_from": {
+        "competitor": "Example competitor",
+        "ad_archive_id": "000000000000000",
+        "link": "https://www.facebook.com/ads/library/?id=000000000000000"
+      },
+      "rule": "Say the price before the visit. No claims about pain or results.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "No more taking a day off work. We are open Saturday morning and two evenings a week.",
+          "Work all week? Book a Saturday visit with Bright Smile Dental.",
+          "Saturday 8 to 2 and two evenings a week. Pick a time online."
+        ],
+        "headlines": [
+          "Saturday dentist hours",
+          "Open Saturdays",
+          "Visits that fit your week"
+        ],
+        "descriptions": [
+          "See open times",
+          "Book online"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "A dentist visit that fits *your week*"
+      },
+      "static_design": {
+        "layout": "photo",
+        "photo": "brand/photos/waiting-room.jpg",
+        "photo_source": "ai",
+        "photo_subject": "scene",
+        "kicker": "Now open Saturdays",
+        "sub": "Saturday 8 to 2, plus two evenings.",
+        "cta_sub": "brightsmile.example",
+        "photo_focus": {
+          "1x1": "1.12@50% 100%@50% 100%",
+          "4x5": "1.16@50% 60%@50% 100%"
+        }
+      }
+    },
+    {
+      "id": "new-dentist-checklist",
+      "name": "Checklist",
+      "status": "approved",
+      "format": "static",
+      "hook": "Picking a new dentist? Check for these 4",
+      "main_point": "Four things worth checking before you choose.",
+      "learns_from": {
+        "competitor": "Example competitor",
+        "ad_archive_id": "000000000000000",
+        "link": "https://www.facebook.com/ads/library/?id=000000000000000"
+      },
+      "rule": "Say the price before the visit. No claims about pain or results.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "Four things worth checking before you pick a dentist. We meet all four.",
+          "Price first, hours that fit, time for questions, easy to reach. That is how we work."
+        ],
+        "headlines": [
+          "Your new dentist checklist",
+          "4 things to check",
+          "Bright Smile checks all 4"
+        ],
+        "descriptions": [
+          "Book a visit"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "Picking a new dentist? Check for *these 4*"
+      },
+      "static_design": {
+        "layout": "checklist",
+        "photo": "brand/photos/treatment-room.jpg",
+        "photo_source": "ai",
+        "photo_subject": "scene",
+        "kicker": "Picking a new dentist?",
+        "headline": "Check for *these 4*",
+        "items": [
+          "Price told before the visit",
+          "Open when you can come",
+          "Time to answer your questions",
+          "Easy to reach by text"
+        ],
+        "sub": "Bright Smile checks every box."
+      }
+    },
+    {
+      "id": "usual-vs-ours",
+      "name": "Compare",
+      "status": "approved",
+      "format": "static",
+      "hook": "The usual visit vs ours",
+      "main_point": "Price first, hours that fit, a real reply.",
+      "learns_from": {
+        "competitor": "Example competitor",
+        "ad_archive_id": "000000000000000",
+        "link": "https://www.facebook.com/ads/library/?id=000000000000000"
+      },
+      "rule": "Say the price before the visit. No claims about pain or results.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "See how a visit with us is different. Price first, hours that fit, and a real reply.",
+          "Price after the visit, weekday hours, a callback. Or ours. See the difference."
+        ],
+        "headlines": [
+          "Dentist visits, made simple",
+          "The usual way vs ours",
+          "Price before the visit"
+        ],
+        "descriptions": [
+          "Book your visit"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "The usual visit *vs* ours"
+      },
+      "static_design": {
+        "layout": "compare",
+        "photo": "brand/photos/dentist-greeting.jpg",
+        "photo_source": "ai",
+        "photo_subject": "scene",
+        "compare": {
+          "left_title": "The usual way",
+          "right_title": "Bright Smile",
+          "left": [
+            "Price after the visit",
+            "Weekday hours only",
+            "Wait for a callback"
+          ],
+          "right": [
+            "Price before the visit",
+            "Saturday and evenings",
+            "Text us, we reply"
+          ]
+        },
+        "photo_focus": {
+          "9x16": "0.82@50% 40%@50% 0%"
+        }
+      }
+    },
+    {
+      "id": "patients-say",
+      "name": "A patient's words",
+      "status": "approved",
+      "format": "static",
+      "hook": "They told me the price first",
+      "main_point": "A real review, with the rating next to it.",
+      "learns_from": {
+        "competitor": "Example competitor",
+        "ad_archive_id": "000000000000000",
+        "link": "https://www.facebook.com/ads/library/?id=000000000000000"
+      },
+      "rule": "Say the price before the visit. No claims about pain or results.",
+      "rule_source": "ours",
+      "proof_used": [
+        "Rated 4.9 from 212 Google reviews"
+      ],
+      "copy": {
+        "primary_texts": [
+          "Patients say it best. Book a new patient visit with Bright Smile Dental.",
+          "Price told first, no surprises. See what patients say.",
+          "Rated 4.9 from 212 Google reviews. Pick a time online."
+        ],
+        "headlines": [
+          "What patients say",
+          "Rated 4.9 on Google",
+          "No surprises"
+        ],
+        "descriptions": [
+          "See open times",
+          "Book online"
+        ],
+        "cta": "Book Now",
+        "on_image_line": "They told me the price before I sat down. No surprises."
+      },
+      "static_design": {
+        "layout": "review",
+        "photo": "brand/photos/treatment-room.jpg",
+        "photo_source": "ai",
+        "photo_subject": "scene",
+        "photo_focus": "50% 50%",
+        "kicker": "What patients say",
+        "quote_by": "Sam R., Google review",
+        "proof": "Rated 4.9 from 212 Google reviews",
+        "footer": "Sample ad for a made-up business. The review is made up too."
+      }
+    },
+    {
+      "id": "saturday-video",
+      "name": "Saturday hours video",
+      "status": "approved",
+      "format": "video",
+      "hook": "Work all week? We are open Saturday.",
+      "main_point": "Saturday 8 to 2, plus two evenings.",
+      "learns_from": {
+        "competitor": "Example competitor",
+        "ad_archive_id": "000000000000000",
+        "link": "https://www.facebook.com/ads/library/?id=000000000000000"
+      },
+      "rule": "Say the price before the visit. No claims about pain or results.",
+      "rule_source": "ours",
+      "proof_used": [],
+      "copy": {
+        "primary_texts": [
+          "No more taking a day off for the dentist. We are open Saturday morning and two evenings a week.",
+          "Work all week? Book a Saturday visit. Pick a time online in about a minute.",
+          "Saturday 8 to 2 and two evenings. New patients pay $99 for an exam, X-rays and a cleaning."
+        ],
+        "headlines": [
+          "Saturday dentist hours",
+          "Open Saturdays",
+          "Pick a time online"
+        ],
+        "descriptions": [
+          "Book online",
+          "New patients welcome"
+        ],
+        "cta": "Learn More",
+        "on_image_line": "A dentist that fits *your week*"
+      }
+    }
+  ]
+}

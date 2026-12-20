@@ -1,0 +1,16 @@
+{
+  "title": "jah-meta-plan-page",
+  "prompt": "/jah-meta-plan-page Build the plan page for bright-smile-dental and put it live on Vercel. Wait for my yes.",
+  "lines": [
+    {"kind": "tool", "text": "Bash(build_plan.py --client bright-smile-dental --review)"},
+    {"kind": "ok", "text": "REVIEW COPY written: 9 sections, 3 ideas, 2 questions, 6 ad files"},
+    {"kind": "warn", "text": "Next: 1 Vercel project, 1 private Blob store. Client work needs a paid Vercel plan. Say yes to go on."},
+    {"kind": "tool", "text": "Bash(set_secrets.py --client bright-smile-dental)"},
+    {"kind": "ok", "text": "Set on Vercel: PLAN_PASSWORD, PLAN_SECRET (names only, never the values)"},
+    {"kind": "tool", "text": "Bash(npx vercel@latest deploy --prod)"},
+    {"kind": "text", "text": "The review copy is live. Open it, press Yes on 1 ad, and tell me when you see Saved."},
+    {"kind": "tool", "text": "Bash(export_answers.py --from-blob --test)"},
+    {"kind": "ok", "text": "TEST OK: 1 test answers arrived. Nothing was written."},
+    {"kind": "file", "text": "Real copy deployed to the same link. Send the link and the password in 2 messages."}
+  ]
+}

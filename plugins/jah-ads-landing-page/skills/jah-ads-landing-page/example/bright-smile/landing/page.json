@@ -1,0 +1,209 @@
+{
+ "template": "visit",
+ "style": "a",
+ "sample": false,
+ "meta": {
+  "title": "New patient exam, X-rays and a cleaning for $99 | Bright Smile Dental",
+  "description": "Book your first visit at Bright Smile Dental. The price is on the page before you come in."
+ },
+ "brand": {
+  "name": "Bright Smile Dental",
+  "phone": "(555) 201-4477",
+  "privacy_url": "https://brightsmile.test/privacy",
+  "address": "214 Harbor Road"
+ },
+ "sticky": {
+  "mode": "both",
+  "label": "Book a visit"
+ },
+ "flow": {
+  "layout": "cards",
+  "steps": [
+   {
+    "id": "reason",
+    "type": "choice",
+    "q": "What brings you in?",
+    "options": [
+     {
+      "v": "checkup",
+      "l": "Check-up and cleaning"
+     },
+     {
+      "v": "pain",
+      "l": "Tooth pain or a broken tooth",
+      "sub": "We try to see you today"
+     },
+     {
+      "v": "whitening",
+      "l": "Whitening"
+     },
+     {
+      "v": "braces",
+      "l": "Braces or aligners"
+     }
+    ],
+    "error": "Please pick one."
+   },
+   {
+    "id": "patient",
+    "type": "choice",
+    "q": "Have you been to us before?",
+    "show_if": {
+     "q": "reason",
+     "in": [
+      "checkup",
+      "whitening"
+     ]
+    },
+    "options": [
+     {
+      "v": "new",
+      "l": "No, I am new"
+     },
+     {
+      "v": "existing",
+      "l": "Yes, I am a patient"
+     }
+    ],
+    "error": "Please pick one."
+   }
+  ],
+  "contact": {
+   "title": "Where should we reach you?",
+   "fields": {
+    "name": "required",
+    "email": "required",
+    "phone": "required"
+   },
+   "consent": "I agree that Bright Smile Dental may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "submit": "Request a time",
+   "note": "We call within one business day. Please do not send medical details in this form."
+  }
+ },
+ "routing": {
+  "default": {
+   "redirect": "/thank-you"
+  },
+  "rules": [
+   {
+    "name": "urgent",
+    "if": [
+     {
+      "q": "reason",
+      "eq": "pain"
+     }
+    ],
+    "route": {
+     "redirect": "/thank-you/urgent",
+     "inbox": "urgent"
+    }
+   }
+  ]
+ },
+ "thank_you": {
+  "default": {
+   "headline": "Thanks. We will call you soon.",
+   "text": "Our front desk will call within one business day to find a time that works.",
+   "steps": [
+    "Keep your phone close. We may call from a local number.",
+    "Bring your insurance card if you have one.",
+    "Arrive 10 minutes early for forms."
+   ]
+  },
+  "urgent": {
+   "headline": "Please call us now.",
+   "text": "Calling is fastest for pain or a broken tooth. If you have swelling in your face or trouble breathing, go to an emergency room.",
+   "call": true,
+   "steps": [
+    "Call the office.",
+    "Tell us what happened.",
+    "We will fit you in as soon as we can."
+   ]
+  }
+ },
+ "sections": [
+  {
+   "c": "hero.visit",
+   "eyebrow": "Family dentist in Linden Park",
+   "headline": "New patient exam, X-rays and a cleaning for *$99*",
+   "sub": "Book online in a minute. You see the price before you come in, and you pay it at the visit.",
+   "image": {
+    "file": "brand/photos/hero.jpg",
+    "alt": "A friendly dentist talking with a patient (AI picture)",
+    "focus": "50% 40%"
+   },
+   "proof_line": "Evening hours on Tuesday and Thursday"
+  },
+  {
+   "c": "steps",
+   "kicker": "Your first visit",
+   "title": "What happens when you come in",
+   "items": [
+    {
+     "t": "A short chat",
+     "d": "We ask what you want and what worries you."
+    },
+    {
+     "t": "Exam and X-rays",
+     "d": "We look, then explain what we see in plain words."
+    },
+    {
+     "t": "Cleaning and a plan",
+     "d": "You leave with a written plan and prices."
+    }
+   ]
+  },
+  {
+   "c": "info",
+   "kicker": "Plan your visit",
+   "title": "Hours, cost and insurance",
+   "rows": [
+    {
+     "l": "Hours",
+     "v": "Mon to Fri 8 to 5, Tue and Thu until 7"
+    },
+    {
+     "l": "No insurance",
+     "v": "New patient special is $99"
+    },
+    {
+     "l": "Address",
+     "v": "214 Harbor Road"
+    }
+   ]
+  },
+  {
+   "c": "faq",
+   "kicker": "Questions",
+   "title": "Cost, nerves and kids",
+   "items": [
+    {
+     "q": "What does the first visit cost?",
+     "a": "The new patient special is $99 with no insurance. If you have insurance we check your plan first and tell you the cost."
+    },
+    {
+     "q": "I am nervous. Can you go slowly?",
+     "a": "Yes. We explain each step and stop when you raise a hand."
+    },
+    {
+     "q": "Do you see children?",
+     "a": "Yes, from age 3. Ask us when you call."
+    }
+   ]
+  },
+  {
+   "c": "cta",
+   "headline": "Pick a time that works for you",
+   "sub": "Answer one question and we will call you.",
+   "label": "Book a visit"
+  },
+  {
+   "c": "disclaimer",
+   "title": "Please read",
+   "items": [
+    "Costs and results differ from person to person. Your dentist will tell you what is right for you.",
+    "Do not send medical details through this form. Call the office."
+   ]
+  }
+ ]
+}

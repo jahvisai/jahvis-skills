@@ -1,0 +1,155 @@
+{
+ "schema": "ads-report/1",
+ "generated": "2026-12-21",
+ "client_name": "Bright Smile Dental",
+ "week": {
+  "start": "2026-12-14",
+  "end": "2026-12-20",
+  "label": "Dec 14 to Dec 20"
+ },
+ "currency": "USD",
+ "result_word": {
+  "one": "lead",
+  "many": "leads"
+ },
+ "status": "good",
+ "status_label": "On target",
+ "headline": "13 leads last week at $76.92 each. Under our $87.50 target.",
+ "numbers": {
+  "spend": 1000.0,
+  "spend_before": 1000.0,
+  "results": 13.0,
+  "results_before": 12.0,
+  "cost_per_result": 76.92,
+  "cost_per_result_before": 83.33,
+  "target_cost": 87.5,
+  "max_cost": 175,
+  "impressions": 50000.0,
+  "reach": 20800.0,
+  "frequency": 2.4,
+  "link_clicks": 572.0,
+  "landing_page_views": 478.0,
+  "cpm": 20.0,
+  "link_ctr_pct": 1.14,
+  "cost_per_link_click": 1.75,
+  "lpv_rate_pct": 83.57,
+  "conversion_rate_pct": 2.72,
+  "roas": null,
+  "your_count": 11,
+  "gap": 2.0,
+  "qualified": 7,
+  "customers": 3,
+  "cost_per_qualified_lead": 142.86,
+  "cost_per_customer": 333.33
+ },
+ "meanings": [
+  {
+   "key": "cpm",
+   "label": "Price to be seen",
+   "value": "$20.00",
+   "meaning": "What 1,000 views of the ads cost.",
+   "compare": "same as the week before"
+  },
+  {
+   "key": "link_ctr_pct",
+   "label": "Clicked the link",
+   "value": "1.14%",
+   "meaning": "The share of views where someone clicked through.",
+   "compare": "down 10% from the week before"
+  },
+  {
+   "key": "lpv_rate_pct",
+   "label": "Page opened",
+   "value": "83.6%",
+   "meaning": "The share of clicks where the page really opened.",
+   "compare": "same as the week before"
+  },
+  {
+   "key": "conversion_rate_pct",
+   "label": "Became a lead",
+   "value": "2.72%",
+   "meaning": "The share of page visits that became a lead.",
+   "compare": "up 19% from the week before"
+  },
+  {
+   "key": "frequency",
+   "label": "Times each person saw an ad",
+   "value": "2.4",
+   "meaning": "3 or more in a week, with a rising cost, can mean people are tired of the ads.",
+   "compare": ""
+  }
+ ],
+ "best_ad": {
+  "name": "Free cleaning offer",
+  "kind": "best",
+  "spend": 2240.0,
+  "results": 34.0,
+  "cost_per_result": 65.88,
+  "why": "34 leads from $2,240 in the last 4 weeks."
+ },
+ "worst_ad": {
+  "name": "Old whitening offer",
+  "kind": "worst",
+  "spend": 480.0,
+  "results": 0.0,
+  "cost_per_result": null,
+  "why": "Spent $480 in the last 4 weeks and brought no leads."
+ },
+ "next_steps": [
+  "Pause \"Old whitening offer\". It spent $480 and brought no leads.",
+  "Keep \"Free cleaning offer\" running and test one new version of it.",
+  "Add new ads once this week, all together, so Meta only has to relearn once."
+ ],
+ "changed_this_week": [
+  "Landing page: shorter form, 5 questions to 3"
+ ],
+ "history": [
+  {
+   "week_start": "2026-11-23",
+   "spend": 1000.0,
+   "results": 11.0,
+   "cost_per_result": 90.91
+  },
+  {
+   "week_start": "2026-11-30",
+   "spend": 1000.0,
+   "results": 12.0,
+   "cost_per_result": 83.33
+  },
+  {
+   "week_start": "2026-12-07",
+   "spend": 1000.0,
+   "results": 12.0,
+   "cost_per_result": 83.33
+  },
+  {
+   "week_start": "2026-12-14",
+   "spend": 1000.0,
+   "results": 13.0,
+   "cost_per_result": 76.92
+  }
+ ],
+ "ads": [
+  {
+   "name": "Free cleaning offer",
+   "spend": 560.0,
+   "results": 10.0,
+   "cost_per_result": 56.0,
+   "link_ctr_pct": 1.4
+  },
+  {
+   "name": "Smile check video",
+   "spend": 320.0,
+   "results": 3.0,
+   "cost_per_result": 106.67,
+   "link_ctr_pct": 0.9
+  },
+  {
+   "name": "Old whitening offer",
+   "spend": 120.0,
+   "results": 0.0,
+   "cost_per_result": null,
+   "link_ctr_pct": 0.6
+  }
+ ]
+}
