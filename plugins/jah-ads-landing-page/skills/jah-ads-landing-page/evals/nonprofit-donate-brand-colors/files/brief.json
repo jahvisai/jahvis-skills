@@ -1,0 +1,14 @@
+{
+  "ideas": [
+    {
+      "id": "monthly-gift",
+      "name": "Monthly gift",
+      "status": "approved",
+      "hook": "A $25 gift fills a grocery bag",
+      "main_point": "Pick a gift amount",
+      "copy": {
+        "on_image_line": "A $25 gift fills a grocery bag"
+      }
+    }
+  ]
+}

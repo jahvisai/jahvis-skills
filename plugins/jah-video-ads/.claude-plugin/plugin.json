@@ -1,7 +1,7 @@
 {
   "name": "jah-video-ads",
-  "version": "1.1.0",
-  "description": "Turn an approved video idea into finished Meta video ads from your reference photos: 9 formats at 6, 15 or 30 seconds, 3 to 5 hooks over one body, stills checked against the real product, motion in code or AI clips, voice and word-timed captions, 9:16, 4:5 and 1:1 renders, checks, a price and spend cap before any paid step, and paused launch rows.",
+  "version": "1.2.0",
+  "description": "Pick the right kind of Meta video ad for an offer, with the tool, the price and the reason, then make it: 12 ad types, 6, 15 or 30 seconds, stills checked against the real product, AI clips, a talking presenter or motion in code, voice and captions, 9:16, 4:5 and 1:1, 14 checks, a price and spend cap before any paid step, and paused launch rows.",
   "author": {
     "name": "JAHVIS AI"
   },

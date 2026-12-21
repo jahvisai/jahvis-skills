@@ -26,7 +26,8 @@
     "role": "business-presenter",
     "label": "AI presenter",
     "likeness": "made-up",
-    "note": "A made-up person who speaks for the business. Not a customer, not a real person."
+    "note": "A made-up person shown in still pictures, with captions and no talking. For a talking presenter, remove talking: false and follow references/recipes/talking-presenter.md.",
+    "talking": false
   },
   "voice": {
     "kind": "none"
@@ -42,11 +43,11 @@
       "shows": "product",
       "claim": "matte sage green finish",
       "title": "Meet Oto",
-      "caption": "We make kettles.",
-      "spoken": "We make Oto kettles.",
+      "spoken": "We make the Oto kettle.",
       "motion": "push_slow",
       "hook": true,
-      "title_at": "low"
+      "title_at": "low",
+      "caption_from": "spoken"
     },
     {
       "id": "pour",
@@ -56,15 +57,15 @@
       "shows": "product",
       "claim": "gooseneck spout for a thin steady pour",
       "title": "",
-      "caption": "Thin pour.",
-      "spoken": "Thin, steady pour.",
+      "spoken": "You get a thin, steady pour.",
       "motion": "pan_right",
       "key": [
         0.2,
         0.5,
         0.1,
         0.03
-      ]
+      ],
+      "caption_from": "spoken"
     },
     {
       "id": "dial",
@@ -74,15 +75,15 @@
       "shows": "product",
       "claim": "dial thermometer in the lid",
       "title": "",
-      "caption": "Dial in the lid.",
-      "spoken": "Dial in the lid.",
+      "spoken": "The dial shows you the heat.",
       "motion": "push_slow",
       "key": [
         0.42,
         0.44,
         0.18,
         0.085
-      ]
+      ],
+      "caption_from": "spoken"
     },
     {
       "id": "handle",
@@ -92,15 +93,15 @@
       "shows": "product",
       "claim": "walnut handle",
       "title": "",
-      "caption": "Walnut handle.",
-      "spoken": "Walnut handle.",
+      "spoken": "You hold it by real walnut.",
       "motion": "pull_back",
       "key": [
         0.4,
         0.43,
         0.2,
         0.09
-      ]
+      ],
+      "caption_from": "spoken"
     },
     {
       "id": "cup2",
@@ -110,10 +111,10 @@
       "shows": "product",
       "claim": "matte sage green finish",
       "title": "",
-      "caption": "Matte sage green.",
-      "spoken": "Matte sage green.",
+      "spoken": "It comes in matte sage green.",
       "motion": "pull_back",
-      "focus": "50% 70%"
+      "focus": "50% 70%",
+      "caption_from": "spoken"
     },
     {
       "id": "cta",

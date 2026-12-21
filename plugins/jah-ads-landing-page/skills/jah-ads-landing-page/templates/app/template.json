@@ -1,0 +1,64 @@
+{
+  "id": "app",
+  "name": "App Download or Waitlist",
+  "visitor_does": "Joins the waitlist with an email, or taps a store button",
+  "regulated": false,
+  "event": {
+    "name": "Lead",
+    "allowed": [
+      "Lead",
+      "CompleteRegistration"
+    ],
+    "why": "A waitlist sign-up is a lead. A tap on a store button is not reported by this page: measure installs with the app's own Meta setup or an app install campaign."
+  },
+  "fonts": [
+    {
+      "family": "Bricolage Grotesque",
+      "file": "bricolage-grotesque-latin-wght-normal.woff2",
+      "weight": "200 800"
+    },
+    {
+      "family": "Work Sans",
+      "file": "work-sans-latin-wght-normal.woff2",
+      "weight": "100 900"
+    }
+  ],
+  "font_head": "\"Bricolage Grotesque\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "font_body": "\"Work Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "styles": {
+    "a": {
+      "name": "Mist and green",
+      "note": "Pale grey-green page, one deep green button, a phone drawn in CSS.",
+      "tokens": {
+        "bg": "#edf2ef",
+        "ink": "#0f2019",
+        "muted": "#475a52",
+        "accent": "#0b6b4f",
+        "accent_ink": "#ffffff",
+        "accent2": "#0b6b4f",
+        "surface": "#ffffff",
+        "dark": "#0f2a22",
+        "dark_ink": "#edf2ef",
+        "line": "rgba(15,32,25,.16)",
+        "line_strong": "#7a8b83"
+      }
+    },
+    "b": {
+      "name": "Navy and sky",
+      "note": "Deep navy page, pale blue button, a phone drawn in CSS.",
+      "tokens": {
+        "bg": "#0c1b30",
+        "ink": "#e9eff8",
+        "muted": "#b9c6d8",
+        "accent": "#8cc8ff",
+        "accent_ink": "#0c1b30",
+        "accent2": "#8cc8ff",
+        "surface": "#142943",
+        "dark": "#07111f",
+        "dark_ink": "#e9eff8",
+        "line": "rgba(233,239,248,.18)",
+        "line_strong": "#7d90aa"
+      }
+    }
+  }
+}

@@ -1,20 +1,74 @@
 {
-  "id": "trial", "name": "Free Trial", "visitor_does": "Picks a free class time and leaves a phone number",
+  "id": "trial",
+  "name": "Free Trial",
+  "visitor_does": "Picks a free class time and leaves a phone number",
   "regulated": false,
+  "event": {
+    "name": "StartTrial",
+    "allowed": [
+      "StartTrial",
+      "Lead"
+    ],
+    "why": "The visitor signs up for a free class or week, which is what StartTrial means."
+  },
   "fonts": [
-    {"family": "Barlow Condensed", "file": "barlow-condensed-latin-800-normal.woff2", "weight": "800"},
-    {"family": "Barlow Condensed", "file": "barlow-condensed-latin-600-normal.woff2", "weight": "600"},
-    {"family": "Barlow", "file": "barlow-latin-400-normal.woff2", "weight": "400"},
-    {"family": "Barlow", "file": "barlow-latin-600-normal.woff2", "weight": "600 700"}
+    {
+      "family": "Barlow Condensed",
+      "file": "barlow-condensed-latin-800-normal.woff2",
+      "weight": "800"
+    },
+    {
+      "family": "Barlow Condensed",
+      "file": "barlow-condensed-latin-600-normal.woff2",
+      "weight": "600"
+    },
+    {
+      "family": "Barlow",
+      "file": "barlow-latin-400-normal.woff2",
+      "weight": "400"
+    },
+    {
+      "family": "Barlow",
+      "file": "barlow-latin-600-normal.woff2",
+      "weight": "600 700"
+    }
   ],
   "font_head": "\"Barlow Condensed\",\"Arial Narrow\",Impact,sans-serif",
   "font_body": "\"Barlow\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
   "styles": {
-    "a": {"name": "Black and orange", "note": "Black page, huge condensed capitals, one hot orange. Photo has film grain.",
-      "tokens": {"bg": "#0d0d0d", "ink": "#f5f2ea", "muted": "#bdb8ab", "accent": "#ff5a1f", "accent_ink": "#0d0d0d", "accent2": "#ff8a5c",
-                 "surface": "#181818", "dark": "#000000", "dark_ink": "#f5f2ea", "line": "rgba(245,242,234,.2)", "line_strong": "#77736a"}},
-    "b": {"name": "Concrete and lime", "note": "Light concrete page, black type, lime buttons. Dark photo stays dark.",
-      "tokens": {"bg": "#ecebe4", "ink": "#0d0d0d", "muted": "#47463f", "accent": "#c6ff3d", "accent_ink": "#0d0d0d", "accent2": "#0d0d0d",
-                 "surface": "#ffffff", "dark": "#0d0d0d", "dark_ink": "#ecebe4", "line": "rgba(13,13,13,.2)", "line_strong": "#0d0d0d"}}
+    "a": {
+      "name": "Black and orange",
+      "note": "Black page, huge condensed capitals, one hot orange. Photo has film grain.",
+      "tokens": {
+        "bg": "#0d0d0d",
+        "ink": "#f5f2ea",
+        "muted": "#bdb8ab",
+        "accent": "#ff5a1f",
+        "accent_ink": "#0d0d0d",
+        "accent2": "#ff8a5c",
+        "surface": "#181818",
+        "dark": "#000000",
+        "dark_ink": "#f5f2ea",
+        "line": "rgba(245,242,234,.2)",
+        "line_strong": "#77736a"
+      }
+    },
+    "b": {
+      "name": "Concrete and lime",
+      "note": "Light concrete page, black type, lime buttons. Dark photo stays dark.",
+      "tokens": {
+        "bg": "#ecebe4",
+        "ink": "#0d0d0d",
+        "muted": "#47463f",
+        "accent": "#c6ff3d",
+        "accent_ink": "#0d0d0d",
+        "accent2": "#0d0d0d",
+        "surface": "#ffffff",
+        "dark": "#0d0d0d",
+        "dark_ink": "#ecebe4",
+        "line": "rgba(13,13,13,.2)",
+        "line_strong": "#0d0d0d"
+      }
+    }
   }
 }

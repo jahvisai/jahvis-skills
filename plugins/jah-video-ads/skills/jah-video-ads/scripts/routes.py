@@ -118,6 +118,24 @@ def data_uri(path: Path) -> str:
     return f"data:{mt};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+def fal_upload(path: Path, key: str) -> str:
+    """Put a file in fal's own storage and return its web address. Some models (HeyGen) answer 500 to a file packed
+    inside the request, so their route sets upload_files: true. The file is only readable through the address."""
+    mt = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+    base = base_url("https://rest.alpha.fal.ai", "VIDEO_ADS_FAL_STORAGE_BASE")
+    init = json.loads(http("POST", f"{base}/storage/upload/initiate?storage_type=fal-cdn-v3",
+                           {"Authorization": f"Key {key}", "Content-Type": "application/json"},
+                           json.dumps({"content_type": mt, "file_name": path.name}).encode()))
+    if not init.get("upload_url") or not init.get("file_url"):
+        raise Stop("fal storage did not return an upload address")
+    http("PUT", init["upload_url"], {"Content-Type": mt}, path.read_bytes())
+    return init["file_url"]
+
+
+def file_ref(path: Path, r: dict, key: str) -> str:
+    return fal_upload(path, key) if r.get("upload_files") else data_uri(path)
+
+
 # ---------- price gate and ledger ----------
 
 def ledger_path(client: Path) -> Path:
@@ -152,6 +170,9 @@ def price_for(r: dict, quantity: float, override: float | None) -> tuple[float, 
     unit = r.get("unit", "image")
     if unit == "minute":
         quantity = quantity / 60.0
+    long_over = r.get("long_over_seconds")
+    if override is None and long_over and quantity > long_over:
+        unit_price = round(unit_price * r["long_multiple"], 4)
     return round(unit_price * quantity, 4), f"${unit_price:g} per {unit}"
 
 
@@ -163,7 +184,7 @@ def gate(client: Path, route_name: str, r: dict, quantity: float, price: float |
     if use_cap is None:
         use_cap = settings()["spend_cap_default"]
     spent = total_spent(led)
-    print(f"Route: {route_name} ({r.get('model', r['kind'])})\nFor: {label}\nPrice: {rate}, {quantity:g} {r.get('unit')}{'s' if quantity != 1 else ''} = ${amount:.2f}"
+    print(f"Route: {route_name} ({r.get('model', r['kind'])})\nFor: {label}\nPrice: {rate}, {quantity:g} {r.get('unit')}{'s' if quantity != 1 and not str(r.get('unit')).endswith('s') else ''} = ${amount:.2f}"
           + (f" ({r['price_note']})" if r.get("price_note") else ""))
     print(f"Spent so far: ${spent:.2f}. Cap: ${use_cap:.2f}. After this: ${spent + amount:.2f}")
     if spent + amount > use_cap + 1e-9:
@@ -176,6 +197,8 @@ def gate(client: Path, route_name: str, r: dict, quantity: float, price: float |
 
 def fallback_hint(role: str, failed: str, st: dict) -> str:
     nxt = st["fallbacks"].get(role) or []
+    if failed in nxt:                       # offer only the routes after the one that failed
+        nxt = nxt[nxt.index(failed) + 1:]
     parts = []
     for n in nxt:
         r = st["routes"][n]
@@ -365,15 +388,80 @@ def make_still(client: Path, sid: str, route_name: str, refs: list[str], prompt:
 
 # ---------- clips (image to video) and presenter ----------
 
+def clips_path(client: Path) -> Path:
+    return client / "clips" / "clips.json"
+
+
+def load_clips(client: Path) -> dict:
+    p = clips_path(client)
+    return json.loads(p.read_text()) if p.exists() else {"items": []}
+
+
+def save_clips(client: Path, d: dict) -> None:
+    p = clips_path(client)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, indent=2) + "\n")
+
+
+def register_clip(client: Path, file: str, made_with: str, still: str, label: str, ai: bool, approved_by: str = "") -> None:
+    """Every clip is written down. An AI clip is on the list from the moment it is bought, so it always gets its on-screen label
+    and cannot be used before a person has watched it."""
+    d = load_clips(client)
+    d["items"] = [i for i in d["items"] if i["file"] != file] + [
+        {"file": file, "made_with": made_with, "from_still": still, "ai": ai, "label": label, "approved_by": approved_by, "at": now()}]
+    save_clips(client, d)
+
+
+def approve_clip(client: Path, file: str, by: str) -> None:
+    if not by.strip():
+        raise Stop("a person must approve a clip: watch it to the end, then pass --by with their name")
+    d = load_clips(client)
+    it = next((i for i in d["items"] if i["file"] == file), None)
+    if not it:
+        raise Stop(f"clip '{file}' is not registered")
+    if not (client / file).exists():
+        raise Stop(f"{file} not found")
+    it["approved_by"], it["approved_at"] = by.strip(), now()
+    save_clips(client, d)
+
+
+def approved_still(client: Path, still_id: str) -> dict:
+    it = find_still(load_stills(client), still_id)
+    if not it or it["status"] != "approved":
+        raise Stop(f"still '{still_id}' is not approved. A clip starts only from a still a person approved")
+    return it
+
+
+def fetch_video(client: Path, res: dict, out_rel: str) -> None:
+    url = (res.get("video") or {}).get("url")
+    if not url:
+        raise Stop("no video came back")
+    orig = client / "clips" / "original" / Path(out_rel).name
+    download(url, orig)          # the untouched file from the provider keeps any provenance data it carries
+    out = client / out_rel
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(orig, out)
+
+
+def reference_prompt(prompt: str, n_refs: int) -> str:
+    """Give each picture one job, so the model does not blend them."""
+    jobs = ["@Image1 is the approved scene: match its place, light, framing and people."]
+    if n_refs > 1:
+        names = " and ".join(f"@Image{k}" for k in range(2, n_refs + 1))
+        jobs.append(f"{names} show{'s' if n_refs == 2 else ''} the real product: keep its shape, color, parts and markings exactly the same in every frame.")
+    return " ".join(jobs) + " " + prompt
+
+
 def make_clip(client: Path, role: str, still_id: str, prompt: str, seconds: int, out_rel: str, yes: bool, cap, price, env_file: Path) -> int:
     st = settings()
     r = route(role, st)
     if r["kind"] not in ("fal_video",):
         raise Stop(f"route {role} is not an AI clip route ({r['kind']})")
-    d = load_stills(client)
-    it = find_still(d, still_id)
-    if not it or it["status"] != "approved":
-        raise Stop(f"still '{still_id}' is not approved. A clip starts only from a still a person approved")
+    it = approved_still(client, still_id)
+    if not (prompt or "").strip():
+        raise Stop("--prompt is needed. references/prompts.md has the pattern for each tool")
+    if not out_rel:
+        raise Stop("--out is needed, for example clips/hook.mp4")
     check_prompt(prompt)
     if not r["min_seconds"] <= seconds <= r["max_seconds"]:
         raise Stop(f"{role} makes {r['min_seconds']} to {r['max_seconds']} second clips")
@@ -383,52 +471,62 @@ def make_clip(client: Path, role: str, still_id: str, prompt: str, seconds: int,
         raise Stop(f"clips from still '{still_id}' reached the redo limit ({clips_left} redos)")
     amount = gate(client, role, r, seconds, price, yes, cap, f"clip from still '{still_id}'")
     key = read_key(st["env_keys"]["fal"], env_file)
-    dur = f"{seconds}s" if r["duration_as"] == "veo" else str(seconds)
-    payload = {"prompt": prompt, r["image_field"]: data_uri(client / it["file"]), "duration": dur, **r["payload"]}
+    dur = seconds if r["duration_as"] == "int" else str(seconds)
+    if r.get("image_list_field"):
+        pics = [it["file"], *[x for x in it["refs"] if (client / x).exists()]][:r["max_refs"]]
+        payload = {"prompt": reference_prompt(prompt, len(pics)), r["image_list_field"]: [data_uri(client / x) for x in pics], "duration": dur, **r["payload"]}
+    else:
+        payload = {"prompt": prompt, r["image_field"]: data_uri(client / it["file"]), "duration": dur, **r["payload"]}
     try:
-        res = fal_run(r["model"], payload, key)
-        url = (res.get("video") or {}).get("url")
-        if not url:
-            raise Stop("no video came back")
-        orig = client / "clips" / "original" / Path(out_rel).name
-        download(url, orig)          # the untouched file from the provider keeps any provenance data it carries
-        out = client / out_rel
-        out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(orig, out)
+        fetch_video(client, fal_run(r["model"], payload, key), out_rel)
     except Stop as e:
         print(fallback_hint(role, role, st))
         raise Stop(str(e))
     record(client, role, amount, f"clip {still_id} {seconds}s")
-    print(f"saved {out_rel} (original kept in clips/original/). Label it AI on screen.")
+    register_clip(client, out_rel, role, still_id, "AI-generated", True)
+    print(f"saved {out_rel} (original kept in clips/original/). It is on the AI list, so it gets its label on screen.")
+    print(f"Next: watch it to the end, then: clip approve --file {out_rel} --by <your name>")
     return 0
 
 
-def make_presenter(client: Path, still_id: str, audio_rel: str, out_rel: str, seconds: float, yes: bool, cap, price, env_file: Path) -> int:
+def audio_seconds(path: Path) -> float:
+    if not shutil.which("ffprobe"):
+        raise Stop("ffprobe not found")
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        raise Stop(f"could not read the length of {path.name}")
+
+
+def make_presenter(client: Path, still_id: str, audio_rel: str, out_rel: str, yes: bool, cap, price, env_file: Path,
+                   role: str = "presenter") -> int:
+    """The price comes from the real length of the voice file, never from a typed number."""
     st = settings()
-    r = route("presenter", st)
-    d = load_stills(client)
-    it = find_still(d, still_id)
-    if not it or it["status"] != "approved":
-        raise Stop(f"still '{still_id}' is not approved")
+    r = route(role, st)
+    if r["kind"] != "fal_lipsync":
+        raise Stop(f"route {role} is not a talking presenter route ({r['kind']})")
+    it = approved_still(client, still_id)
     if not (client / audio_rel).exists():
         raise Stop(f"audio {audio_rel} not found")
-    amount = gate(client, "presenter", r, seconds, price, yes, cap, f"talking presenter from still '{still_id}'")
+    seconds = round(audio_seconds(client / audio_rel), 2)
+    if seconds < r.get("min_seconds", 0):
+        raise Stop(f"the voice is {seconds:g}s. {role} needs at least {r['min_seconds']}s of sound")
+    n_made = sum(1 for x in ledger(client)["spent"] if x["what"].startswith(f"presenter {out_rel} "))
+    if n_made > st["redo_limit"]["clip"]:
+        raise Stop(f"{out_rel} reached the redo limit ({st['redo_limit']['clip']} redos). Change the still or the voice instead")
+    amount = gate(client, role, r, seconds, price, yes, cap, f"talking presenter from still '{still_id}'")
     key = read_key(st["env_keys"]["fal"], env_file)
-    payload = {"image_url": data_uri(client / it["file"]), "audio_url": data_uri(client / audio_rel), **r["payload"]}
+    payload = {"image_url": file_ref(client / it["file"], r, key), "audio_url": file_ref(client / audio_rel, r, key), **r["payload"]}
     try:
-        res = fal_run(r["model"], payload, key)
-        url = (res.get("video") or {}).get("url")
-        if not url:
-            raise Stop("no video came back")
-        orig = client / "clips" / "original" / Path(out_rel).name
-        download(url, orig)
-        (client / out_rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(orig, client / out_rel)
+        fetch_video(client, fal_run(r["model"], payload, key), out_rel)
     except Stop as e:
-        print(fallback_hint("presenter", "presenter", st))
+        print(fallback_hint("presenter", role, st))
         raise Stop(str(e))
-    record(client, "presenter", amount, f"presenter {still_id} {seconds:g}s")
+    record(client, role, amount, f"presenter {out_rel} {seconds:g}s")
+    register_clip(client, out_rel, role, still_id, "AI presenter", True)
     print(f"saved {out_rel}. The presenter speaks for the business and is labeled on screen.")
+    print(f"Next: watch the mouth, teeth and hands to the end with the sound on, then: clip approve --file {out_rel} --by <your name>")
     return 0
 
 
@@ -474,15 +572,11 @@ def tts(client: Path, route_name: str, text: str, out: Path, voice: str | None, 
     return amount
 
 
-def manual_clip(client: Path, file: str, how: str, ref: str, label: str) -> None:
+def manual_clip(client: Path, file: str, how: str, ref: str, label: str, approved_by: str = "") -> None:
     """Register a clip made in an app the person already pays for (Higgsfield, HeyGen) or filmed by them."""
-    if not (client / file).exists():
+    if not file or not (client / file).exists():
         raise Stop(f"{file} not found")
-    p = client / "clips" / "clips.json"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    d = json.loads(p.read_text()) if p.exists() else {"items": []}
-    d["items"] = [i for i in d["items"] if i["file"] != file] + [{"file": file, "made_with": how, "from_still": ref, "ai": how != "own", "label": label, "at": now()}]
-    p.write_text(json.dumps(d, indent=2) + "\n")
+    register_clip(client, file, how, ref, label, how != "own", approved_by)
 
 
 def spend_add(client: Path, route_name: str, amount: float, what: str) -> None:

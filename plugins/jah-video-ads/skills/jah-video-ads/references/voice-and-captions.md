@@ -22,6 +22,8 @@ A free local voice (`--route voice_placeholder`, macOS `say`) exists **for timin
 
 ## Captions: always, big, timed to words
 
+**Best for a spoken ad:** set `"caption_from": "spoken"` on the scene and write the full line in `spoken`. Every word shows, in groups of 2 to 6 words, in step with the voice. Use it for presenters, founders and customers. Otherwise write a short `caption` yourself.
+
 Every scene has a caption of 6 words or fewer (2 to 4 is best). Big heavy capital letters, a dark stroke and a soft shadow, no box. One active-word color: the word being spoken turns to the brand accent. The caption sits in the safe zone and never covers the headline or the scene's `key` part (the product part you mark with `key: [x, y, w, h]`). The caption and the headline must not say nearly the same thing: `validate` fails it. Timing:
 
 - line start and length: measured from the audio;

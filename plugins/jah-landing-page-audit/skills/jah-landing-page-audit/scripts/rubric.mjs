@@ -4,7 +4,7 @@ export const MAX_FIXES = 7;
 
 export const LIMITS = {
   headline_overlap: 0.5, // share of the ad headline's main words that the page headline repeats. Our own rule.
-  max_fields: 5, // visible form fields. Our own rule for lead forms.
+  max_fields: 5, // visible form fields for the default offer type ('lead'). Other types: see OFFER_TYPES below.
   lcp_good: 2500, lcp_poor: 4000, // milliseconds. Google's "good" and "poor" lines.
   cls_good: 0.1,
   weight_kb: 1500, // first load on a phone. Our own rule.
@@ -57,3 +57,20 @@ export const AREAS = [
 ];
 
 export const checks = AREAS.flatMap((a) => a.checks.map((c) => ({ ...c, area: a.id })));
+
+// What a page may reasonably ask for and show, by offer type. Our own rules, not Google's or Meta's.
+// max_fields: visible form fields before points come off (each extra field costs 25% of field_count's points).
+// price: how "clear_price" is judged for this type. Claude reads this text when it scores.
+export const OFFER_TYPES = {
+  lead: { max_fields: 5, label: 'Lead form (quote, visit, call back)', price: 'A price, an honest "from" price, or "free" is easy to find. If the business cannot show a price, "free quote in 1 day" counts.' },
+  newsletter: { max_fields: 2, label: 'Email list or free guide', price: 'It must say it is free. No price is expected; "free" near the button is full points.' },
+  waitlist: { max_fields: 3, label: 'Waitlist or app signup', price: 'No price is expected before launch. Full points if the page says what joining costs (for example "free") or what the app will cost.' },
+  trial: { max_fields: 4, label: 'Free trial or free class', price: 'The page must say what happens after the trial: the price after it, or "no card needed". Silence about the price after the trial is 0.' },
+  consult: { max_fields: 6, label: 'Consultation or application (high ticket)', price: 'A price is often not shown for this kind of service. Full points for "free consultation" or a clear price range. 2 of 4 if neither is said but the page says what the first call is.' },
+  checkout: { max_fields: 12, label: 'Checkout or order form', price: 'The total price, shipping and any extra fees must be visible before the person pays. A hidden fee is 0.' },
+  donation: { max_fields: 6, label: 'Donation', price: 'There is no price. Full points if gift amounts are shown with what each one does, and the page says the person can choose another amount.' },
+  event: { max_fields: 5, label: 'Event registration', price: 'The ticket price or "free" must be easy to find, with the date.' },
+};
+export const offerType = (t) => (OFFER_TYPES[String(t || 'lead').toLowerCase()] ? String(t || 'lead').toLowerCase() : null);
+export const fieldLimit = (t) => OFFER_TYPES[offerType(t) || 'lead'].max_fields;
+export const priceRule = (t) => OFFER_TYPES[offerType(t) || 'lead'].price;

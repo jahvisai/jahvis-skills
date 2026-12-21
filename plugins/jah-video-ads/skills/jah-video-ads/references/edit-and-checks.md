@@ -48,3 +48,9 @@ Only then run `launch`.
 ## End card
 
 The default end card is a sharp full-bleed product still with the product in the lower half. The price, the offer, the button and the address sit in the clean space above it, inside the safe zones. Give the last scene `media` (plus `media_4x5` and `media_1x1` if the 9:16 crop hides the clean space), `offer`, `button` and a `caption` with the address. It carries the AI-generated label because the product picture is AI. A `cutout` end card is only for the text-motion format.
+
+## The AI label
+
+Every scene with an AI picture, clip or person shows a small label on screen. The label must have the word AI in it, like "AI-generated" or "AI presenter". A clip bought with this skill is put on the AI list by itself, so it cannot lose the label by mistake.
+
+Why it is strict: New York passed a law about ads with made-up AI people ([bill S8420A](https://www.nysenate.gov/legislation/bills/2025/S8420/amendment/A)). Law firms report a start date of June 9, 2026 and penalties of $1,000 for the first time and $5,000 after that. Other places have their own rules, and Meta adds its own labels. This is not legal advice: ask a lawyer about your ad and your state.

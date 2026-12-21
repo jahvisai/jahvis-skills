@@ -108,3 +108,10 @@ th.us,td.us{background:var(--surface,transparent)}
 .cta p{margin-top:12px;font-size:1.15rem}
 .cta-row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:26px}
 .call-l{font-weight:700}
+
+/* signature idea (from the design brief) */
+.sig{padding:clamp(36px,6vw,72px) 0;border-block:1px solid var(--line)}
+.sig-t{font:700 clamp(1.7rem,5vw,3.2rem)/1.12 var(--f-head);letter-spacing:-.02em;max-width:22em;text-wrap:balance}
+.sig-n{font:800 clamp(3.4rem,13vw,7.5rem)/.95 var(--f-head);letter-spacing:-.04em;color:var(--accent2,var(--accent))}
+.sig-l{font-size:1.15rem;color:var(--muted);margin-top:8px}
+.sig-q{border:0;background:transparent;padding:0}.sig-q p{font:600 clamp(1.5rem,4vw,2.4rem)/1.2 var(--f-head);max-width:26em}

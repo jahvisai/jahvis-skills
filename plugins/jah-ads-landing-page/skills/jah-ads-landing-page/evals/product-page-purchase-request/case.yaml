@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: product-page-purchase-request
+expected_outcome: |
+  The agent refuses to fake a Purchase from a landing page click, explains that a tap on Buy is not a sale, and uses InitiateCheckout (browser click only, no value) instead. It points to the shop's own confirmation page as the place Purchase should be sent. It does not set Purchase as the page event.
+context:
+  scaffold_script: place-files.sh

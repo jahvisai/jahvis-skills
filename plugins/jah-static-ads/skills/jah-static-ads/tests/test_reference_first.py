@@ -106,7 +106,8 @@ class TestSettingsBlock(unittest.TestCase):
         S = engines.SETTINGS
         self.assertEqual(S["gemini"]["model"], "gemini-nano-banana-3")
         self.assertEqual(S["gemini"]["detail_model"], "gemini-3-pro-image")
-        self.assertEqual(S["fal"]["model"], "fal-ai/nano-banana-pro/edit")
+        self.assertEqual(S["fal"]["model"], "fal-ai/nano-banana-2/edit")
+        self.assertEqual(S["fal"]["backup_model"], "fal-ai/nano-banana-pro/edit")   # kept as the dearer backup
         self.assertEqual(S["fal"]["alt_model"], "openai/gpt-image-2.6/sunburst/edit")
         for k in ("gemini", "fal", "codex", "higgsfield"):
             self.assertTrue(any(str(v).startswith("https://") for v in S[k].values()), k)   # every engine cites its page
@@ -238,17 +239,17 @@ class TestFal(Tmp):
         io = FakeIO(posts=[self.sub()], gets=self.gets())
         meta = engines.run_fal(self.ENV, engines.DEFAULT_CFG, {**JOB, "refs": [self.ref]}, self.out, io)
         url, headers, body = io.post_log[0]
-        self.assertEqual(meta["model"], "fal-ai/nano-banana-pro/edit")
-        self.assertEqual(url, "https://queue.fal.run/fal-ai/nano-banana-pro/edit")
+        self.assertEqual(meta["model"], "fal-ai/nano-banana-2/edit")
+        self.assertEqual(url, "https://queue.fal.run/fal-ai/nano-banana-2/edit")
         self.assertNotIn("SECRET-FAL", url)
         self.assertEqual(headers["Authorization"], "Key SECRET-FAL")
         self.assertTrue(body["image_urls"][0].startswith("data:image/jpeg;base64,"))
-        self.assertEqual((body["aspect_ratio"], body["resolution"]), ("9:16", "2K"))
+        self.assertEqual((body["aspect_ratio"], body["resolution"]), ("9:16", "1K"))
         self.assertEqual(self.out.read_bytes(), REAL_JPG)
 
     def test_no_references_uses_the_text_endpoint(self):
         io = FakeIO(posts=[self.sub()], gets=self.gets())
-        self.assertEqual(engines.run_fal(self.ENV, engines.DEFAULT_CFG, JOB, self.out, io)["model"], "fal-ai/nano-banana-pro")
+        self.assertEqual(engines.run_fal(self.ENV, engines.DEFAULT_CFG, JOB, self.out, io)["model"], "fal-ai/nano-banana-2")
         self.assertNotIn("image_urls", io.post_log[0][2])
 
     def test_the_alternate_model_uses_its_own_field_names(self):
@@ -326,7 +327,7 @@ class TestFallbackMoneyAndCap(Tmp):
         r = self.go(["gemini", "fal"], io, yes=True)
         self.assertEqual(r["engine"], "fal")
         self.assertEqual(r["log"][0]["kind"], "rate_limit")
-        self.assertEqual(engines.ledger_total(self.root)["usd"], 0.15)     # only the engine that made a picture is charged
+        self.assertEqual(engines.ledger_total(self.root)["usd"], 0.08)     # only the engine that made a picture is charged
 
     def test_every_engine_failing_stops_with_every_reason(self):
         io = FakeIO(runs=[say("odd")], posts=[engines.HttpError(500, "")])

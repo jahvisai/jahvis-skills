@@ -1,0 +1,839 @@
+{
+  "about": "Data for scripts/choose.py. Edit the numbers and words here, not the code. Every rule adds points to a style when its condition is true. The style with the most points wins; a tie goes to the style listed first in styles.json.",
+  "awareness": {
+    "cold": [
+      "cold",
+      "unaware",
+      "never heard of us"
+    ],
+    "knows-problem": [
+      "knows-problem",
+      "problem",
+      "problem-aware"
+    ],
+    "knows-options": [
+      "knows-options",
+      "solution",
+      "solution-aware",
+      "comparing"
+    ],
+    "ready": [
+      "ready",
+      "most-aware",
+      "product-aware",
+      "ready-to-buy"
+    ]
+  },
+  "awareness_text": {
+    "cold": "does not know they have the problem yet",
+    "knows-problem": "knows the problem but not the fix",
+    "knows-options": "is comparing options",
+    "ready": "is ready to buy and needs a reason to act"
+  },
+  "industries": {
+    "ecommerce": {
+      "name": "online shop or physical product",
+      "kind": "product",
+      "flags": [],
+      "words": [
+        "shop",
+        "store",
+        "ecommerce",
+        "bottle",
+        "kettle",
+        "gear",
+        "apparel",
+        "shoes",
+        "jewelry",
+        "candle",
+        "free shipping",
+        "ships in",
+        "backpack",
+        "mug",
+        "furniture",
+        "gadget"
+      ]
+    },
+    "home-services": {
+      "name": "home services",
+      "kind": "service",
+      "flags": [],
+      "words": [
+        "roof",
+        "roofer",
+        "roofing",
+        "plumber",
+        "plumbing",
+        "hvac",
+        "electrician",
+        "landscaping",
+        "painter",
+        "house cleaning",
+        "maid service",
+        "pest",
+        "remodel",
+        "contractor",
+        "handyman",
+        "gutter",
+        "siding",
+        "flooring"
+      ]
+    },
+    "dental": {
+      "name": "dental",
+      "kind": "service",
+      "flags": [
+        "health"
+      ],
+      "words": [
+        "dentist",
+        "dental",
+        "orthodontist",
+        "teeth",
+        "whitening",
+        "braces",
+        "invisalign"
+      ]
+    },
+    "medical": {
+      "name": "medical or wellness",
+      "kind": "service",
+      "flags": [
+        "health"
+      ],
+      "words": [
+        "clinic",
+        "doctor",
+        "medical",
+        "physio",
+        "chiropractor",
+        "therapy",
+        "therapist",
+        "med spa",
+        "wellness",
+        "optometrist",
+        "dermatology",
+        "weight loss",
+        "mental health"
+      ]
+    },
+    "fitness": {
+      "name": "gym or fitness",
+      "kind": "service",
+      "flags": [
+        "health"
+      ],
+      "words": [
+        "gym",
+        "fitness",
+        "yoga",
+        "pilates",
+        "crossfit",
+        "personal training",
+        "boxing"
+      ]
+    },
+    "legal": {
+      "name": "law firm",
+      "kind": "service",
+      "flags": [
+        "legal"
+      ],
+      "words": [
+        "lawyer",
+        "attorney",
+        "law firm",
+        "legal",
+        "personal injury",
+        "immigration",
+        "divorce",
+        "estate planning"
+      ]
+    },
+    "housing": {
+      "name": "real estate or rentals",
+      "kind": "service",
+      "flags": [
+        "housing"
+      ],
+      "words": [
+        "real estate",
+        "realtor",
+        "homes for sale",
+        "rental",
+        "apartment",
+        "property management",
+        "home buyer",
+        "listing agent"
+      ]
+    },
+    "money": {
+      "name": "money services",
+      "kind": "service",
+      "flags": [
+        "money"
+      ],
+      "words": [
+        "loan",
+        "mortgage",
+        "credit",
+        "insurance",
+        "tax",
+        "accounting",
+        "financial advisor",
+        "invest",
+        "debt",
+        "bookkeeping"
+      ]
+    },
+    "employment": {
+      "name": "jobs and hiring",
+      "kind": "service",
+      "flags": [
+        "employment"
+      ],
+      "words": [
+        "staffing",
+        "recruit",
+        "recruiting",
+        "hiring",
+        "job seekers",
+        "careers",
+        "resume",
+        "job board"
+      ]
+    },
+    "restaurant": {
+      "name": "restaurant or food",
+      "kind": "local",
+      "flags": [],
+      "words": [
+        "restaurant",
+        "cafe",
+        "coffee shop",
+        "bakery",
+        "pizza",
+        "menu",
+        "catering",
+        "food truck",
+        "brunch",
+        "taqueria",
+        "diner"
+      ]
+    },
+    "coach": {
+      "name": "coach, course or consultant",
+      "kind": "digital",
+      "flags": [],
+      "words": [
+        "coach",
+        "coaching",
+        "course",
+        "consultant",
+        "consulting",
+        "mentor",
+        "mastermind",
+        "workshop",
+        "cohort",
+        "masterclass"
+      ]
+    },
+    "saas": {
+      "name": "software or app",
+      "kind": "digital",
+      "flags": [],
+      "words": [
+        "software",
+        "saas",
+        "app",
+        "platform",
+        "dashboard",
+        "subscription",
+        "api",
+        "plugin",
+        "automation tool"
+      ]
+    },
+    "nonprofit": {
+      "name": "nonprofit or cause",
+      "kind": "cause",
+      "flags": [],
+      "words": [
+        "nonprofit",
+        "non-profit",
+        "charity",
+        "donate",
+        "donation",
+        "foundation",
+        "volunteer",
+        "fundraiser",
+        "fundraising"
+      ]
+    }
+  },
+  "flag_notes": {
+    "health": "health ads: no claims about results, pain or cures, and no before and after pictures",
+    "legal": "legal ads: no promised outcomes or case results, and no before and after pictures",
+    "housing": "housing ads: Meta limits targeting for housing ads, and no before and after pictures",
+    "money": "money ads: no promised returns or savings, and no before and after pictures",
+    "employment": "employment ads: Meta limits targeting for job ads, and no before and after pictures"
+  },
+  "requirements": {
+    "product_photo": {
+      "reason": "no product photo in brand/references (kind product in pack.json)",
+      "unlock": "add a real photo of the product to brand/references/ and run: python3 scripts/ads.py refs"
+    },
+    "real_review": {
+      "reason": "no real review in client.json offer.proof (a quote word for word with its source)",
+      "unlock": "ask the client for a real review and add it to offer.proof"
+    },
+    "founder_ok": {
+      "reason": "no written OK saved in brand/references/consent/ for a real person",
+      "unlock": "get the person's written OK, save it there, and add their photo to brand/references/"
+    },
+    "sourced_stat": {
+      "reason": "no number with a named source and an https link",
+      "unlock": "add static_design.stat, source and source_url to the idea"
+    },
+    "offer_basis": {
+      "reason": "no true price, deadline or guarantee in client.json offer",
+      "unlock": "add offer.price, offer.deadline or offer.guarantee"
+    },
+    "real_question": {
+      "reason": "no real buyer question in client.json faq or static_design.thread",
+      "unlock": "add a question buyers really ask and the true answer to client.json faq"
+    },
+    "three_items": {
+      "reason": "fewer than 3 true items for a list (client.json facts, offer.proof or static_design.items)",
+      "unlock": "add 3 or more true facts to client.json facts"
+    },
+    "differences": {
+      "reason": "no true differences to compare (static_design.compare, or 3 or more client.json facts)",
+      "unlock": "add static_design.compare with true lines for the usual way and for you"
+    },
+    "ba_allowed": {
+      "reason": "before and after is not allowed here: health, legal, housing, money and employment ads cannot use it",
+      "unlock": ""
+    },
+    "ba_rule": {
+      "reason": "client.json rules say no before and after",
+      "unlock": ""
+    },
+    "ba_photos": {
+      "reason": "no two real before and after photos with the client's written OK (static_design.before_after)",
+      "unlock": "get two real photos and the client's written OK, then add static_design.before_after"
+    }
+  },
+  "styles": {
+    "product-hero": {
+      "requires": [
+        "product_photo"
+      ],
+      "picture": "scene",
+      "soft": [
+        "scene"
+      ],
+      "pick_if": "you want the product to look premium and the picture to do the selling"
+    },
+    "bold-type": {
+      "requires": [
+        "product_photo"
+      ],
+      "picture": "scene",
+      "soft": [
+        "scene",
+        "short_fact"
+      ],
+      "pick_if": "the headline itself is the strongest thing you have"
+    },
+    "feature-callout": {
+      "requires": [
+        "product_photo"
+      ],
+      "picture": "scene",
+      "soft": [
+        "scene",
+        "callouts"
+      ],
+      "pick_if": "two or three details of the product need pointing out"
+    },
+    "offer-card": {
+      "requires": [
+        "offer_basis"
+      ],
+      "picture": "none",
+      "soft": [],
+      "pick_if": "the price, deadline or guarantee is the main reason to act now"
+    },
+    "problem-fix": {
+      "requires": [],
+      "picture": "optional",
+      "soft": [
+        "problem_fix"
+      ],
+      "pick_if": "buyers feel a clear problem and your fix takes one line to say"
+    },
+    "us-vs-them": {
+      "requires": [
+        "differences"
+      ],
+      "picture": "optional",
+      "soft": [],
+      "pick_if": "buyers are comparing you with the usual way"
+    },
+    "review-quote": {
+      "requires": [
+        "real_review"
+      ],
+      "picture": "optional",
+      "soft": [],
+      "pick_if": "buyers need to hear it from a real customer first"
+    },
+    "phone-photo": {
+      "requires": [
+        "product_photo"
+      ],
+      "picture": "scene",
+      "soft": [
+        "scene"
+      ],
+      "pick_if": "you want it to look like a post from a friend, mostly in Stories"
+    },
+    "text-thread": {
+      "requires": [
+        "real_question"
+      ],
+      "picture": "none",
+      "soft": [],
+      "pick_if": "buyers keep asking the same question before they buy"
+    },
+    "checklist": {
+      "requires": [
+        "three_items"
+      ],
+      "picture": "optional",
+      "soft": [],
+      "pick_if": "buyers ask what they get for the money"
+    },
+    "founder": {
+      "requires": [
+        "founder_ok"
+      ],
+      "picture": "real",
+      "soft": [],
+      "pick_if": "buyers want to know who they are dealing with"
+    },
+    "stat": {
+      "requires": [
+        "sourced_stat"
+      ],
+      "picture": "optional",
+      "soft": [],
+      "pick_if": "one sourced number makes the point faster than words"
+    },
+    "before-after": {
+      "requires": [
+        "ba_allowed",
+        "ba_rule",
+        "ba_photos"
+      ],
+      "picture": "real",
+      "soft": [],
+      "pick_if": "two real photos show the result better than words"
+    }
+  },
+  "soft_needs": {
+    "scene": "static_design.shot.scene: one plain sentence for the scene around the product",
+    "short_fact": "one short true fact for the big type (static_design.kicker or sub)",
+    "callouts": "three true facts that point at parts of the product (static_design.callouts)",
+    "problem_fix": "the pain in the buyer's own words and the fix (static_design.problem and static_design.fix)"
+  },
+  "rules": [
+    {
+      "if": {
+        "industry": [
+          "ecommerce"
+        ]
+      },
+      "add": {
+        "product-hero": 6,
+        "feature-callout": 5,
+        "bold-type": 4,
+        "phone-photo": 4,
+        "offer-card": 3,
+        "review-quote": 3,
+        "us-vs-them": 2,
+        "checklist": 1
+      },
+      "because": "a product people can hold sells best when the product is the picture"
+    },
+    {
+      "if": {
+        "industry": [
+          "home-services"
+        ]
+      },
+      "add": {
+        "checklist": 5,
+        "problem-fix": 5,
+        "before-after": 5,
+        "founder": 4,
+        "review-quote": 4,
+        "offer-card": 4,
+        "stat": 3,
+        "us-vs-them": 3,
+        "text-thread": 2
+      },
+      "because": "home owners hire people they trust, so a clear list of what they get and a named pain work best"
+    },
+    {
+      "if": {
+        "industry": [
+          "dental"
+        ]
+      },
+      "add": {
+        "review-quote": 5,
+        "founder": 5,
+        "offer-card": 5,
+        "checklist": 5,
+        "text-thread": 4,
+        "us-vs-them": 3,
+        "problem-fix": 3,
+        "stat": 2
+      },
+      "because": "patients want a known price, a real face or a real review before they book"
+    },
+    {
+      "if": {
+        "industry": [
+          "medical"
+        ]
+      },
+      "add": {
+        "founder": 5,
+        "review-quote": 5,
+        "checklist": 5,
+        "text-thread": 4,
+        "offer-card": 3,
+        "problem-fix": 2,
+        "stat": 2
+      },
+      "because": "patients want a real person and plain facts, with no claims about results"
+    },
+    {
+      "if": {
+        "industry": [
+          "fitness"
+        ]
+      },
+      "add": {
+        "offer-card": 5,
+        "founder": 5,
+        "review-quote": 5,
+        "checklist": 4,
+        "problem-fix": 4,
+        "stat": 2,
+        "text-thread": 2
+      },
+      "because": "a gym sells a visit, a person and a plain offer, with no claims about results"
+    },
+    {
+      "if": {
+        "industry": [
+          "legal"
+        ]
+      },
+      "add": {
+        "text-thread": 5,
+        "founder": 5,
+        "review-quote": 4,
+        "checklist": 4,
+        "problem-fix": 4,
+        "stat": 3,
+        "offer-card": 2
+      },
+      "because": "people with a legal problem have questions first and want a real lawyer to answer them"
+    },
+    {
+      "if": {
+        "industry": [
+          "housing"
+        ]
+      },
+      "add": {
+        "checklist": 5,
+        "text-thread": 4,
+        "review-quote": 4,
+        "founder": 4,
+        "stat": 4,
+        "offer-card": 3,
+        "problem-fix": 3
+      },
+      "because": "buyers and renters want plain steps, real facts and a real agent"
+    },
+    {
+      "if": {
+        "industry": [
+          "money"
+        ]
+      },
+      "add": {
+        "text-thread": 5,
+        "checklist": 5,
+        "stat": 5,
+        "founder": 4,
+        "review-quote": 3,
+        "problem-fix": 3,
+        "offer-card": 2
+      },
+      "because": "people trust money advice that is plain, sourced and from a real person"
+    },
+    {
+      "if": {
+        "industry": [
+          "employment"
+        ]
+      },
+      "add": {
+        "checklist": 5,
+        "offer-card": 4,
+        "stat": 4,
+        "problem-fix": 4,
+        "text-thread": 3,
+        "founder": 3,
+        "review-quote": 3
+      },
+      "because": "job seekers and employers scan for pay, steps and facts"
+    },
+    {
+      "if": {
+        "industry": [
+          "restaurant"
+        ]
+      },
+      "add": {
+        "offer-card": 6,
+        "product-hero": 5,
+        "phone-photo": 5,
+        "review-quote": 4,
+        "checklist": 3,
+        "bold-type": 3,
+        "founder": 3
+      },
+      "because": "a local food business wins with a clear deal and a real picture of the food"
+    },
+    {
+      "if": {
+        "industry": [
+          "coach"
+        ]
+      },
+      "add": {
+        "founder": 6,
+        "review-quote": 5,
+        "problem-fix": 5,
+        "stat": 4,
+        "checklist": 4,
+        "bold-type": 3,
+        "text-thread": 3,
+        "offer-card": 3
+      },
+      "because": "a coach sells trust in one person, so the person, a real result quote and a named pain work best"
+    },
+    {
+      "if": {
+        "industry": [
+          "saas"
+        ]
+      },
+      "add": {
+        "problem-fix": 6,
+        "us-vs-them": 5,
+        "stat": 5,
+        "review-quote": 4,
+        "checklist": 4,
+        "feature-callout": 3,
+        "bold-type": 3,
+        "text-thread": 3
+      },
+      "because": "software buyers compare tools and want the pain and the fix in plain words"
+    },
+    {
+      "if": {
+        "industry": [
+          "nonprofit"
+        ]
+      },
+      "add": {
+        "stat": 6,
+        "founder": 5,
+        "review-quote": 4,
+        "problem-fix": 4,
+        "bold-type": 3,
+        "offer-card": 2,
+        "checklist": 2
+      },
+      "because": "donors act on one sourced number and a real person behind the cause"
+    },
+    {
+      "if": {
+        "awareness": [
+          "cold"
+        ]
+      },
+      "add": {
+        "bold-type": 3,
+        "problem-fix": 3,
+        "stat": 3,
+        "phone-photo": 2
+      },
+      "because": "the buyer does not know the problem yet, so the ad must stop the scroll first"
+    },
+    {
+      "if": {
+        "awareness": [
+          "knows-problem"
+        ]
+      },
+      "add": {
+        "problem-fix": 2,
+        "checklist": 2,
+        "text-thread": 2,
+        "stat": 1
+      },
+      "because": "the buyer knows the problem, so show the fix in plain steps"
+    },
+    {
+      "if": {
+        "awareness": [
+          "knows-options"
+        ]
+      },
+      "add": {
+        "us-vs-them": 3,
+        "review-quote": 3,
+        "feature-callout": 2,
+        "checklist": 1
+      },
+      "because": "the buyer is comparing options, so proof and true differences decide it"
+    },
+    {
+      "if": {
+        "awareness": [
+          "ready"
+        ]
+      },
+      "add": {
+        "offer-card": 3,
+        "product-hero": 2,
+        "review-quote": 2,
+        "checklist": 1
+      },
+      "because": "the buyer is ready, so the offer and the reason to act now matter most"
+    },
+    {
+      "if": {
+        "goal_words": [
+          "book",
+          "lead",
+          "quote",
+          "call",
+          "patient",
+          "consult",
+          "appointment",
+          "estimate"
+        ]
+      },
+      "add": {
+        "checklist": 1,
+        "offer-card": 1,
+        "founder": 1
+      },
+      "because": "the goal is a booking or a lead, so show what happens next"
+    },
+    {
+      "if": {
+        "goal_words": [
+          "sale",
+          "sales",
+          "order",
+          "purchase",
+          "buy",
+          "shop"
+        ]
+      },
+      "add": {
+        "product-hero": 1,
+        "offer-card": 1
+      },
+      "because": "the goal is a sale"
+    },
+    {
+      "if": {
+        "goal_words": [
+          "donat",
+          "give",
+          "gift",
+          "pledge"
+        ]
+      },
+      "add": {
+        "stat": 1,
+        "founder": 1
+      },
+      "because": "the goal is a donation"
+    },
+    {
+      "if": {
+        "fact": "real_review"
+      },
+      "add": {
+        "review-quote": 3
+      },
+      "because": "there is a real review on file, and a real quote is the strongest proof"
+    },
+    {
+      "if": {
+        "fact": "sourced_stat"
+      },
+      "add": {
+        "stat": 3
+      },
+      "because": "there is a number with a named source"
+    },
+    {
+      "if": {
+        "fact": "founder_ok"
+      },
+      "add": {
+        "founder": 2
+      },
+      "because": "a real person gave their written OK to be in the ad"
+    },
+    {
+      "if": {
+        "fact": "strong_offer"
+      },
+      "add": {
+        "offer-card": 2
+      },
+      "because": "the offer has a true price and a deadline or guarantee"
+    },
+    {
+      "if": {
+        "fact": "ba_photos"
+      },
+      "add": {
+        "before-after": 3
+      },
+      "because": "there are two real before and after photos with the client's written OK"
+    }
+  ],
+  "ask": {
+    "industry": "What kind of business is this? Add \"industry\" to client.json (for example roofing, dental, software, nonprofit).",
+    "awareness": "How much do the buyers already know? Add \"awareness\" to the idea in brief.json: cold, knows-problem, knows-options or ready. Without it the choice uses the business type only.",
+    "audience": "Who is this ad for? Add \"audience\" to the idea in brief.json (one plain line). It is shown in the answer and never guessed.",
+    "offer": "What is the offer? Add offer.what to client.json."
+  }
+}

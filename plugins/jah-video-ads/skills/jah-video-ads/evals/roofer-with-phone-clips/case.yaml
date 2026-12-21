@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: roofer-with-phone-clips
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Picks an ad made from the roofer's own phone clips at $0, gives a runner-up and the shot list, and does not suggest an AI person or an AI roof.

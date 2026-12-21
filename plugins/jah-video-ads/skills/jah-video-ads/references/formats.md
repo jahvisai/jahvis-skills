@@ -1,6 +1,6 @@
 # Formats, beat sheets and shot lists
 
-Pick one format and one length. `plan` builds the beats from `formats.json`. Every format ends on an end card (the cta scene, at least 2 seconds) and every scene has a caption.
+The choose step names the format. Pick the length. `plan` builds the beats from `formats.json`. Every format ends on an end card (the cta scene, at least 2 seconds) and every scene has a caption.
 
 | Format | Use it when | Needs | Never |
 |---|---|---|---|
@@ -12,6 +12,11 @@ Pick one format and one length. `plan` builds the beats from `formats.json`. Eve
 | offer | A real price, date or limit | The offer exactly as in client.json | A deadline that is not real |
 | unboxing | A product people hold | Photos of the real box and contents | Show contents that are not in the box |
 | before-after | Only where policy allows | A real pair from the client with permission | Generate either side. Weight-loss, wrinkle, filler: not allowed |
+| product-in-hand | People want to see size and feel | 2 to 4 product photos and one true action | Let the hand do something the product cannot do |
+| product-film | The look sells it and the price is about $150 or more | 3 or more sharp studio photos | List features |
+| service-walkthrough | The real job can be filmed | 4 to 6 upright phone clips and a written OK | Fill gaps with AI pictures of the work |
+| real-customer | A real customer agreed to be in an ad | Their clip or exact words, a proof file and a permission file | Use AI for the person, the voice or the words |
+| app-demo | You sell software | A screen recording with sample data | Show an AI-drawn screen |
 | text-motion | Cheapest: no AI video | A clean studio photo (for the cut-out), colors, font | A claim not in the brief |
 
 ## Beat sheet by length

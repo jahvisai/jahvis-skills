@@ -7,7 +7,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AREAS, checks } from '../scripts/rubric.mjs';
+import { AREAS, checks, OFFER_TYPES, offerType, fieldLimit, priceRule } from '../scripts/rubric.mjs';
 import { overlap, numbers, checkJudged } from '../scripts/audit.mjs';
 import { isOwned } from '../scripts/formtest.mjs';
 import { auditHtml, formHtml, plain, spot } from '../scripts/report.mjs';
@@ -48,6 +48,28 @@ after(() => { for (const s of [sample.server, odd]) { s.closeAllConnections(); s
 test('the points add up to 100, area by area', () => {
   assert.equal(AREAS.reduce((s, a) => s + a.points, 0), 100);
   for (const a of AREAS) assert.equal(a.checks.reduce((s, c) => s + c.points, 0), a.points, a.name);
+});
+
+test('the field limit and the price rule depend on the offer type, and the default is the old rule', () => {
+  assert.equal(fieldLimit(), 5);
+  assert.equal(fieldLimit('lead'), 5);
+  assert.equal(fieldLimit('newsletter'), 2);
+  assert.equal(fieldLimit('checkout'), 12);
+  assert.ok(fieldLimit('checkout') > fieldLimit('consult') && fieldLimit('consult') > fieldLimit('lead') && fieldLimit('lead') > fieldLimit('newsletter'));
+  assert.equal(fieldLimit('CONSULT'), 6);
+  assert.equal(offerType('nonsense'), null);
+  assert.equal(fieldLimit('nonsense'), 5);
+  for (const [id, t] of Object.entries(OFFER_TYPES)) { assert.ok(t.max_fields >= 1 && t.price.length > 30 && t.label, id); }
+  assert.match(priceRule('donation'), /no price/i);
+  assert.match(priceRule('checkout'), /fee/i);
+  assert.notEqual(priceRule('trial'), priceRule('lead'));
+  assert.equal(checks.find((c) => c.id === 'field_count').points + checks.find((c) => c.id === 'clear_price').points, checks.find((c) => c.id === 'field_count').points + 4);
+});
+
+test('an unknown offer type stops the audit before anything is opened', async () => {
+  const r = await run('audit.mjs', 'measure', '--page', SAMPLE + '/good', '--offer-type', 'pizza', '--out', at('bad-type'));
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /Offer type "pizza" is not one of/);
 });
 
 test('headline words and numbers are compared', () => {

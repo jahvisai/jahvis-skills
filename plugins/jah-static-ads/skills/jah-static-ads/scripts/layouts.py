@@ -464,13 +464,23 @@ def build(layout: str, size: tuple[int, int], safe: tuple[int, int, int, int], b
     )
     css = CSS % vals
     body = BODIES[layout](copy, {**brand, "_dark": layout in DARK})
+    D = None
+    import designs   # imported here because designs needs this module's helpers
+    if designs.handles(layout, photo):
+        D = designs.make(layout, dict(W=W, H=H, s=u, safe=safe, brand=brand, copy=copy, photo=photo, TL=TL))
+        body = D["body"]
+        css += D["css"] + f"body{{background:{D['base_bg']};color:{D['base_fg']}}}"
+        bg_html, veil = D.get("bg", ""), D.get("veil", "")
+        scrim = f'<div class="veil" style="background:rgba(8,12,10,{.34 if boost == 1 else .56})"></div>' if (boost and photo) else ""
+        if boost:
+            css += ".hl em{color:inherit!important}"
     after = ""
     if "<!--CALLS-->" in body:      # the call-outs and their lines are placed on the canvas, not inside the safe box
         body, after = body.split("<!--CALLS-->")
     if layout in ("editorial", "typeled") and textw < safe[2]:
         body = body.replace('class="grp ed"', 'class="grp ed nw"').replace('class="grp tl"', 'class="grp tl nw"')
     # for the split layout the photo is on top and a solid sheet carries the words
-    extra_html, js_split = "", "var panel=null,disc=null;"
+    extra_html, js_split = (D["fields"] if D else ""), "var panel=null,disc=null;"
     if layout == "split":
         pad = round(46 * s)
         radius = round(60 * u)
@@ -489,9 +499,21 @@ def build(layout: str, size: tuple[int, int], safe: tuple[int, int, int, int], b
 document.fonts.ready.then(function(){
   %(split)s
   var safe=document.querySelector('.safe'), hl=document.querySelector('.hl'), grp=document.querySelector('.grp');
+  var SB=%(sb)d, HH=%(H)d;
+  function snap(){
+    var bn=document.querySelector('.bignum');
+    if(bn){var cw=bn.parentElement.clientWidth, mx=+bn.dataset.max; bn.style.fontSize='100px'; var w=bn.getBoundingClientRect().width||1;
+      bn.style.fontSize=Math.min(mx,100*cw/w)+'px';}
+    document.querySelectorAll('.fld[data-top],.fld[data-bottom]').forEach(function(f){
+      var pad=+(f.dataset.pad||0), r;
+      if(f.dataset.top){r=document.querySelector(f.dataset.top); if(r) f.style.top=(r.getBoundingClientRect().top-pad)+'px';}
+      if(f.dataset.bottomref){r=document.querySelector(f.dataset.bottomref); if(r) f.style.bottom=(HH-(r.getBoundingClientRect().top-(+f.dataset.padb||0)))+'px';}
+      if(f.dataset.end==='safe') f.style.bottom=(HH-(SB+pad))+'px';
+    });}
   function place(){ if(!panel) return; var gt=grp.getBoundingClientRect().top; panel.style.top=(gt-PAD)+'px';
     if(disc) disc.style.top=Math.max(%(st)d,(gt-PAD-DS*0.8))+'px'; }
   function tooHigh(){ return panel && (grp.getBoundingClientRect().top-PAD < MINTOP); }
+  snap();
   var BOX0=%(box)s, fit=1;
   if(hl){var s=+hl.dataset.max*%(u)f; hl.style.fontSize=s+'px';
     var dropped=false, floor=+hl.dataset.max*%(u)f*0.6;
@@ -501,7 +523,7 @@ document.fonts.ready.then(function(){
       if(!dropped&&s<floor&&document.querySelector('.opt')){dropped=true;document.querySelectorAll('.opt').forEach(function(o){o.style.display='none'});
         s=+hl.dataset.max*%(u)f;hl.style.fontSize=s+'px';}}
     if(safe.scrollHeight>safe.clientHeight+1||hl.scrollWidth>hl.clientWidth+1||onBox()) fit=0;}
-  place();
+  snap();place();
   var BOX=%(box)s, CLASH=%(clash)d;
   if(BOX && document.querySelector('.call')){
     var svg=document.getElementById('lines'), NS='http://www.w3.org/2000/svg';
@@ -541,9 +563,9 @@ document.fonts.ready.then(function(){
   document.body.dataset.which=which.join(' ');
   document.body.dataset.fit=fit; document.body.dataset.outside=out; if(location.search.indexOf('notext')>-1) document.body.classList.add('notext'); document.body.dataset.ready=1;
 });
-</script>""" % {"u": u * tall, "split": js_split, "st": safe[1], "box": (json.dumps([round(v) for v in box]) if box else "null"), "clash": 1 if layout in ("editorial", "typeled", "callout") else 0, "accent": accent}
+</script>""" % {"u": u * (1 if D else tall), "split": js_split, "st": safe[1], "box": (json.dumps([round(v) for v in box]) if box else "null"), "sb": safe[1] + safe[3], "H": H, "clash": 1 if layout in ("editorial", "typeled", "callout") else 0, "accent": accent}
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body class="{"tall" if TL else "wide"}">'
-            f'{bg_html}{veil}{scrim}{extra_html}<div class="safe{" np" if (not photo and layout not in ("beforeafter",)) else ""}{" tp" if copy.get("_top") else ""}">{body}</div>{after}{sample}{script}</body></html>')
+            f'{bg_html}{veil}{scrim}{extra_html}<div class="safe{" np" if (not photo and not D and layout not in ("beforeafter",)) else ""}{" tp" if copy.get("_top") else ""}">{body}</div>{after}{sample}{script}</body></html>')
 
 
 def _inner_badge(copy) -> str:

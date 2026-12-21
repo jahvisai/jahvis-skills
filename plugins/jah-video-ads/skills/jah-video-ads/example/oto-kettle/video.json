@@ -30,112 +30,76 @@
     {
       "id": "hook",
       "kind": "photo",
-      "duration": 2.0,
+      "duration": 2.5,
       "media": "stills/stream.jpg",
       "shows": "product",
       "claim": "gooseneck spout for a thin steady pour",
       "title": "Pour slower. Brew better.",
-      "caption": "Pour-over too fast?",
       "motion": "push_slow",
-      "spoken": "Pour-over too fast?",
+      "spoken": "Hard to pour your coffee slowly?",
       "key": [
         0.03,
         0.36,
         0.13,
         0.25
       ],
-      "hook": true
+      "hook": true,
+      "caption_from": "spoken"
     },
     {
       "id": "spout",
       "kind": "photo",
-      "duration": 1.5,
+      "duration": 2.5,
       "media": "stills/spout.jpg",
       "shows": "product",
       "claim": "gooseneck spout for a thin steady pour",
       "title": "",
-      "caption": "Gooseneck spout.",
       "motion": "pan_right",
-      "spoken": "Gooseneck spout.",
+      "spoken": "This thin spout keeps your pour steady.",
       "key": [
         0.22,
         0.22,
         0.36,
         0.17
-      ]
+      ],
+      "caption_from": "spoken"
     },
     {
       "id": "pour",
       "kind": "photo",
-      "duration": 1.5,
+      "duration": 2.0,
       "media": "stills/pour.jpg",
       "shows": "product",
       "claim": "gooseneck spout for a thin steady pour",
       "title": "",
-      "caption": "Thin and steady.",
       "motion": "pull_back",
-      "spoken": "Thin and steady.",
+      "spoken": "You control how fast it goes.",
       "key": [
         0.02,
         0.36,
         0.2,
         0.3
-      ]
-    },
-    {
-      "id": "handle",
-      "kind": "photo",
-      "duration": 1.5,
-      "media": "stills/lift.jpg",
-      "shows": "product",
-      "claim": "walnut handle",
-      "title": "",
-      "caption": "Walnut handle.",
-      "motion": "push_slow",
-      "spoken": "Walnut handle.",
-      "key": [
-        0.75,
-        0.3,
-        0.24,
-        0.27
-      ]
+      ],
+      "caption_from": "spoken",
+      "cap_at": "top"
     },
     {
       "id": "dial",
       "kind": "photo",
-      "duration": 1.5,
+      "duration": 2.5,
       "media": "stills/dial.jpg",
       "shows": "product",
       "claim": "dial thermometer in the lid",
       "title": "",
-      "caption": "Dial in the lid.",
       "motion": "parallax",
-      "spoken": "Dial in the lid.",
+      "spoken": "The dial shows your water's heat.",
       "key": [
         0.25,
         0.3,
         0.5,
         0.2
-      ]
-    },
-    {
-      "id": "finish",
-      "kind": "photo",
-      "duration": 1.5,
-      "media": "stills/top.jpg",
-      "shows": "product",
-      "claim": "matte sage green finish",
-      "title": "",
-      "caption": "Matte sage green.",
-      "motion": "pan_left",
-      "spoken": "Matte sage green.",
-      "key": [
-        0.43,
-        0.31,
-        0.18,
-        0.08
       ],
-      "cap_at": "top"
+      "caption_from": "spoken"
     },
     {
       "id": "cup",
@@ -143,17 +107,17 @@
       "duration": 2.0,
       "media": "stills/steam.jpg",
       "shows": "product",
-      "claim": "matte sage green finish",
+      "claim": "dial thermometer in the lid",
       "title": "",
-      "caption": "Brew better.",
       "motion": "push_slow",
-      "spoken": "Brew better.",
+      "spoken": "So you know when to pour.",
       "key": [
         0.4,
         0.18,
         0.2,
         0.1
-      ]
+      ],
+      "caption_from": "spoken"
     },
     {
       "id": "cta",
@@ -196,7 +160,7 @@
       "pattern": "problem",
       "picture": "stills/stream.jpg",
       "claim": "gooseneck spout for a thin steady pour",
-      "spoken": "Pour-over too fast?",
+      "spoken": "Hard to pour your coffee slowly?",
       "on_screen": "Pour slower. Brew better.",
       "key": [
         0.03,
@@ -211,9 +175,8 @@
       "pattern": "promise",
       "picture": "stills/dial.jpg",
       "claim": "dial thermometer in the lid",
-      "spoken": "Know when it is ready.",
-      "on_screen": "Water temp, at a glance",
-      "caption": "Know when it's ready.",
+      "spoken": "Is your water hot enough yet?",
+      "on_screen": "See the heat at a glance",
       "key": [
         0.3,
         0.33,

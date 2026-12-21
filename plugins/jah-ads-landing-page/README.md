@@ -1,13 +1,17 @@
 # jah-ads-landing-page
 
-Build one landing page and one thank-you page for one Meta ad campaign. The lead form saves the lead first, then sends the same Lead event from the browser pixel and from the Conversions API, so Meta counts one lead, not two and not zero.
+Build one landing page and one thank-you page for one Meta ad campaign. The lead form saves the lead first, then sends the same standard event (Lead, StartTrial, CompleteRegistration...) from the browser pixel and from the Conversions API with one event_id, so Meta counts one, not two and not zero.
 
 ![Example session: building the landing page](assets/demo.svg)
 
 ## What it produces
 
-- **A picker.** `library/gallery.html` shows nine templates on phone frames. Pick your business type (roofer, dentist, gym, accountant, shop and 24 more) and see the best template, a runner-up and a style.
-- **Nine templates**, each with two styles: Instant Quote, Book a Visit, Quiz, Free Trial, Free Consultation, Product Offer, SaaS Trial, Event Registration, Local Voucher. They differ in layout, type, colour and photo treatment. They are not recolours.
+- **A picker.** `library/gallery.html` shows eleven templates on phone frames. Pick your business type (roofer, dentist, gym, accountant, shop, nonprofit, app and 24 more) and see the best template, a runner-up and a style.
+- **A choose step.** `build_page.py choose --client <folder> --idea <id>` names the template, style, runner-up, Meta event, missing facts, and when to skip a page.
+- **Client brand colors** become a full palette that always passes 4.5:1; it tells you what it changed.
+- **A design brief** (audience, one feeling, one signature idea, what must be real) and a machine-look warning.
+- **An optional text-message checkbox**, never pre-ticked, saved with its exact wording and time.
+- **Eleven templates**, each with two styles: Instant Quote, Book a Visit, Quiz, Free Trial, Free Consultation, Product Offer, SaaS Trial, Event Registration, Local Voucher, Donate, App Waitlist. They differ in layout, type, colour and photo treatment. They are not recolours.
 - **Swappable sections:** heroes, proof, multi-step and address-first forms, conditional questions, comparison, gallery, calculator, pricing, FAQ, sticky phone button.
 - **`landing/`:** the page, one thank-you page for each answer path, and the one Vercel function that saves, hashes and sends.
 - **Routing:** each answer can go to a different thank-you page, calendar or inbox. The business can get an email or Slack notice (the lead is saved even if the notice fails).
@@ -75,10 +79,10 @@ To try it with no client: use `skills/jah-ads-landing-page/example/bright-smile/
 4. It opens the page on a local test server at phone and desktop width, clicks each answer path, and shows you.
 5. You approve the words. Only then does it deploy.
 
-Commands you can run yourself: `python3 scripts/build_page.py init | build | check`, `node --test tests/*.test.js`, `node scripts/dev_server.mjs landing`.
+Commands you can run yourself: `python3 scripts/build_page.py choose | init | brief | build | check | look`, `node --test tests/*.test.js`, `node scripts/dev_server.mjs landing`.
 
 
-Tests, from `skills/jah-ads-landing-page/`: `python3 -m unittest discover -s tests` (28 pass) and `node --test tests/*.test.js` (29 tests: 28 pass and 1 is skipped unless you set `LANDING_DIR` to a built `landing` folder, then all 29 pass).
+Tests, from `skills/jah-ads-landing-page/`: `python3 -m unittest discover -s tests` (82 pass) and `node --test tests/*.test.js` (44 tests: 43 pass and 1 is skipped unless you set `LANDING_DIR` to a built `landing` folder, then all 44 pass). Three example eval cases are in `skills/jah-ads-landing-page/evals/`.
 
 ## Customize it
 

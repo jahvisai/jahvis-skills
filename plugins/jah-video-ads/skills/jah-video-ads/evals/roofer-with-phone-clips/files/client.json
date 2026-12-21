@@ -1,0 +1,26 @@
+{
+  "client_key": "ridge-demo",
+  "name": "Ridge Line Roofing (made up)",
+  "offer": {
+    "what": "Free roof inspection with photos",
+    "price": "Free",
+    "deadline": "",
+    "guarantee": "",
+    "proof": [
+      "Photo report the same day"
+    ]
+  },
+  "rules": [
+    "No fear selling"
+  ],
+  "brand": {
+    "colors": [
+      "#1F3A5F",
+      "#F2B134"
+    ],
+    "fonts": [
+      "Inter"
+    ]
+  },
+  "place": "Boise, Idaho"
+}

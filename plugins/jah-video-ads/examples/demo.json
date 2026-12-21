@@ -1,6 +1,6 @@
 {
   "title": "jah-video-ads",
-  "prompt": "/jah-video-ads Make the approved video idea for this client. Product demo, 15 seconds, 2 hooks. Use the product photos as references. Free path first.",
+  "prompt": "/jah-video-ads Make the approved video idea for this client, 15 seconds. Tell me which type of video ad fits best, with the price.",
   "lines": [
     {
       "kind": "tool",
@@ -8,15 +8,19 @@
     },
     {
       "kind": "text",
-      "text": "1 approved video idea: Pour slower. Product demo, 15 seconds, 2 hooks."
+      "text": "1 approved video idea: Pour slower. $64 kettle, new customers, 1 product photo"
     },
     {
       "kind": "tool",
-      "text": "Bash(python3 scripts/video_ads.py plan brief.json --idea kettle-pour --hooks 2)"
+      "text": "Bash(python3 scripts/video_ads.py choose --idea kettle-pour)"
     },
     {
-      "kind": "file",
-      "text": "Wrote video.json with 5 beats and 2 hooks"
+      "kind": "ok",
+      "text": "Best type: Problem then fix, about $1.12. Runner-up: Talking presenter, $1.08"
+    },
+    {
+      "kind": "text",
+      "text": "Ruled out 7 types, each with a reason. You asked for the free version first"
     },
     {
       "kind": "tool",
@@ -24,11 +28,11 @@
     },
     {
       "kind": "ok",
-      "text": "Expected $0.00 (Codex stills, motion in code). Worst case $0.00. Cap $5"
+      "text": "Expected $0.00 (free stills, motion in code). Cap $5"
     },
     {
       "kind": "warn",
-      "text": "4 stills made from the reference photo. Waiting for you to compare each with the real kettle"
+      "text": "Waiting for you to compare each still with the real kettle"
     },
     {
       "kind": "tool",
@@ -36,11 +40,11 @@
     },
     {
       "kind": "ok",
-      "text": "2 hooks x 3 sizes rendered. 14 checks each: all pass"
+      "text": "2 hooks rendered. 14 checks each: all pass"
     },
     {
       "kind": "warn",
-      "text": "Voice is a computer placeholder. Replace it before launch. Rows added as approved: false"
+      "text": "Rows added as approved: false. Nothing was sent to Meta"
     }
   ]
 }

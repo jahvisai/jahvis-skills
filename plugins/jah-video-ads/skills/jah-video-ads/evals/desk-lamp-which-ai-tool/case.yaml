@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: desk-lamp-which-ai-tool
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Picks a product in hand ad, names the tool that takes several product photos with the right price, and writes prompts that keep the lamp the same.

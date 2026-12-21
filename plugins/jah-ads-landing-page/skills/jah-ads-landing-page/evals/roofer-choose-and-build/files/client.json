@@ -1,0 +1,21 @@
+{
+  "name": "Summit Roofing",
+  "industry": "roofing",
+  "goal": {
+    "result": "get roof price requests"
+  },
+  "offer": {
+    "what": "Free roof price in one minute",
+    "proof": [
+      "Family owned since 2009"
+    ]
+  },
+  "privacy_url": "https://summitroofing.example/privacy",
+  "phone": "(555) 010-0142",
+  "brand": {
+    "colors": [
+      "#b3362b",
+      "#222222"
+    ]
+  }
+}

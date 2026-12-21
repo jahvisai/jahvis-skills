@@ -1,0 +1,22 @@
+{
+  "ideas": [
+    {
+      "id": "small-desk",
+      "name": "Fits a small desk",
+      "status": "approved",
+      "format": "video",
+      "hook": "Is your lamp taking up half your desk?",
+      "main_point": "It folds flat when you are done, so you get your desk back.",
+      "copy": {
+        "primary_texts": [
+          "It folds flat when you are done, so you get your desk back."
+        ],
+        "headlines": [
+          "Fits a small desk"
+        ],
+        "descriptions": [],
+        "cta": "LEARN_MORE"
+      }
+    }
+  ]
+}

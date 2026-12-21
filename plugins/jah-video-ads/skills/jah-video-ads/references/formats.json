@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-19",
+ "checked": "2026-12-20",
  "lengths": [
   6,
   15,
@@ -149,7 +149,8 @@
      "title": "{benefit_short}",
      "still": "{product} at {place}, hero shot, empty space above for words",
      "motion": "push_slow",
-     "note": ""
+     "note": "",
+     "clip": "clip_ref"
     },
     {
      "id": "benefit2",
@@ -236,7 +237,8 @@
      "title": "{hook_on_screen}",
      "still": "the everyday moment where the problem shows up at {place}, no faces, objects and hands",
      "motion": "push_slow",
-     "note": ""
+     "note": "",
+     "clip": "clip"
     },
     {
      "id": "agitate",
@@ -267,7 +269,8 @@
      "title": "{benefit_short}",
      "still": "{product} in the same place, solving it, kept exactly like the reference",
      "motion": "push_slow",
-     "note": ""
+     "note": "",
+     "clip": "clip"
     },
     {
      "id": "proof",
@@ -898,6 +901,571 @@
      "title": "{offer_short}",
      "still": "",
      "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "product-in-hand": {
+   "name": "Product in hand",
+   "what": "Hands pick up, open and use the product in a real place, filmed like a phone video. No face is needed.",
+   "needs": "2 to 4 clean photos of the product, and one true thing it does that a hand can show.",
+   "rules": [
+    "The hands do only what the product really allows.",
+    "Show the size honestly: compare the product with the hand in the still.",
+    "Label every AI scene."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "two adult hands lift {product} into frame at {place}, close, phone video look, window light",
+     "motion": "push_slow",
+     "note": "the product is already moving in the first frame",
+     "clip": "clip_ref"
+    },
+    {
+     "id": "use",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "",
+     "still": "the same hands use {product} at {place}, seen from the side, the working part sharp",
+     "motion": "push_slow",
+     "note": "one action, start to finish",
+     "clip": "clip_ref"
+    },
+    {
+     "id": "detail",
+     "role": "product",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "{fact_short}",
+     "still": "close detail of {product} that proves the fact",
+     "motion": "pan_left",
+     "note": ""
+    },
+    {
+     "id": "setting",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{setting_line}",
+     "title": "",
+     "still": "{product} at rest at {place}, lived-in and tidy",
+     "motion": "pull_back",
+     "note": ""
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "cutout",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "product-film": {
+   "name": "High-end product film",
+   "what": "One slow, beautiful shot or two of the product, lit like a studio film. Few words.",
+   "needs": "3 or more sharp studio photos of the product from different angles, and a price high enough to pay for the shot.",
+   "rules": [
+    "One idea: the look of the product. No feature list.",
+    "Keep every marking and part the same in every frame.",
+    "Label every AI scene."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "{product} alone on a dark stone surface, one soft light from the side, deep clean background",
+     "motion": "push_slow",
+     "note": "the hero shot",
+     "clip": "clip_final"
+    },
+    {
+     "id": "turn",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit}",
+     "title": "",
+     "still": "the same scene and light, closer, the light moves across the surface of {product}",
+     "motion": "push_slow",
+     "note": "same light and set as the hook",
+     "clip": "clip_final"
+    },
+    {
+     "id": "detail",
+     "role": "product",
+     "w": 3,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "still",
+     "spoken": "{fact}",
+     "title": "",
+     "still": "very close detail of {product}, the finish and the join sharp",
+     "motion": "pan_right",
+     "note": ""
+    },
+    {
+     "id": "rest",
+     "role": "scene",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{setting_line}",
+     "title": "",
+     "still": "{product} at {place}, evening light",
+     "motion": "pull_back",
+     "note": ""
+    },
+    {
+     "id": "rest2",
+     "role": "scene",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "still",
+     "spoken": "{benefit2}",
+     "title": "",
+     "still": "{product} from above, the same light",
+     "motion": "push_slow",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "service-walkthrough": {
+   "name": "Service walkthrough",
+   "what": "The real team does the real job, filmed on a phone in short clips, in the order it happens.",
+   "needs": "4 to 6 upright phone clips of one real job, 5 to 10 seconds each, and a written OK from anyone on screen.",
+   "rules": [
+    "Real clips of a real job. AI never stands in for the work or the result.",
+    "Hide house numbers, plates, papers and screens with private details.",
+    "Show the steps in the order they really happen."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the most active moment of the job, not the logo or the van"
+    },
+    {
+     "id": "arrive",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{step1}",
+     "title": "{step1_short}",
+     "still": "",
+     "motion": "push_slow",
+     "note": "what the customer sees first"
+    },
+    {
+     "id": "work",
+     "role": "scene",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{step2}",
+     "title": "{step2_short}",
+     "still": "",
+     "motion": "push_slow",
+     "note": "close on the hands and the tool"
+    },
+    {
+     "id": "finish",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{step3}",
+     "title": "{step3_short}",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the last check or the clean-up"
+    },
+    {
+     "id": "walk",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{benefit}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "a slow walk past the finished job"
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "real-customer": {
+   "name": "Real customer",
+   "what": "A real customer says in their own words what happened. Their own phone video, or their written words with their name.",
+   "needs": "The customer's own clip or their exact words, a proof file, and their written permission to be in an ad.",
+   "rules": [
+    "Word for word. Cut for length, never to change the meaning.",
+    "Never use AI for the person, the face, the voice or the words.",
+    "If the customer was paid or got something free, say so on screen."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the customer's strongest sentence first"
+    },
+    {
+     "id": "before",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{problem}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "what it was like before, in their words"
+    },
+    {
+     "id": "after",
+     "role": "scene",
+     "w": 3,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{benefit}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "what changed, in their words"
+    },
+    {
+     "id": "quote",
+     "role": "proof",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "quote",
+     "spoken": "{fact}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "one line of their written words, with their name"
+    },
+    {
+     "id": "work",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{setting_line}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the product or job they are talking about"
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "cta",
+     "spoken": "{cta}",
+     "title": "{cta_short}",
+     "still": "",
+     "motion": "none",
+     "note": ""
+    }
+   ]
+  },
+  "app-demo": {
+   "name": "App or software demo",
+   "what": "A real screen recording does one job from start to finish, with big words on top.",
+   "needs": "An upright screen recording of one task, made with sample data.",
+   "rules": [
+    "Only real screens of the real app. Never an AI-drawn screen.",
+    "Use sample data. No real customer names, emails or balances.",
+    "If you speed it up, say so on screen."
+   ],
+   "beats": [
+    {
+     "id": "hook",
+     "role": "hook",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{hook_spoken}",
+     "title": "{hook_on_screen}",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the finished result on screen, or the painful old way"
+    },
+    {
+     "id": "start",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      6,
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{step1}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the first tap"
+    },
+    {
+     "id": "middle",
+     "role": "scene",
+     "w": 3,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{step2}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the part that saves time"
+    },
+    {
+     "id": "done",
+     "role": "scene",
+     "w": 2,
+     "lens": [
+      15,
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{step3}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "the result"
+    },
+    {
+     "id": "more",
+     "role": "scene",
+     "w": 3,
+     "lens": [
+      30
+     ],
+     "media": "real_clip",
+     "spoken": "{benefit}",
+     "title": "",
+     "still": "",
+     "motion": "push_slow",
+     "note": "a second thing it does"
+    },
+    {
+     "id": "offer",
+     "role": "offer",
+     "w": 2,
+     "lens": [
+      30
+     ],
+     "media": "card",
+     "spoken": "{offer}",
+     "title": "{offer_short}",
+     "still": "",
+     "motion": "none",
      "note": ""
     },
     {

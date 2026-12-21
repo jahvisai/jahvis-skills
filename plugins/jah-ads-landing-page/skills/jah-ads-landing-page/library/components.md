@@ -13,6 +13,11 @@ Every page is a list of sections in `landing/page.json`. Change a section's `"c"
 | `hero.app` | software | product screen |
 | `hero.event` | event | date and place first |
 | `hero.voucher` | local offer | coupon card |
+| `hero.donate` | donation | amount step in the hero; the gift is finished on the donation page |
+| `hero.phone` | app waitlist | phone mock plus https store buttons |
+| `funds`, `gifts` | donate | funds `pct` add to 100; both need a `source` on real builds |
+| `screens` | app | up to 3 mini phone screens |
+| `signature` | any | added by the builder from `design-brief.json`, not written by hand |
 | `ticker`, `steps`, `agenda`, `features`, `tabs` | explain | `tabs` is CSS only, max 4 |
 | `proof.band`, `proof.stats`, `proof.credentials`, `tiles`, `team` | proof | needs a `source` on real builds |
 | `comparison`, `gallery`, `calculator`, `pricing`, `schedule`, `info`, `faq`, `cta` | decide | `calculator` has a slider |

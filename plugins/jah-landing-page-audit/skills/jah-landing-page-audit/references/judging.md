@@ -21,7 +21,7 @@ To join a fix to one the script found, copy its `where` from `measured.json`, fo
 
 **clear_result (5).** Look at the first phone screen for 5 seconds. Can you say what the person gets? "World-class solutions" is 0. "Teeth whitening in 1 visit" is 5.
 
-**clear_price (4).** A price, an honest "from" price, or "free" is easy to find. If the business cannot show a price, "free quote in 1 day" counts.
+**clear_price (4).** Read `price_rule` in `measured.json`: it depends on the offer type (see the table below). Default: a price, an honest "from" price, or "free" is easy to find. If the business cannot show a price, "free quote in 1 day" counts.
 
 **low_risk (3).** A refund, a guarantee, "no payment today" or "cancel any time", near the button.
 
@@ -58,3 +58,21 @@ To join a fix to one the script found, copy its `where` from `measured.json`, fo
 4. [W3C: contrast, WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 5. [W3C: target size, WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)
 6. [Baymard: checkout form fields, 2024](https://baymard.com/blog/checkout-flow-average-form-fields)
+
+
+## Offer type changes two rules
+
+Set it with `--offer-type`, `offer_type` in `ad.json`, or `offer.type` in `client.json`. Default `lead`. `measured.json` holds `offer_type`, `max_fields` and `price_rule`. The points never change (field_count 3, clear_price 4); only what counts as full points.
+
+| Type | Most fields before points come off | clear_price means |
+|---|---|---|
+| lead | 5 | a price, a "from" price, "free", or "free quote in 1 day" |
+| newsletter | 2 | it says it is free |
+| waitlist | 3 | what joining costs, or "free" |
+| trial | 4 | what happens after the trial (price, or no card) |
+| consult | 6 | "free consultation" or a price range |
+| checkout | 12 | total price and fees visible before paying |
+| donation | 6 | gift amounts and what each does |
+| event | 5 | ticket price or "free", with the date |
+
+Each field over the limit costs a quarter of the field_count points.

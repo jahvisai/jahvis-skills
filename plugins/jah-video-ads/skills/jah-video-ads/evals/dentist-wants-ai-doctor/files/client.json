@@ -1,0 +1,26 @@
+{
+  "client_key": "harbor-demo",
+  "name": "Harbor Dental (made up)",
+  "offer": {
+    "what": "Free 20 minute implant consult",
+    "price": "Free",
+    "deadline": "",
+    "guarantee": "",
+    "proof": [
+      "3D scan included in the consult",
+      "Written price before any work"
+    ]
+  },
+  "rules": [
+    "No promised results"
+  ],
+  "brand": {
+    "colors": [
+      "#0B5563",
+      "#E8F1F2"
+    ],
+    "fonts": [
+      "Inter"
+    ]
+  }
+}

@@ -136,7 +136,7 @@ def hero_product(p, ctx):
             f'<div class="hero-copy"><p class="eyebrow">{e(p.get("eyebrow", ""))}</p><h1>{e(p["headline"])}</h1>'
             f'<p class="price"><b>{e(p.get("price", ""))}</b><span>{e(p.get("unit_price", ""))}</span></p>'
             f'<p class="sub">{e(p.get("sub", ""))}</p>{bundles}'
-            f'<a class="btn" id="start" href="{attr(ctx.checkout_url or "#")}">{e(p.get("cta_label", "Add to cart"))}</a>'
+            f'<a class="btn" id="start" href="{attr(ctx.checkout_url or "#")}"{" data-browser-event=" + chr(34) + attr(getattr(ctx, "browser_event", "")) + chr(34) if getattr(ctx, "browser_event", "") else ""}>{e(p.get("cta_label", "Add to cart"))}</a>'
             f'<p class="fineline">{e(p.get("fine", ""))}</p>{bullets(p.get("bullets"))}{proofline(p)}</div></div></section>')
 
 
@@ -357,3 +357,69 @@ def sticky(brand, mode, label, ctx):
     call = f'<a class="s-call" href="{ctx.tel()}"><span class="vh">Call </span>{e(brand.get("phone", ""))}</a>' if mode in ("phone", "both") and brand.get("phone") else ""
     go = f'<a class="s-go" href="#start">{e(label or "Get started")}</a>' if mode in ("cta", "both") else ""
     return f'<nav class="sticky" aria-label="Quick actions">{call}{go}</nav>'
+
+
+# ------------------------------------------------------------------ donate and app templates (CSS and SVG only, no card details are taken)
+
+@comp("hero.donate")
+def hero_donate(p, ctx):
+    return (f'<section class="hero"><div class="w hero-grid"><div class="hero-copy"><p class="eyebrow">{e(p.get("eyebrow", ""))}</p>'
+            f'<h1>{e(p["headline"])}</h1><p class="sub">{e(p.get("sub", ""))}</p>{_fig(p, ctx, "hero-fig story", "(min-width:900px) 40vw, 100vw")}'
+            f'{bullets(p.get("bullets"))}{proofline(p)}</div>'
+            f'<div class="give"><h2 class="give-t">{e(p.get("form_title", "Choose a gift"))}</h2>{ctx.form}'
+            f'<p class="give-note">{e(p.get("form_note", "You finish your gift on our secure donation page. We never see or keep card details."))}</p></div></div></section>')
+
+
+@comp("funds")
+def funds(p, ctx):
+    """Where the money goes: a bar and a list. Percentages must add to 100 and come from a named report."""
+    items = p["items"]
+    bar = "".join(f'<i class="f{i}" style="flex:{float(x["pct"])}" title="{attr(x["l"])} {attr(x["pct"])}%"></i>' for i, x in enumerate(items))
+    rows = "".join(f'<li><span class="sw f{i}"></span><div><b>{e(x["l"])} <em class="pct">{e(x["pct"])}%</em></b><p>{e(x.get("d", ""))}</p></div></li>' for i, x in enumerate(items))
+    src = f'<p class="note src">Source: {e(p["source"])}</p>' if p.get("source") else ""
+    return sec("funds", head(p) + f'<div class="fundbar" role="img" aria-label="{attr(p.get("alt", "How each dollar is spent"))}">{bar}</div><ul class="fund-list">{rows}</ul>{src}', p)
+
+
+@comp("gifts")
+def gifts(p, ctx):
+    """What a gift does: one big amount and one plain sentence per row. Every line must be a real, checkable fact."""
+    rows = "".join(f'<li><b>{e(x["a"])}</b><p>{e(x["d"])}</p></li>' for x in p["items"])
+    src = f'<p class="note src">Source: {e(p["source"])}</p>' if p.get("source") else ""
+    return sec("gifts", head(p) + f'<ul class="gift-list">{rows}</ul>{src}', p)
+
+
+def _phone(m, big=False):
+    rows = "".join(f"<li><span>{e(a)}</span><b>{e(b)}</b></li>" for a, b in m.get("rows", []))
+    bars = "".join(f'<i style="--h:{int(h)}%"></i>' for h in m.get("bars", []))
+    return (f'<div class="phone{" big" if big else ""}" role="img" aria-label="{attr(m.get("alt", "Illustration of the app screen"))}"><span class="ph-cam"></span>'
+            f'<div class="ph-screen"><p class="ph-t">{e(m.get("title", ""))}</p>{"<div class=ph-bars>" + bars + "</div>" if bars else ""}<ul class="ph-rows">{rows}</ul>'
+            f'{"<p class=ph-btn>" + e(m["button"]) + "</p>" if m.get("button") else ""}</div></div>')
+
+
+@comp("hero.phone")
+def hero_phone(p, ctx):
+    stores = "".join(f'<li><a class="btn ghost" href="{attr(s["url"])}" rel="noopener">{e(s["label"])}</a></li>' for s in p.get("stores", []))
+    stores = f'<ul class="stores" aria-label="Get the app">{stores}</ul>' if stores else ""
+    return (f'<section class="hero"><div class="w hero-grid"><div class="hero-copy"><p class="eyebrow">{e(p.get("eyebrow", ""))}</p>'
+            f'<h1>{e(p["headline"])}</h1><p class="sub">{e(p.get("sub", ""))}</p>'
+            f'<div class="formwrap"><h2 class="wl-t">{e(p.get("form_title", "Get early access"))}</h2>{ctx.form}</div>{stores}{proofline(p)}</div>'
+            f'<div class="phone-stage">{_phone(p.get("mock", {}), True)}</div></div></section>')
+
+
+@comp("screens")
+def screens(p, ctx):
+    items = "".join(f'<li>{_phone(x.get("ui", {}))}<h3>{e(x["t"])}</h3><p>{e(x.get("d", ""))}</p></li>' for x in p["items"])
+    return sec("screens", head(p) + f'<ul class="screen-list">{items}</ul>', p)
+
+
+@comp("signature")
+def signature(p, ctx):
+    """The one idea the page is remembered for, from the design brief. promise: one big sentence. number: a big figure. quote: a real quote with its source."""
+    k = p.get("kind", "promise")
+    if k == "number":
+        inner = f'<p class="sig-n">{e(p["text"])}</p><p class="sig-l">{e(p.get("label", ""))}</p>'
+    elif k == "quote":
+        inner = f'<blockquote class="sig-q"><p>{e(p["text"])}</p><footer>{e(p.get("source", ""))}</footer></blockquote>'
+    else:
+        inner = f'<p class="sig-t">{e(p["text"])}</p>'
+    return f'<section class="sec sig"><div class="w">{inner}</div></section>'

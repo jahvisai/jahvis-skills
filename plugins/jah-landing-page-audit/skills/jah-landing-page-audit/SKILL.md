@@ -41,8 +41,10 @@ Two jobs. **Audit** reads a page and scores it. **Test** proves the form works. 
 2. **Measure.** Give one of `--url` or `--page`:
 
    ```bash
-   node <skill folder>/scripts/audit.mjs measure --url https://offer.example.com --ad ad.json --client <client folder>
+   node <skill folder>/scripts/audit.mjs measure --url https://offer.example.com --ad ad.json --client <client folder> [--offer-type lead|newsletter|waitlist|trial|consult|checkout|donation|event]
    ```
+
+   The offer type (default `lead`; or `offer_type` in `ad.json`, or `offer.type` in `client.json`) sets how many form fields are fine and what counts as a clear price. Table: `references/judging.md`.
 
    It prints the folder it wrote: `reference/landing-audit-YYYY-MM-DD/` in the client folder. It measures speed, so let it run alone.
 3. **Look.** Open all 4 screenshots, and the ad's picture. Read `page-text.txt`.

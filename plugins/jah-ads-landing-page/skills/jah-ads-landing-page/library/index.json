@@ -1,5 +1,5 @@
 {
- "version": "1.1.0",
+ "version": "1.2.0",
  "templates": {
   "quote": {
    "name": "Instant Quote",
@@ -135,6 +135,36 @@
    "sample_a": "samples/voucher-a/index.html",
    "sample_b": "samples/voucher-b/index.html",
    "thumb": "thumbs/voucher.jpg"
+  },
+  "donate": {
+   "name": "Donate",
+   "visitor": "Wants to give to a cause",
+   "form": "Pick an amount, then name and email, then finish on your donation page",
+   "regulated": false,
+   "fonts": "Source Serif 4 + Instrument Sans",
+   "look": "Serif headline, one gift card, a bar that shows where the money goes",
+   "styles": {
+    "a": "Paper white and teal",
+    "b": "Forest and gold"
+   },
+   "sample_a": "samples/donate-a/index.html",
+   "sample_b": "samples/donate-b/index.html",
+   "thumb": "thumbs/donate.jpg"
+  },
+  "app": {
+   "name": "App Download or Waitlist",
+   "visitor": "Wants the app, or wants to hear when it is ready",
+   "form": "Name and email for the waitlist, store buttons beside it",
+   "regulated": false,
+   "fonts": "Bricolage Grotesque + Work Sans",
+   "look": "A phone drawn in CSS beside the waitlist form",
+   "styles": {
+    "a": "Mist and green",
+    "b": "Navy and sky"
+   },
+   "sample_a": "samples/app-a/index.html",
+   "sample_b": "samples/app-b/index.html",
+   "thumb": "thumbs/app.jpg"
   }
  },
  "businesses": [
@@ -427,6 +457,26 @@
    "runner_up": "visit",
    "why": "A quiz finds the right class.",
    "regulated": true
+  },
+  {
+   "id": "nonprofit",
+   "label": "Nonprofit or charity",
+   "group": "Cause and community",
+   "best": "donate",
+   "style": "a",
+   "runner_up": "event",
+   "why": "One clear gift, and an honest picture of where the money goes.",
+   "regulated": false
+  },
+  {
+   "id": "mobile-app",
+   "label": "Mobile app (waitlist or download)",
+   "group": "Software",
+   "best": "app",
+   "style": "a",
+   "runner_up": "saas",
+   "why": "Show the app on a phone, collect the waitlist.",
+   "regulated": false
   }
  ],
  "fonts": "fonts/FONTS.md",

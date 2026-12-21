@@ -1,0 +1,14 @@
+{
+  "ideas": [
+    {
+      "id": "free-roof-price",
+      "name": "Roof price",
+      "status": "approved",
+      "hook": "Get your roof price in one minute",
+      "main_point": "Type your address, see a price",
+      "copy": {
+        "on_image_line": "Get your roof price in one minute"
+      }
+    }
+  ]
+}

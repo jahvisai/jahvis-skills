@@ -1,0 +1,19 @@
+{
+  "name": "Oak Coffee",
+  "industry": "ecommerce coffee",
+  "goal": {
+    "result": "buy a bag"
+  },
+  "offer": {
+    "what": "Fresh roasted coffee, one bag",
+    "proof": []
+  },
+  "privacy_url": "https://oakcoffee.example/privacy",
+  "phone": "(555) 010-0190",
+  "checkout_url": "https://shop.oakcoffee.example/cart",
+  "brand": {
+    "colors": [
+      "#5a3a1e"
+    ]
+  }
+}

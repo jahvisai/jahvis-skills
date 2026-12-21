@@ -5,6 +5,9 @@
   python3 scripts/build_page.py sample --template quote --style a --out <folder>       (the library samples: made-up business)
   python3 scripts/build_page.py init   --client <folder> --template quote --style a    (copy a sample page.json to edit)
   python3 scripts/build_page.py check  --out <folder>
+  python3 scripts/build_page.py choose --client <folder> --idea <idea id> [--json]   (picks the template, style and Meta event)
+  python3 scripts/build_page.py brief  --client <folder> --audience ... --feeling calm --signature-kind promise --signature-text ... --real price,photo
+  python3 scripts/build_page.py look   --client <folder>                              (warns when a page looks machine-made)
 
 Reads client.json, brief.json and landing/page.json. Standard library only. Prints STOP: and exits 1 when something is wrong.
 """
@@ -21,6 +24,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import components as C  # noqa: E402
+import brand as B  # noqa: E402
+import ai_look as AL  # noqa: E402
 from components import attr, e  # noqa: E402
 
 SKILL = HERE.parent
@@ -69,16 +74,8 @@ def env_value(path: Path, key: str) -> str:
     return ""
 
 
-def lum(h: str) -> float:
-    h = h.lstrip("#")
-    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    f = lambda c: c / 12.92 if c <= .03928 else ((c + .055) / 1.055) ** 2.4
-    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
-
-
-def contrast(a: str, b: str) -> float:
-    la, lb = sorted((lum(a), lum(b)), reverse=True)
-    return (la + .05) / (lb + .05)
+lum = B.lum
+contrast = B.contrast
 
 
 def image_size(path: Path):
@@ -169,7 +166,85 @@ class Images:
         raise Fail("an image needs 'name' (library photo) or 'file' (a photo in the client folder)")
 
 
+# ---------------------------------------------------------------- the Meta event
+
+EVENTS = json.loads((TEMPLATE / "lib" / "events.json").read_text())
+SMS_DEFAULT = ("Yes, you may text me about my request at this number. Message and data rates may apply. "
+               "Reply STOP to opt out. This box is optional.")
+FEELINGS = {
+    "calm": "--r-btn:14px;--r-card:20px}.sec{padding:clamp(60px,10vw,120px) 0",
+    "bold": "--r-btn:4px;--r-card:6px}.btn{font-weight:800;min-height:58px}h1,.sec h2{letter-spacing:-.035em",
+    "warm": "--r-btn:999px;--r-card:24px;--r-field:14px;--r-opt:16px",
+    "precise": "--r-btn:2px;--r-card:2px;--r-field:2px;--r-opt:2px",
+    "playful": "--r-btn:18px;--r-card:28px;--r-opt:18px",
+    "serious": "--r-btn:6px;--r-card:8px}.sec{padding:clamp(40px,6vw,76px) 0",
+}
+REAL = ("photo", "price", "reviews", "address", "phone")
+
+
+def event_config(tpl: dict, page: dict, flow: dict | None) -> dict:
+    """The event the server will send, and the page will repeat. Browser and server read this one dict."""
+    base = tpl.get("event") or {"name": EVENTS["default"]}
+    over = page.get("event") or {}
+    cfg = {"name": over.get("name", base["name"])}
+    if base.get("browser_only"):
+        cfg["browser_only"] = True
+    if cfg["name"] == base.get("name") and base.get("amount_field") and flow:
+        step = next((s for s in flow.get("steps", []) if s.get("id") == base["amount_field"]), None)
+        amounts = {}
+        for o in (step or {}).get("options", []):
+            try:
+                amounts[str(o["v"])] = float(o["v"])
+            except (ValueError, TypeError):
+                pass
+        cfg.update(amount_field=base["amount_field"], amounts=amounts, currency=over.get("currency", base.get("currency", "USD")))
+        if any(o.get("v") == base.get("other_value") for o in (step or {}).get("options", [])):
+            cfg.update(other_value=base["other_value"], custom=base["custom"])
+    elif isinstance(over.get("value"), (int, float)):
+        cfg.update(value=over["value"], currency=over.get("currency", "USD"))
+    if over.get("amount_param"):
+        cfg["amount_param"] = over["amount_param"]
+    return cfg
+
+
+def check_event(cfg: dict, tpl: dict, page: dict, flow: dict | None) -> list:
+    bad = []
+    name = cfg["name"]
+    if name in EVENTS["never_from_page"]:
+        bad.append(f"event '{name}' cannot come from this page: {EVENTS['never_from_page'][name]}")
+        return bad
+    if name not in EVENTS["standard"]:
+        bad.append(f"event '{name}' is not a Meta standard event name (checked list: lib/events.json)")
+        return bad
+    allowed = (tpl.get("event") or {}).get("allowed") or [EVENTS["default"]]
+    if name not in allowed:
+        bad.append(f"template '{tpl['id']}' can honestly report {', '.join(allowed)}, not '{name}'")
+    over = page.get("event") or {}
+    if "value" in over and not (isinstance(over["value"], (int, float)) and 0 <= over["value"] <= 1_000_000):
+        bad.append("event.value must be a number from 0 to 1000000, set by you here, never by the visitor")
+    if over.get("currency") and not re.fullmatch(r"[A-Z]{3}", str(over["currency"])):
+        bad.append("event.currency must be three capital letters, like USD")
+    if over.get("amount_param") and not re.fullmatch(r"[a-z_]{1,20}", str(over["amount_param"])):
+        bad.append("event.amount_param must be lowercase letters, like amount")
+    if "amount_field" in cfg:
+        if not cfg["amounts"] and "other_value" not in cfg:
+            bad.append(f"the '{cfg['amount_field']}' step needs options whose value is a number, like 25")
+        for k, v in cfg["amounts"].items():
+            if not 1 <= v <= 100000:
+                bad.append(f"gift amount {k} is outside 1 to 100000")
+        if "custom" in cfg and not any(s.get("id") == cfg["custom"]["field"] for s in (flow or {}).get("steps", [])):
+            bad.append(f"the 'other' option needs a text step with id '{cfg['custom']['field']}'")
+    if cfg.get("browser_only") and not page.get("checkout_url"):
+        bad.append("this template reports a checkout click, so the page needs checkout_url")
+    return bad
+
+
 # ---------------------------------------------------------------- the form
+
+def sms_text(contact: dict) -> str:
+    v = contact.get("sms_consent")
+    return "" if not v else (SMS_DEFAULT if v is True else str(v))
+
 
 def render_form(flow: dict, privacy_url: str, sample: bool, tel: str = "") -> tuple:
     """Returns (html, question_ids). One fieldset per step; the shared script shows them one at a time."""
@@ -221,9 +296,11 @@ def render_form(flow: dict, privacy_url: str, sample: bool, tel: str = "") -> tu
         opt = "" if reqd else ' <span class="opt-tag">(optional)</span>'
         fld += f'<label class="fld">{label}{opt}<input type="{typ}" name="{k}" autocomplete="{ac}"{mode_attr}{tag}></label>'
     consent = contact.get("consent") or "I agree to be contacted about my request. Message and data rates may apply."
+    sms = sms_text(contact)
+    sms_html = (f'<label class="consent sms-consent"><input type="checkbox" name="sms_consent" value="1"><span>{e(sms)}</span></label>' if sms and "phone" in fields else "")
     contact_html = (f'<fieldset data-step data-id="contact"><legend>{e(contact.get("title", "Where should we send it?"))}</legend>{fld}'
                     f'<div class="hp" aria-hidden="true"><label>Website<input name="company_website" tabindex="-1" autocomplete="off"></label></div>'
-                    f'<label class="consent"><input type="checkbox" name="consent" required><span>{e(consent)} <a href="{attr(privacy_url)}">Privacy policy</a></span></label>'
+                    f'<label class="consent"><input type="checkbox" name="consent" required><span>{e(consent)} <a href="{attr(privacy_url)}">Privacy policy</a></span></label>{sms_html}'
                     f'<p class="err" role="alert" hidden></p>'
                     f'<div class="row">{"<button type=button class=back data-back>Back</button>" if steps else ""}<button type="submit" class="btn">{e(contact.get("submit", "Send"))}</button></div>'
                     f'<p class="sample-done" role="status" hidden></p>'
@@ -237,10 +314,16 @@ def render_form(flow: dict, privacy_url: str, sample: bool, tel: str = "") -> tu
     return form, ids
 
 
-def build_routing(page: dict, ids: list) -> dict:
+def build_routing(page: dict, ids: list, tpl: dict | None = None) -> dict:
     r = page.get("routing") or {}
-    return {"questions": ids, "require_phone": (page.get("flow", {}).get("contact", {}).get("fields", {}).get("phone") == "required"),
-            "default": r.get("default", {"redirect": "/thank-you"}), "rules": r.get("rules", [])}
+    contact = (page.get("flow") or {}).get("contact", {})
+    out = {"questions": ids, "require_phone": contact.get("fields", {}).get("phone") == "required",
+           "default": r.get("default", {"redirect": "/thank-you"}), "rules": r.get("rules", [])}
+    if tpl:
+        out["event"] = event_config(tpl, page, page.get("flow"))
+    if sms_text(contact):
+        out["sms_consent_text"] = sms_text(contact)
+    return out
 
 
 # ---------------------------------------------------------------- page assembly
@@ -270,6 +353,7 @@ def page_html(page: dict, tpl: dict, tokens: dict, ctx_images: Images, base: str
         form_html, ids = render_form(flow, brand["privacy_url"], sample)
     ids_out.extend(ids)
     ctx = C.Ctx(brand, form_html, lambda im, sizes="100vw", eager=False: ctx_images.tag(im, sizes, eager), sample, checkout)
+    ctx.browser_event = event_config(tpl, page, flow)["name"] if (tpl.get("event") or {}).get("browser_only") else ""
     body = ""
     for s in page["sections"]:
         name = s.get("c")
@@ -279,6 +363,9 @@ def page_html(page: dict, tpl: dict, tokens: dict, ctx_images: Images, base: str
         body += fn(s, ctx)
     skin = (TEMPLATES / tpl["id"] / "style.css").read_text()
     css = tokens_css(tokens, tpl) + font_faces(tpl, base, sample) + (SHARED / "base.css").read_text() + (SHARED / "sections.css").read_text() + skin
+    feel = FEELINGS.get((page.get("design") or {}).get("feeling", ""))
+    if feel:
+        css += "body[data-style]{" + feel + "}"
     js = (SHARED / "lead-form.js").read_text()
     style = page["style"]
     pre = ""
@@ -294,7 +381,7 @@ def page_html(page: dict, tpl: dict, tokens: dict, ctx_images: Images, base: str
     foot_bits = " &middot; ".join(x for x in [e(brand.get("address", "")), f'<a href="{ctx.tel()}">{e(brand.get("phone", ""))}</a>' if brand.get("phone") else ""] if x)
     routing_json = ""
     if sample:
-        routing_json = f'<script type="application/json" id="routing">{json.dumps(build_routing(page, ids), separators=(",", ":"))}</script>'
+        routing_json = f'<script type="application/json" id="routing">{json.dumps(build_routing(page, ids, tpl), separators=(",", ":"))}</script>'
     sticky = C.sticky(brand, page.get("sticky", {}).get("mode", ""), page.get("sticky", {}).get("label", ""), ctx)
     px = (PIXEL % pixel_id) if pixel_id else ""
     meta = page.get("meta", {})
@@ -346,6 +433,9 @@ def check_page(page: dict, tpl: dict, tokens: dict, sample: bool) -> list:
     if "{{" in text:
         bad.append("a {{placeholder}} is left in page.json")
     for a, b in tpl.get("contrast", [["ink", "bg"], ["muted", "bg"], ["accent_ink", "accent"]]):
+        if any(x in tokens and not B.HEX.match(str(tokens[x])) for x in (a, b)):
+            bad.append(f"theme colors must be #rrggbb: {a} or {b} is not")
+            continue
         if a in tokens and b in tokens and contrast(tokens[a], tokens[b]) < 4.5:
             bad.append(f"colors {a} on {b} have contrast {contrast(tokens[a], tokens[b]):.1f}:1 (need 4.5:1)")
     sections = page.get("sections", [])
@@ -373,8 +463,29 @@ def check_page(page: dict, tpl: dict, tokens: dict, sample: bool) -> list:
                     if not q.get("source"):
                         bad.append("a review quote has no 'source' (a link or the place it was left). No proof without a source")
                         break
-    # form + routing integrity
+    # event, texts, donate and app extras
     flow = page.get("flow")
+    bad += check_event(event_config(tpl, page, flow), tpl, page, flow)
+    contact = (flow or {}).get("contact", {})
+    if contact.get("sms_consent"):
+        if contact.get("fields", {}).get("phone") not in ("required", "optional"):
+            bad.append("contact.sms_consent needs a phone field (contact.fields.phone)")
+        if "stop" not in sms_text(contact).lower():
+            bad.append("the text-message wording must tell people they can reply STOP")
+    for s in sections:
+        if s.get("c") == "funds":
+            tot = sum(float(x.get("pct", 0)) for x in s.get("items", []))
+            if abs(tot - 100) > 0.5:
+                bad.append(f"funds: the percentages add to {tot:g}, they must add to 100")
+            if not sample and not s.get("source"):
+                bad.append("funds: name the report these numbers come from (source). No source, no numbers")
+        if s.get("c") == "gifts" and not sample and not s.get("source"):
+            bad.append("gifts: name where each 'what a gift does' line comes from (source)")
+        if s.get("c") == "hero.phone":
+            for st in s.get("stores", []):
+                if not str(st.get("url", "")).startswith("https://"):
+                    bad.append(f"store button '{st.get('label')}' must link to an https:// address")
+    # form + routing integrity
     if flow is None and not page.get("checkout_url"):
         bad.append("the page has no form and no checkout_url: nothing to convert")
     ids = {s["id"]: s for s in (flow or {}).get("steps", []) if "id" in s}
@@ -408,6 +519,72 @@ def check_page(page: dict, tpl: dict, tokens: dict, sample: bool) -> list:
     for s in sections:
         if s.get("c") == "tabs" and len(s["items"]) > 4:
             bad.append("tabs supports at most 4 items")
+    return bad
+
+
+# ---------------------------------------------------------------- the design brief
+
+def read_design(path: Path):
+    """The short design brief: who it is for, one feeling, one signature idea, what must be real. Returns (brief, problems)."""
+    if not path.exists():
+        return None, [f"no design brief at {path.name}. Run: python3 scripts/build_page.py brief --client <folder> --audience \"...\" --feeling calm --signature-kind promise --signature-text \"...\" --real price,address"]
+    try:
+        b = json.loads(path.read_text())
+    except json.JSONDecodeError as ex:
+        return None, [f"{path.name} is not valid JSON ({ex})"]
+    bad = []
+    if len(str(b.get("audience", "")).strip()) < 8:
+        bad.append("design brief: say who the page is for (audience), in a sentence")
+    if b.get("feeling") not in FEELINGS:
+        bad.append(f"design brief: feeling must be one of {', '.join(FEELINGS)}")
+    sig = b.get("signature") or {}
+    if sig.get("kind") not in ("promise", "number", "quote") or len(str(sig.get("text", "")).strip()) < 3:
+        bad.append("design brief: the signature idea needs a kind (promise, number or quote) and text")
+    if sig.get("kind") == "quote" and not sig.get("source"):
+        bad.append("design brief: a signature quote needs its source. No proof without a source")
+    real = b.get("must_be_real")
+    if not isinstance(real, list) or not real or any(x not in REAL for x in real):
+        bad.append(f"design brief: must_be_real is a list of {', '.join(REAL)} (at least one)")
+    return (None if bad else b), bad
+
+
+def apply_design(page: dict, brief: dict) -> None:
+    """The brief changes the page: the feeling sets corners, spacing and weight, and the signature idea becomes a section after the hero."""
+    page["design"] = {"feeling": brief["feeling"]}
+    if not any(s.get("c") == "signature" for s in page["sections"]):
+        sig = dict(brief["signature"])
+        page["sections"].insert(1, {"c": "signature", **sig})
+
+
+def _images(o):
+    if isinstance(o, dict):
+        if "alt" in o and ("file" in o or "name" in o):
+            yield o
+        for v in o.values():
+            yield from _images(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _images(v)
+
+
+def check_real(page: dict, cj: dict, brief: dict) -> list:
+    """Things the brief says must be real: stop if the page cannot show them as real."""
+    bad = []
+    real = brief["must_be_real"]
+    brand = page.get("brand", {})
+    text = json.dumps(page)
+    if "photo" in real and not any("file" in im for im in _images(page["sections"])):
+        bad.append("the brief says the photo must be real: use a photo of the business (image.file), not a library sample")
+    if "price" in real and not re.search(r"\$\s?\d|\bfree\b|\d+\s?(?:dollars|usd)", text, re.I):
+        bad.append("the brief says the price must be real: show the price (or say free) on the page")
+    if "reviews" in real:
+        qs = [q for s in page["sections"] if s.get("c") == "proof.band" for q in s.get("quotes", [])]
+        if not qs or any(not q.get("source") for q in qs):
+            bad.append("the brief says reviews must be real: add a proof.band with reviews that each have a source")
+    if "address" in real and not brand.get("address"):
+        bad.append("the brief says the address must be real: add brand.address (or address in client.json)")
+    if "phone" in real and not brand.get("phone"):
+        bad.append("the brief says the phone must be real: add brand.phone (or phone in client.json)")
     return bad
 
 
@@ -463,11 +640,11 @@ def write_site(out: Path, page: dict, tpl: dict, tokens: dict, images: Images, p
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(thank_html(key, ty, page, tpl, tokens, "/", pixel_id, sample))
     # plumbing
-    for rel in ("api/lead.js", "lib/lead.js", "vercel.json", "package.json", ".env.example"):
+    for rel in ("api/lead.js", "lib/lead.js", "lib/events.json", "vercel.json", "package.json", ".env.example"):
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(TEMPLATE / rel, out / rel)
-    (out / "lib" / "routing.json").write_text(json.dumps(build_routing(page, ids), indent=2))
-    (out / ".vercelignore").write_text("page.json\n")
+    (out / "lib" / "routing.json").write_text(json.dumps(build_routing(page, ids, tpl), indent=2))
+    (out / ".vercelignore").write_text("page.json\ndesign-brief.json\n")
     return ids
 
 
@@ -493,9 +670,26 @@ def cmd_build(a):
         if not brand.get(k_page) and cj.get(k_client):
             brand[k_page] = cj[k_client]
     tpl, tokens = load_template(page["template"], page["style"])
-    tokens.update({k: v for k, v in (page.get("theme") or {}).items() if k in tokens})
+    notes: list = []
+    brand_colors, brand_where, brand_problems = (None, "", [])
+    if page.get("use_brand_colors", True) is not False:
+        brand_colors, brand_where, brand_problems = B.read_brand(client, cj)
+    if brand_colors:
+        tokens, bnotes = B.derive(tokens, brand_colors)
+        notes += [f"brand colors ({brand_where}): {n}" for n in bnotes]
+    notes += brand_problems
+    for k, v in (page.get("theme") or {}).items():  # page.json "theme" always wins over the template and the brand colors
+        if k in tokens:
+            tokens[k] = v
+        else:
+            notes.append(f"theme.{k} was ignored: it is not a color name here ({', '.join(sorted(tokens))})")
     sample = False
-    bad = check_page(page, tpl, tokens, sample)
+    brief, brief_bad = read_design(page_path.parent / "design-brief.json")
+    bad = brief_bad
+    if not brief_bad:
+        apply_design(page, brief)
+        bad += check_real(page, cj, brief)
+    bad += check_page(page, tpl, tokens, sample)
     if tpl.get("regulated") and not getattr(a, "regulated_ok", False):
         raise Fail(f"template '{tpl['id']}' is for a regulated business (health, legal, money or housing). Show the owner the warning list in SKILL.md, get a yes, then build again with --regulated-ok")
     hero = page["sections"][0] if page.get("sections") else {}
@@ -505,7 +699,6 @@ def cmd_build(a):
         bad.append(f"the page headline does not repeat the ad's promise ({score:.0%} of its words; need {MATCH_MIN:.0%}). Ad: \"{promise}\" Page: \"{hero.get('headline', '')}\"")
     if bad:
         raise Fail("\n  - ".join(["the page cannot be built:"] + bad))
-    notes: list = []
     pixel_id = a.pixel_id or env_value(client / ".env", "META_PIXEL_ID")
     if pixel_id and not re.fullmatch(r"\d{10,20}", pixel_id):
         raise Fail("META_PIXEL_ID must be only digits (10 to 20)")
@@ -523,6 +716,18 @@ def cmd_build(a):
         raise Fail("\n  - ".join(["built page failed its checks:"] + bad))
     print(f"OK: built {out} (template {tpl['id']}, style {page['style']}, questions: {', '.join(ids) or 'none'})")
     print(f"headline match with the ad: {score:.0%}")
+    ev = event_config(tpl, page, page.get("flow"))
+    print(f"Meta event: {ev['name']}" + (" (browser only: a click to checkout, never a sale)" if ev.get("browser_only") else "") + (" with a value the server checks" if ("amount_field" in ev or "value" in ev) else ""))
+    kp = read_json(client / "kpis.json", "kpis.json", required=False) or {}
+    if kp.get("goal_event") and kp["goal_event"] != ev["name"]:
+        notes.append(f"kpis.json goal_event is {kp['goal_event']} but this page reports {ev['name']}: set the campaign to optimize for {ev['name']}")
+    if tpl["id"] == "donate":
+        notes.append("This page reports a gift started, not money received. Report Donate from your donation tool, after the gift is paid")
+    contact = (page.get("flow") or {}).get("contact", {})
+    if "phone" in contact.get("fields", {}) and not contact.get("sms_consent") and re.search(r"\btext(?:s|ing)? (?:you|me|us)\b|\bsms\b|text message", json.dumps(page), re.I):
+        notes.append("the page talks about texting but has no text-message box. Add contact.sms_consent (a separate, optional, unticked box) before you text anyone")
+    for w in AL.look(page, tokens, brand_colors=bool(brand_colors)):
+        notes.append(f"looks machine-made ({w['rule']}): {w['reason']}")
     for n in notes:
         print("NOTE:", n)
 
@@ -544,19 +749,86 @@ def cmd_sample(a):
     print(f"OK: sample {a.template}-{a.style} -> {out}/index.html")
 
 
+NEEDS_PROOF = ("tiles", "team", "comparison", "calculator", "pricing", "funds", "gifts")  # samples hold made-up facts
+
+
 def cmd_init(a):
     client = Path(a.client).resolve()
     src = LIB / "page-json" / f"{a.template}.json"
     page = read_json(src, f"sample page {src.name}")
     page["style"] = a.style
     page["sample"] = False
+    cj = read_json(client / "client.json", "client.json", required=False) or {}
+    filled = []                                   # facts we already have go in now, so no sample fact can stay behind
+    for key in ("name", "phone", "address"):
+        if cj.get(key):
+            page.setdefault("brand", {})[key] = cj[key]
+            filled.append(key)
+    if "checkout_url" in page and cj.get("checkout_url"):
+        page["checkout_url"] = cj["checkout_url"]
+        filled.append("checkout_url")
     out = client / "landing"
     out.mkdir(parents=True, exist_ok=True)
     dst = out / "page.json"
     if dst.exists() and not a.force:
         raise Fail(f"{dst} already exists (use --force to replace it)")
     dst.write_text(json.dumps(page, indent=2, ensure_ascii=False) + "\n")
-    print(f"OK: wrote {dst}. Rewrite every sample line (copy, photos, reviews, phone) for the real business, then run build.")
+    bp = out / "design-brief.json"
+    if not bp.exists():
+        bp.write_text(json.dumps({"audience": "", "feeling": "", "signature": {"kind": "", "text": ""}, "must_be_real": []}, indent=2) + "\n")
+    print(f"OK: wrote {dst}. Rewrite every sample line (copy, photos, reviews, phone) for the real business, fill in {bp.name} (or run the brief command), then run build.")
+    if filled:
+        print("filled in from client.json: " + ", ".join(filled))
+    proof = [s["c"] for s in page["sections"] if s.get("c", "").startswith("proof.") or s.get("c") in NEEDS_PROOF]
+    if proof:
+        print("sample sections with made-up numbers, reviews or people: " + ", ".join(dict.fromkeys(proof)) + ". Delete each one unless the client gave you the real facts and where they come from")
+
+
+def cmd_choose(a):
+    import choose as CH
+    client = Path(a.client).resolve()
+    for f in ("client.json", "brief.json"):
+        if not (client / f).exists():
+            raise Fail(f"{f} not found in {client}")
+    r = CH.choose(client, a.idea)
+    print(json.dumps(r, indent=2, ensure_ascii=False) if a.json else CH.render_text(r))
+    if r["decision"] == "stop":
+        return 1
+
+
+def cmd_look(a):
+    client = Path(a.client).resolve()
+    page = read_json(Path(a.page).resolve() if a.page else client / "landing" / "page.json", "page.json")
+    cj = read_json(client / "client.json", "client.json", required=False) or {}
+    tpl, tokens = load_template(page["template"], page.get("style", "a"))
+    colors = B.read_brand(client, cj)[0] if page.get("use_brand_colors", True) is not False else None
+    if colors:
+        tokens, _ = B.derive(tokens, colors)
+    warns = AL.look(page, tokens, brand_colors=bool(colors))
+    for w in warns:
+        print(f"WARN ({w['rule']}): {w['reason']}")
+    print(f"{len(warns)} warning(s)" if warns else "OK: nothing here looks machine-made")
+
+
+def cmd_brief(a):
+    client = Path(a.client).resolve()
+    d = client / "landing"
+    d.mkdir(parents=True, exist_ok=True)
+    path = d / "design-brief.json"
+    old = read_json(path, path.name) if path.exists() else {}
+    if (old.get("audience") or old.get("feeling") or (old.get("signature") or {}).get("text")) and not a.force:   # the empty file from init may be filled
+        raise Fail(f"{path} is already filled in (use --force to replace it)")
+    brief = {"audience": a.audience or "", "feeling": a.feeling or "",
+             "signature": {"kind": a.signature_kind or "", "text": a.signature_text or "", **({"source": a.signature_source} if a.signature_source else {})},
+             "must_be_real": [x.strip() for x in (a.real or "").split(",") if x.strip()]}
+    path.write_text(json.dumps(brief, indent=2, ensure_ascii=False) + "\n")
+    _, bad = read_design(path)
+    if bad:
+        print(f"wrote {path}, but it is not complete yet:")
+        for b in bad:
+            print("  -", b)
+        return
+    print(f"OK: wrote {path}")
 
 
 def cmd_check(a):
@@ -591,9 +863,25 @@ def main(argv=None):
     i.add_argument("--force", action="store_true")
     c = sub.add_parser("check")
     c.add_argument("--out", required=True)
+    ch = sub.add_parser("choose")
+    ch.add_argument("--client", required=True)
+    ch.add_argument("--idea", required=True)
+    ch.add_argument("--json", action="store_true")
+    lk = sub.add_parser("look")
+    lk.add_argument("--client", required=True)
+    lk.add_argument("--page")
+    br = sub.add_parser("brief")
+    br.add_argument("--client", required=True)
+    br.add_argument("--audience")
+    br.add_argument("--feeling", choices=sorted(FEELINGS))
+    br.add_argument("--signature-kind", choices=["promise", "number", "quote"])
+    br.add_argument("--signature-text")
+    br.add_argument("--signature-source")
+    br.add_argument("--real", help="comma list from: " + ", ".join(REAL))
+    br.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
     try:
-        {"build": cmd_build, "sample": cmd_sample, "init": cmd_init, "check": cmd_check}[a.cmd](a)
+        return {"build": cmd_build, "sample": cmd_sample, "init": cmd_init, "check": cmd_check, "choose": cmd_choose, "look": cmd_look, "brief": cmd_brief}[a.cmd](a) or 0
     except Fail as ex:
         print(f"STOP: {ex}")
         return 1

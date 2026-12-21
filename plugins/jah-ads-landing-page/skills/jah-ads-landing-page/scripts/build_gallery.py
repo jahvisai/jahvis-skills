@@ -25,11 +25,11 @@ def thumbs():
                 pg.screenshot(path=str(LIB / "thumbs" / f"{t}-{s}.jpg"), type="jpeg", quality=72); pg.close()
         b.close()
 
-SAMPLE_BIZ = {"quote": "roofing company", "visit": "dental office", "quiz": "coaching studio", "trial": "gym", "consult": "accounting firm", "product": "coffee roaster", "saas": "scheduling software", "event": "business networking group", "voucher": "taco restaurant"}
+SAMPLE_BIZ = {"quote": "roofing company", "visit": "dental office", "quiz": "coaching studio", "trial": "gym", "consult": "accounting firm", "product": "coffee roaster", "saas": "scheduling software", "event": "business networking group", "voucher": "taco restaurant", "donate": "community food bank", "app": "household budgeting app"}
 WHY = {"quote": "Same job, quote first: the visitor sees a price range before anyone calls.", "visit": "Same job, booking first: pick a reason, then a time.",
        "quiz": "Same job, advice first: a short quiz sorts people.", "trial": "Same job, try first: a free class or trial.",
        "consult": "Same layout, for people who want to talk first.", "product": "Same job, buy first: one product, one price, one button.",
-       "saas": "Same job, demo first: show the tool, start a trial.", "event": "Same job, seat first: date and place on top.", "voucher": "Same job, deal first: one offer on the phone."}
+       "saas": "Same job, demo first: show the tool, start a trial.", "event": "Same job, seat first: date and place on top.", "voucher": "Same job, deal first: one offer on the phone.", "donate": "Same job, give first: pick an amount, see where it goes.", "app": "Same job, app first: a phone on the page and a waitlist."}
 
 def main():
     if "--no-thumbs" not in sys.argv: thumbs()
@@ -71,7 +71,7 @@ h2{{margin:44px 0 12px}}ul.tp{{padding:0;list-style:none;display:grid;gap:8px}}u
 <p class="lead">Choose the kind of business you run. Each card shows the best template and a runner-up on a phone. Tap a phone to open the full sample. All names, numbers and photos in the samples are made up. Then tell Claude the line under the card.</p>
 <div class="chips" role="group" aria-label="Filter by business group">{chips}</div>
 <div class="grid">{cards}</div>
-<h2>The nine templates</h2><ul class="tp">{tpl}</ul></main>
+<h2>The eleven templates</h2><ul class="tp">{tpl}</ul></main>
 <script>document.querySelectorAll('.chips button').forEach(function(b){{b.addEventListener('click',function(){{document.querySelectorAll('.chips button').forEach(function(x){{x.classList.toggle('on',x===b)}});var g=b.dataset.g;document.querySelectorAll('.biz').forEach(function(c){{c.hidden=!(g==='all'||c.dataset.group===g)}})}})}});</script></body></html>'''
     (LIB / "gallery.html").write_text(page)
     print("OK: wrote", LIB / "gallery.html", len(idx["businesses"]), "business types")

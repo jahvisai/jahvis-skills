@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE / "scripts"))
 import build_page as bp  # noqa: E402
 
 EXAMPLE = HERE / "example" / "bright-smile"
-TEMPLATES = ["quote", "visit", "quiz", "trial", "consult", "product", "saas", "event", "voucher"]
+TEMPLATES = ["quote", "visit", "quiz", "trial", "consult", "product", "saas", "event", "voucher", "donate", "app"]
 
 
 def run(argv):

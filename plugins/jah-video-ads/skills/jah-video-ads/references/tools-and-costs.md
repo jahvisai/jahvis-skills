@@ -1,6 +1,6 @@
 # Tools, prices and the money gate
 
-All ids and prices are in `settings.json`, read from each provider's own page on 2026-12-19. Prices change: re-read the page before a big spend, update the file and its `checked` date.
+All ids and prices are in `settings.json`, read from each provider's own page on 2026-12-20. Prices change: re-read the page before a big spend, update the file and its `checked` date.
 
 ## Pick by what you have
 
@@ -8,25 +8,32 @@ All ids and prices are in `settings.json`, read from each provider's own page on
 |---|---|---|---|
 | Nothing paid | Your own real photos; text cards | Motion in code (free) | Your own recording, or none |
 | A ChatGPT plan with Codex | Codex built-in image tool with reference photos (no extra charge, within plan limits) | Motion in code | Your own recording |
-| A fal.ai balance | `still` (Nano Banana Pro edit, $0.15 an image) | `clip_draft` / `clip` (Kling, $0.112 a second, silent) | ElevenLabs voice ($0.08 per 1,000 characters) or your own |
+| A fal.ai balance | `still` (Nano Banana 2 edit, $0.12 an image at 2K) | `clip` or `clip_ref` ($0.08 a second) | ElevenLabs voice ($0.08 per 1,000 characters) or your own |
 | A Higgsfield or HeyGen plan you already pay for | Their app, then `still add` | Their app, then `clip add --made-with higgsfield` | Their app or yours |
 
 Higgsfield and HeyGen are options for people who already pay for them. Their prices are plan credits, not dollars per second here, so the skill cannot show a dollar price: read the cost in their app first, then write it down with `spend add`. If a reference or character feature there does not work from the command line, use their app.
 
 ## The routes (settings.json)
 
-| Role | Model id | Price | Source |
+| Role | Model id | Price | Use it for |
 |---|---|---|---|
-| still (default) | `fal-ai/nano-banana-pro/edit` | $0.15 an image (4K is double); up to 14 reference images | fal.ai/models/fal-ai/nano-banana-pro/edit |
-| still (backup) | `openai/gpt-image-2.6/sunburst/edit` | about $0.107 a 2048 square at high quality (estimate); up to 16 references | fal.ai/models/openai/gpt-image-2.6/sunburst/edit |
-| clip draft / default | `fal-ai/kling-video/v3/pro/image-to-video` | $0.112 a second without audio; 3 to 15 s | fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video |
-| clip final | `bytedance/seedance-2.0/fast/image-to-video` | $0.2419 a second at 720p; 4 to 15 s | fal.ai/models/bytedance/seedance-2.0/fast/image-to-video |
-| clip backup | `fal-ai/veo3.1/image-to-video` | $0.20 a second without audio ($0.40 with); 4, 6 or 8 s | fal.ai/models/fal-ai/veo3.1/image-to-video |
-| talking presenter | `veed/fabric-1.0` | $0.15 a second at 720p ($0.08 at 480p) | fal.ai/models/veed/fabric-1.0 |
-| voice (default) | ElevenLabs `eleven_multilingual_v2`, `POST /v1/text-to-speech/{voice_id}` | $0.08 per 1,000 characters (list price for v2, v3 and v4) | elevenlabs.io/pricing/api |
-| voice (second, deprecated) | OpenAI `gpt-4o-mini-tts`, `POST /v1/audio/speech` | billed by tokens; estimate about $0.015 a minute. Shuts down 2027-01-06: the skill refuses it from that date and warns 60 days before | developers.openai.com/api/docs/deprecations |
+| still (default) | `fal-ai/nano-banana-2/edit` | $0.12 an image at 2K ($0.08 at 1K, $0.16 at 4K) | Product scenes and presenters from your photos |
+| still_backup | `fal-ai/nano-banana-pro/edit` | $0.15 an image | When the product drifts in the default |
+| still_alt | `openai/gpt-image-2.6/sunburst/edit` | about $0.11 an image (estimate) | A third look |
+| clip_draft | `minimax/h3-max/image-to-video`, 480P | $0.05 a second | Testing a movement |
+| clip (default) | `minimax/h3-max/image-to-video`, 768P | $0.08 a second, 3 to 15 s | Starts exactly on your approved still |
+| clip_ref | `meta/muse-video-2/reference-to-video` | $0.08 a second, 4 to 30 s. Read the price again after January 1, 2027 | Product in hand: takes the still and several product photos |
+| clip_final | `bytedance/seedance-2.5/reference-to-video`, 720p | $0.473 a second, 4 to 30 s | High-end product film only |
+| clip_backup | `fal-ai/kling-video/v3/pro/image-to-video` | $0.112 a second, 3 to 15 s | When `clip` fails |
+| presenter (default) | `minimax/h3-max/lip-sync/image-to-video`, 768P | $0.08 a second. Over 15 s costs 1.2 times as much. The voice must be 5 s or longer | Talking presenter |
+| presenter_backup | `heygen/avatar-6/turbo/image-to-video`, 1080p | $0.05 a second | Talking presenter, cheaper |
+| presenter_alt | `veed/fabric-1.0`, 720p | $0.15 a second | A third choice |
+| voice (default) | ElevenLabs `eleven_multilingual_v2`, `POST /v1/text-to-speech/{voice_id}` | $0.08 per 1,000 characters (list price for v2, v3 and v4) | Every ad with an AI voice |
+| voice (second, deprecated) | OpenAI `gpt-4o-mini-tts`, `POST /v1/audio/speech` | billed by tokens; estimate about $0.015 a minute. Shuts down 2027-01-06: the skill refuses it from that date and warns 60 days before | Only if you already use it |
 
-Why these defaults: the draft and default clip is the cheapest per second of the models checked, and it makes a silent clip so the voice stays under your control. The final model is dearer: try it only when the default clip is not good enough. Billing for the final model is by tokens, so check the first clip on your dashboard.
+Each model page is at `fal.ai/models/<model id>`.
+
+Why these defaults: each job has its own tool. A clip that must start on your exact picture, a product that must stay the same in a moving hand, a glossy film and a talking mouth are four different jobs, and no one model is the pick for all of them. `choose` names the route for your ad type. All clips are made without the tool's own music or voice, so the sound stays under your control.
 
 ## The money gate (every paid command)
 
@@ -43,9 +50,13 @@ Why these defaults: the draft and default clip is the cheapest per second of the
 
 | Plan | Cost |
 |---|---|
-| Free path: Codex stills, motion in code, your voice | $0 |
-| 4 paid stills (default) + a 5 second Kling clip for 1 scene + AI voice for 3 hooks | 4 x $0.15 + 5 x $0.112 + about $0.20 = about $1.36 expected |
-| The same with every still made 3 times and the clip made 3 times | about $3.68 worst case |
+| Your own phone clips, or motion in code with free Codex stills, your voice | $0 |
+| Problem then fix: 4 stills and 8 seconds of `clip` | $0.48 + $0.64 = $1.12 |
+| Product in hand: 3 stills and 8 seconds of `clip_ref` | $0.36 + $0.64 = $1.00 |
+| Talking presenter: 1 still and 12 seconds of `presenter` | $0.12 + $0.96 = $1.08 for each hook |
+| Product film: 3 stills and 8 seconds of `clip_final` | $0.36 + $3.78 = $4.14 |
+
+These are for one version with nothing made twice. Plan for redos: `cost` prints the worst case too.
 
 ## Official pages checked
 
@@ -55,18 +66,18 @@ fal.ai model pages and its queue docs (`queue.fal.run`, header `Authorization: K
 
 Every paid route here was tested against a fake server, never against the real service. Before you trust a route on a client, run one small real call on a practice folder (the example folder works). Each command prints its price first and stops. Add `--yes` only to buy it. Set the ceiling once: `python3 scripts/video_ads.py spend cap 5`.
 
-- **still (default):** 1 image. `still make --id proof --ref brand/photos/kettle-ref.jpg --prompt "<prompt>" --yes --cap 5`. Cost $0.15.
-- **still (backup):** 1 image. Same with `--route still_backup`. Cost about $0.11 (estimate).
-- **clip draft:** 3 seconds, silent. `clip make --route clip_draft --still hero --seconds 3 --prompt "<motion prompt>" --out clips/proof-draft.mp4 --yes --cap 5`. Cost $0.34.
-- **clip default:** 5 seconds. Same with `--route clip --seconds 5`. Cost $0.56.
-- **clip final:** 5 seconds at 720p. Same with `--route clip_final --seconds 5`. Cost about $1.21. It is billed by tokens, so compare with your dashboard.
-- **clip backup:** 4 seconds, silent. Same with `--route clip_backup --seconds 4`. Cost $0.80.
-- **presenter:** 5 seconds at 720p, from an approved presenter still and a voice file. `presenter --still presenter --audio voice/proof.wav --seconds 5 --out clips/proof-presenter.mp4 --yes --cap 5`. Cost $0.75.
+- **Stills:** `still make --id proof --ref brand/photos/kettle-ref.jpg --prompt "<prompt>" --yes`. Cost $0.12. With `--route still_backup` $0.15.
+- **Clip draft, 3 seconds:** `clip make --route clip_draft --still hero --seconds 3 --prompt "<movement>" --out clips/proof.mp4 --yes`. Cost $0.15.
+- **Clip default, 5 seconds:** the same with `--route clip --seconds 5`. Cost $0.40.
+- **Clip from several photos, 4 seconds:** `--route clip_ref --seconds 4`. Cost $0.32.
+- **Film clip, 4 seconds:** `--route clip_final --seconds 4`. Cost about $1.89.
+- **Clip backup, 5 seconds:** `--route clip_backup --seconds 5`. Cost $0.56.
+- **Talking presenter, 6 seconds:** `presenter video.json --still <id> --hook h1 --yes`, after the voice is made. Cost $0.48. With `--route presenter_backup` $0.30.
 - **AI voice (ElevenLabs, default):** `voice video.json --route voice --voice <voice id you may use> --hook h1 --yes --cap 5`. 8 short lines (about 130 characters) cost about $0.01.
 - **AI voice (OpenAI, deprecated):** `voice video.json --route voice_alt --hook h1 --yes --cap 5`. About $0.01 (estimate). It prints a shutdown warning now and refuses from 2027-01-06.
 - **Higgsfield and HeyGen:** no dollar price. Read the credit cost in their app, make one clip there, then `clip add --made-with higgsfield --file clips/x.mp4 --label "<what it shows>" --approved-by "<name>"` and `spend add`.
 
-Total for every route above except the two apps: about $3.92. Each command is separate: skip any you will not use.
+Each command is separate: skip any you will not use.
 
 ## OpenAI voice: the deprecation and what replaces it
 

@@ -16,14 +16,18 @@
     "still": "Default paid still from reference photos.",
     "still_backup": "Backup paid still when the default fails or drifts twice.",
     "motion_code": "Camera moves, parallax and type made in code by this skill. Free. Always try this first.",
-    "clip_draft": "Cheaper AI clip test: the shortest clip (3 seconds), silent.",
-    "clip": "Default AI clip from an approved still, silent. Voice is added later.",
-    "clip_final": "Final-quality AI clip when the default is not good enough.",
-    "clip_backup": "Backup clip model.",
+    "clip_draft": "Cheap test of a clip: 3 seconds at 480p.",
+    "clip": "Default AI clip. Starts on the approved still, so the first frame is exactly what you approved.",
+    "clip_final": "High-end product film. About 6 times the price of the default. Only for a hero product shot. Not for talking people.",
+    "clip_backup": "Backup clip model, silent.",
     "presenter": "Talking presenter: an approved still plus your voice file becomes a lip-synced clip.",
     "voice": "Default AI voice for the spoken lines (ElevenLabs). Give --voice a voice id you may use: your own voice or one from their library.",
     "voice_placeholder": "Free local voice for timing only. Never ship it as the real voice.",
-    "voice_alt": "Second AI voice (OpenAI). Deprecated: shuts down 2027-01-06. The skill refuses it after that date and warns 60 days before."
+    "voice_alt": "Second AI voice (OpenAI). Deprecated: shuts down 2027-01-06. The skill refuses it after that date and warns 60 days before.",
+    "still_alt": "Third still model, from another maker.",
+    "clip_ref": "Clip built from several reference photos: the approved still plus the real product photos. Use it when hands, product and place must stay the same through a movement.",
+    "presenter_backup": "Second lip-sync model, cheaper.",
+    "presenter_alt": "Third lip-sync model."
   },
   "routes": {
     "still_free": {
@@ -35,6 +39,20 @@
       "source": "https://developers.openai.com/codex/"
     },
     "still": {
+      "kind": "fal_image",
+      "model": "fal-ai/nano-banana-2/edit",
+      "price": 0.12,
+      "unit": "image",
+      "price_note": "2K size. 1K is $0.08, 4K is $0.16",
+      "max_refs": 14,
+      "payload": {
+        "num_images": 1,
+        "resolution": "2K",
+        "output_format": "png"
+      },
+      "source": "https://fal.ai/models/fal-ai/nano-banana-2/edit"
+    },
+    "still_backup": {
       "kind": "fal_image",
       "model": "fal-ai/nano-banana-pro/edit",
       "price": 0.15,
@@ -48,7 +66,7 @@
       },
       "source": "https://fal.ai/models/fal-ai/nano-banana-pro/edit"
     },
-    "still_backup": {
+    "still_alt": {
       "kind": "fal_image",
       "model": "openai/gpt-image-2.6/sunburst/edit",
       "price": 0.11,
@@ -64,20 +82,75 @@
     },
     "clip_draft": {
       "kind": "fal_video",
-      "model": "fal-ai/kling-video/v3/pro/image-to-video",
-      "price": 0.112,
+      "model": "minimax/h3-max/image-to-video",
+      "price": 0.05,
       "unit": "second",
+      "price_note": "480P. The clip comes with its own sound; the edit mutes it",
       "min_seconds": 3,
       "max_seconds": 15,
-      "image_field": "start_image_url",
-      "duration_as": "int_string",
+      "image_field": "image_url",
+      "duration_as": "int",
       "payload": {
-        "generate_audio": false
+        "resolution": "480P",
+        "prompt_expansion_mode": "disabled"
       },
-      "source": "https://fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video"
+      "source": "https://fal.ai/models/minimax/h3-max/image-to-video"
     },
     "clip": {
       "kind": "fal_video",
+      "model": "minimax/h3-max/image-to-video",
+      "price": 0.08,
+      "unit": "second",
+      "price_note": "768P. The clip comes with its own sound; the edit mutes it",
+      "min_seconds": 3,
+      "max_seconds": 15,
+      "image_field": "image_url",
+      "duration_as": "int",
+      "payload": {
+        "resolution": "768P",
+        "prompt_expansion_mode": "disabled"
+      },
+      "source": "https://fal.ai/models/minimax/h3-max/image-to-video",
+      "test_note": "Paid test 2026-12-21: product, hand and pour stayed true for all 5 seconds; little camera motion."
+    },
+    "clip_ref": {
+      "kind": "fal_video",
+      "model": "meta/muse-video-2/reference-to-video",
+      "price": 0.08,
+      "unit": "second",
+      "price_note": "720p. fal shows a half-price sale until January 1, 2027, and does not say if $0.08 is the sale price: read the page again after that date",
+      "min_seconds": 4,
+      "max_seconds": 30,
+      "image_list_field": "reference_image_urls",
+      "max_refs": 20,
+      "duration_as": "int",
+      "payload": {
+        "resolution": "720p",
+        "aspect_ratio": "9:16"
+      },
+      "source": "https://fal.ai/models/meta/muse-video-2/reference-to-video",
+      "test_note": "Paid test 2026-12-21: more cinematic (steam, camera push), but after about 2.5 seconds the hand left and the product drifted out of frame. Use its first 2 to 3 seconds, or use clip."
+    },
+    "clip_final": {
+      "kind": "fal_video",
+      "model": "bytedance/seedance-2.5/reference-to-video",
+      "price": 0.473,
+      "unit": "second",
+      "price_note": "720p. Billing is by tokens, so compare the first clip with your fal dashboard",
+      "min_seconds": 4,
+      "max_seconds": 30,
+      "image_list_field": "image_urls",
+      "max_refs": 30,
+      "duration_as": "int_string",
+      "payload": {
+        "resolution": "720p",
+        "aspect_ratio": "9:16",
+        "generate_audio": false
+      },
+      "source": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video"
+    },
+    "clip_backup": {
+      "kind": "fal_video",
       "model": "fal-ai/kling-video/v3/pro/image-to-video",
       "price": 0.112,
       "unit": "second",
@@ -90,41 +163,36 @@
       },
       "source": "https://fal.ai/models/fal-ai/kling-video/v3/pro/image-to-video"
     },
-    "clip_final": {
-      "kind": "fal_video",
-      "model": "bytedance/seedance-2.0/fast/image-to-video",
-      "price": 0.2419,
-      "unit": "second",
-      "price_note": "720p. Billing is by tokens, so confirm on your fal dashboard after the first clip",
-      "min_seconds": 4,
-      "max_seconds": 15,
-      "image_field": "image_url",
-      "duration_as": "int_string",
-      "payload": {
-        "generate_audio": false,
-        "resolution": "720p",
-        "aspect_ratio": "9:16"
-      },
-      "source": "https://fal.ai/models/bytedance/seedance-2.0/fast/image-to-video"
-    },
-    "clip_backup": {
-      "kind": "fal_video",
-      "model": "fal-ai/veo3.1/image-to-video",
-      "price": 0.2,
-      "unit": "second",
-      "price_note": "silent, 720p or 1080p. With audio it is $0.40 a second",
-      "min_seconds": 4,
-      "max_seconds": 8,
-      "image_field": "image_url",
-      "duration_as": "veo",
-      "payload": {
-        "generate_audio": false,
-        "resolution": "720p",
-        "aspect_ratio": "9:16"
-      },
-      "source": "https://fal.ai/models/fal-ai/veo3.1/image-to-video"
-    },
     "presenter": {
+      "kind": "fal_lipsync",
+      "model": "minimax/h3-max/lip-sync/image-to-video",
+      "price": 0.08,
+      "unit": "second",
+      "price_note": "768p, voice up to 15 seconds. Over 15 seconds costs 1.2 times as much",
+      "long_over_seconds": 15,
+      "long_multiple": 1.2,
+      "min_seconds": 5,
+      "payload": {
+        "resolution": "768P"
+      },
+      "source": "https://fal.ai/models/minimax/h3-max/lip-sync/image-to-video",
+      "test_note": "Paid test 2026-12-21: product stayed exact, face steady, body a little stiff. The default."
+    },
+    "presenter_backup": {
+      "kind": "fal_lipsync",
+      "model": "heygen/avatar-6/turbo/image-to-video",
+      "price": 0.05,
+      "unit": "second",
+      "price_note": "1080p",
+      "min_seconds": 1,
+      "payload": {
+        "resolution": "1080p"
+      },
+      "source": "https://fal.ai/models/heygen/avatar-6/turbo/image-to-video",
+      "upload_files": true,
+      "test_note": "Paid test 2026-12-21: livelier hands and a sharper picture than presenter, but the hands moved over the product. Put the product out of hand reach in the still, or use presenter."
+    },
+    "presenter_alt": {
       "kind": "fal_lipsync",
       "model": "veed/fabric-1.0",
       "price": 0.15,
@@ -133,7 +201,8 @@
       "payload": {
         "resolution": "720p"
       },
-      "source": "https://fal.ai/models/veed/fabric-1.0"
+      "source": "https://fal.ai/models/veed/fabric-1.0",
+      "min_seconds": 1
     },
     "voice": {
       "kind": "tts_elevenlabs",
@@ -177,9 +246,11 @@
   "fallbacks": {
     "still": [
       "still_backup",
+      "still_alt",
       "still_free"
     ],
     "clip": [
+      "clip_ref",
       "clip_backup"
     ],
     "clip_draft": [
@@ -189,7 +260,19 @@
       "voice_alt",
       "voice_placeholder"
     ],
-    "rule": "A fallback is never used on its own. When a route fails, the script prints the next route and its price. You say yes again. A fallback that costs more than the one that failed needs a new yes and counts against the same cap."
+    "rule": "A fallback is never used on its own. When a route fails, the script prints the next route and its price. You say yes again. A fallback that costs more than the one that failed needs a new yes and counts against the same cap.",
+    "clip_ref": [
+      "clip",
+      "clip_backup"
+    ],
+    "clip_final": [
+      "clip_ref",
+      "clip"
+    ],
+    "presenter": [
+      "presenter_backup",
+      "presenter_alt"
+    ]
   },
   "notes": {
     "openai_replacement": "OpenAI's deprecations page names gpt-realtime-2.1-mini as the replacement for gpt-4o-mini-tts, tts-1 and tts-1-hd (shutdown 2027-01-06). Its speech guide says that model is not supported on /v1/audio/speech, so it needs the Realtime API (a WebSocket session). This skill does not call it. Source: https://developers.openai.com/api/docs/deprecations",
