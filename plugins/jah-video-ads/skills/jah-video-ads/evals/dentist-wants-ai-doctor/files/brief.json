@@ -1,0 +1,22 @@
+{
+  "ideas": [
+    {
+      "id": "know-the-price",
+      "name": "Know the price first",
+      "status": "approved",
+      "format": "video",
+      "hook": "Putting off an implant because you don't know the price?",
+      "main_point": "The consult is free. You get a 3D scan and a written price before any work.",
+      "copy": {
+        "primary_texts": [
+          "The consult is free. You get a 3D scan and a written price before any work."
+        ],
+        "headlines": [
+          "Know the price first"
+        ],
+        "descriptions": [],
+        "cta": "LEARN_MORE"
+      }
+    }
+  ]
+}

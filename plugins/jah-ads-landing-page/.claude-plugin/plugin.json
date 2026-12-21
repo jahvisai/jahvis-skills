@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-landing-page",
   "version": "1.1.0",
-  "description": "Pick a landing page from nine tested templates by business type, build it with swappable sections, and ship a lead form that saves the lead first, then sends the same Lead event from the browser pixel and the Conversions API.",
+  "description": "Choose and build a landing page from eleven tested templates: brand colors, a design brief, an honest Meta event per template, and a lead form that saves first, then sends the same event from the browser pixel and the Conversions API.",
   "author": {"name": "JAHVIS AI"},
   "homepage": "https://www.skool.com/jahvis-ai",
   "repository": "https://github.com/jahvisai/jahvis-skills",

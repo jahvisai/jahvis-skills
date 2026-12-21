@@ -219,6 +219,26 @@ class TestLayouts(Workspace):
                     self.concept(f"t-{layout}", layout, photo=photo, copy={**copy, **extra})
                     self.assertEqual(self.run_cmd("render", "--idea", f"t-{layout}", "--check-only"), 0)
 
+    def test_designed_text_layouts_fit_every_size_with_and_without_a_photo(self):
+        extra = {"stat": {"stat": "1 in 3", "source": "Example Survey 2025", "source_url": "https://example.org/s"},
+                 "thread": {"thread": [{"from": "them", "text": "Do I need insurance?"}, {"from": "us", "text": "No. Same price for everyone."}]},
+                 "problemfix": {"problem": "You find out the price at the desk.", "fix": "We tell you the price before you book."},
+                 "compare": {"compare": {"left": ["Price after", "Weeks to wait", "One size"], "right": ["Price before", "Same week", "Your plan"]}},
+                 "checklist": {"items": ["Full exam", "X-rays", "Cleaning", "Price first"], "sub": "No surprise bill."},
+                 "offer": {"items": ["Exam", "X-rays", "Cleaning"]}}
+        for layout in ("stat", "thread", "problemfix", "native", "offer", "compare", "checklist"):
+            for photo in ("brand/photos/front-desk.jpg", ""):
+                with self.subTest(layout=layout, photo=bool(photo)):
+                    self.concept(f"d-{layout}", layout, photo=photo, copy=extra.get(layout, {}))
+                    self.assertEqual(self.run_cmd("render", "--idea", f"d-{layout}", "--check-only"), 0)
+
+    def test_designed_layouts_fill_the_safe_box_instead_of_leaving_it_empty(self):
+        import layouts
+        page = layouts.build("stat", ads.SIZES["4x5"], ads.safe_box("4x5"), ads.load_brand(self.client),
+                             {"headline": "of adults skip the dentist", "stat": "1 in 3", "source": "Example 2025"}, "")
+        self.assertIn("grp d st", page)               # the group stretches to the full safe box
+        self.assertIn("data-max", page)
+
     def test_9x16_text_stays_out_of_meta_zones(self):
         import layouts
         W, H = ads.SIZES["9x16"]

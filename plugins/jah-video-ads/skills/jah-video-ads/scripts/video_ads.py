@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """jah-video-ads: from an approved video idea to a checked, rendered Meta video ad.
 
-Path: plan -> cost -> stills (made from your reference photos, checked, approved by a person) -> motion
+Path: choose -> plan -> cost -> stills (made from your reference photos, checked, approved by a person) -> motion
 (in code, or an AI clip from an approved still) -> voice -> captions -> render 9x16, 4x5, 1x1 -> checks -> launch row.
 
 Commands:
+  choose    --idea ID [--client DIR]          pick the ad type, tool and price for this offer. Spends nothing
   plan      <brief.json> --idea ID [--format F] [--length 6|15|30] [--hooks N]   start video.json
   validate  <video.json>                      honesty, length and approval rules, before anything is built
   cost      <video.json> [--tier ...]         estimate every paid step. Writes estimate.json. Spends nothing
   spend     show | cap N | add ROUTE AMOUNT   the spend ledger (spend.json)
   still     add | make | check | approve | reject | list     stills from reference photos
-  clip      make | add                        AI clip from an approved still, or register a clip made elsewhere
-  presenter                                    talking presenter clip (lip sync) from an approved still and a voice file
+  clip      make | add | approve              AI clip from an approved still, or register a clip made elsewhere
+  presenter <video.json> --still ID --hook H  talking presenter clip (lip sync) from an approved still and the finished voice
   voice     <video.json> --route ...          voice lines, timing, captions timed to words
   cutout    --image F --out F                 product cut-out from a clean studio photo
   build     <video.json>                      write a HyperFrames project per hook and size
@@ -27,8 +28,10 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import html
 import json
+import math
 import os
 import re
 import shlex
@@ -38,6 +41,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import choose  # noqa: E402
 import routes  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -59,6 +63,7 @@ EXPERIENCE_CLAIM = re.compile(r"\b(i|we)\s+(used|tried|bought|switched|lost|gain
                               r"\bchanged my life\b|\bas a (customer|patient|client)\b|\bi was (skeptical|sceptical)\b|\bafter (using|trying) (it|this)\b", re.I)
 PLACEHOLDER = re.compile(r"<<fill[^>]*>>|\{[a-z_0-9]+\}")
 AI_LABEL_DEFAULT = "AI-generated"
+AI_WORD = re.compile(r"\bAI\b|artificial intelligence", re.I)
 FILL_NOTE = "<<fill: %s>>"
 
 
@@ -163,7 +168,7 @@ def text_rect(size: str, s: dict, which: str) -> list[float]:
         wt = min(L["sw"], -(-len(title) // tl) * 0.6 * L["tfs"])
         return [L["sx"] / W, L["title_top"] / H, wt / W, max(L["title_bottom"] - L["title_top"], 60) / H]
     cfs = {"9x16": 100, "4x5": 88, "1x1": 78}[size]
-    cap = str(s.get("caption", ""))
+    cap = longest_caption(s)
     lines = max(1, -(-int(len(cap) * 0.72 * cfs) // L["sw"]))
     h = round(lines * cfs * 1.08)
     wtxt = min(L["sw"], -(-len(cap) // lines) * 0.72 * cfs)       # the longest line, text is centered
@@ -236,7 +241,7 @@ def variants(v: dict) -> list[tuple[str, dict]]:
     """One body, several hooks. Returns (hook id, a full video dict) per hook. No hooks means one version."""
     hooks = v.get("hooks") or []
     if not hooks:
-        return [("", v)]
+        return [("", use_presenter_clip(copy.deepcopy(v), ""))]
     out = []
     for h in hooks:
         w = copy.deepcopy(v)
@@ -251,9 +256,66 @@ def variants(v: dict) -> list[tuple[str, dict]]:
         s0["title"] = h.get("on_screen", s0.get("title", ""))
         s0["spoken"] = h.get("spoken", "")
         s0["caption"] = h.get("caption") or h.get("spoken") or s0.get("caption", "")
+        if h.get("presenter") is False:      # this hook opens on the product, not on the presenter
+            s0.pop("presenter", None)
         w["_hook"] = h["id"]
-        out.append((h["id"], w))
+        out.append((h["id"], use_presenter_clip(w, h["id"])))
     return out
+
+
+def presenter_span(w: dict) -> tuple[float, float] | None:
+    """Where the presenter is on screen: from the first presenter scene to the end of the last one, in seconds."""
+    t, spans = 0.0, []
+    for s in w.get("scenes", []):
+        d = float(s.get("duration") or 0)
+        if s.get("presenter"):
+            spans.append((t, t + d))
+        t += d
+    return (spans[0][0], spans[-1][1]) if spans else None
+
+
+def use_presenter_clip(w: dict, hook_id: str) -> dict:
+    """Put the talking clip in every presenter scene. One clip runs under all of them, so the mouth and the voice stay together."""
+    clip = ((w.get("presenter") or {}).get("clips") or {}).get(hook_id or "main")
+    if not clip:
+        return w
+    t, k = 0.0, 0
+    for s in w["scenes"]:
+        if s.get("presenter"):
+            s.update(kind="clip", media=clip["file"], media_start=round(t - clip["start"], 3), motion="none", closer=bool(k % 2))
+            for x in ("media_4x5", "media_1x1", "cutout"):
+                s.pop(x, None)
+            k += 1
+        t += float(s.get("duration") or 0)
+    return w
+
+
+def caption_text(s: dict) -> str:
+    """The words shown as captions: the short caption, or every spoken word when caption_from is 'spoken'."""
+    return str(s.get("spoken") or "") if s.get("caption_from") == "spoken" else str(s.get("caption") or "")
+
+
+def caption_chunks(words: list[str], size: int = 4) -> list[list[int]]:
+    """Split a spoken line into short groups. A group ends at punctuation or at `size` words. No group is left with one small word."""
+    out, cur = [], []
+    for k, w in enumerate(words):
+        cur.append(k)
+        if len(cur) >= size or (len(cur) >= 2 and re.search(r"[.,!?:;]$", w)):
+            out.append(cur)
+            cur = []
+    if cur:
+        if len(cur) == 1 and out and len(out[-1]) < MAX_CAP_WORDS:
+            out[-1] += cur
+        else:
+            out.append(cur)
+    return out
+
+
+def longest_caption(s: dict) -> str:
+    ws = caption_text(s).split()
+    if s.get("caption_from") != "spoken":
+        return " ".join(ws)
+    return max((" ".join(ws[k] for k in c) for c in caption_chunks(ws)), key=len, default="")
 
 
 def folder_name(v: dict, hook_id: str) -> str:
@@ -265,11 +327,9 @@ def ai_media(root: Path) -> dict:
     out = {}
     for it in routes.load_stills(root)["items"]:
         out[it["file"]] = it
-    cp = root / "clips" / "clips.json"
-    if cp.exists():
-        for it in json.loads(cp.read_text())["items"]:
-            if it.get("ai"):
-                out[it["file"]] = {"id": it["file"], "status": "approved" if it.get("approved_by") else "pending", "approved_by": it.get("approved_by", ""), "clip": True, "from_still": it.get("from_still")}
+    for it in routes.load_clips(root)["items"]:
+        if it.get("ai"):
+            out[it["file"]] = {"id": it["file"], "status": "approved" if it.get("approved_by") else "pending", "approved_by": it.get("approved_by", ""), "clip": True, "label": it.get("label") or AI_LABEL_DEFAULT, "from_still": it.get("from_still")}
     return out
 
 
@@ -281,12 +341,12 @@ def mark_ai(v: dict, root: Path) -> dict:
             m = s.get(key)
             if m and m in reg and key == "media":
                 s["ai"] = True
-                s.setdefault("ai_label", AI_LABEL_DEFAULT)
+                s.setdefault("ai_label", reg[m].get("label") or AI_LABEL_DEFAULT)
     if v.get("presenter"):
         for s in v["scenes"]:
             if s.get("presenter"):
                 s["ai"] = True
-                s.setdefault("ai_label", (v["presenter"].get("label") or "AI presenter"))
+                s["ai_label"] = v["presenter"].get("label") or "AI presenter"
     return v
 
 
@@ -294,7 +354,7 @@ def all_text(v: dict) -> list[str]:
     t = []
     for _, w in variants(v):
         for s in w["scenes"]:
-            for k in ("title", "caption", "button", "sub", "ai_label", "quote", "spoken"):
+            for k in (("title", "button") if s.get("caption_from") == "spoken" else ("title", "caption", "button")) + ( "sub", "ai_label", "quote", "spoken"):
                 if s.get(k):
                     t.append(str(s[k]))
     return t
@@ -343,8 +403,15 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
             errs.append(f"{tag}: duration must be 1 to 8 seconds")
         else:
             total += d
-        if not str(s.get("caption", "")).strip():
+        spoken_caps = s.get("caption_from") == "spoken"
+        if s.get("caption_from", "caption") not in ("caption", "spoken"):
+            errs.append(f"{tag}: caption_from must be caption or spoken")
+        if not caption_text(s).strip():
             errs.append(f"{tag}: caption is empty. Every line needs a caption (most people watch with the sound off)")
+        elif spoken_caps:
+            secs = d if isinstance(d, (int, float)) else 0
+            if secs and len(caption_text(s).split()) > secs * 3.4:
+                errs.append(f"{tag}: {len(caption_text(s).split())} spoken words in {secs:g} seconds is too fast to say or read. Use about {int(secs * 2.8)}")
         elif len(s["caption"]) > 90:
             errs.append(f"{tag}: caption is {len(s['caption'])} characters. Keep it under 90")
         elif len(str(s["caption"]).split()) > MAX_CAP_WORDS:
@@ -380,11 +447,13 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
         if media and media in reg:
             it = reg[media]
             if it.get("status") != "approved" or not it.get("approved_by"):
-                errs.append(f"{tag}: {media} is AI and has not been approved by a person. Run still check, look, then still approve")
+                errs.append(f"{tag}: {media} is AI and has not been approved by a person. " + ("Watch it to the end, then clip approve" if it.get("clip") else "Run still check, look, then still approve"))
             if not it.get("clip") and not it.get("likeness", {}).get("checked"):
                 errs.append(f"{tag}: {media} has no likeness check against the reference photos")
         if s.get("ai") and not str(s.get("ai_label", "")).strip():
             errs.append(f"{tag}: AI scene needs ai_label, the words shown on screen (for example '{AI_LABEL_DEFAULT}')")
+        if s.get("ai") and str(s.get("ai_label", "")).strip() and not AI_WORD.search(str(s["ai_label"])):
+            errs.append(f"{tag}: ai_label '{s['ai_label']}' must say AI in plain words (for example '{AI_LABEL_DEFAULT}' or 'AI presenter'). The label cannot be turned off")
         if s.get("ai") and shows == "result":
             errs.append(f"{tag}: AI cannot show a result. A result must be real (client footage with permission), never generated")
         if s.get("ai") and shows == "product":
@@ -432,8 +501,15 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
                 for k in ("spoken", "caption", "title"):
                     if s.get(k) and EXPERIENCE_CLAIM.search(str(s[k])):
                         errs.append(f"scene {s.get('id')}: the presenter says '{s[k]}'. A presenter speaks for the business ('we', 'our', 'this'), never as someone who used it")
+        errs += presenter_problems(v, root, reg)
     if v.get("format") == "ugc-presenter" and not pres:
         errs.append("format ugc-presenter needs a 'presenter' block (role, label, likeness)")
+    if v.get("format") == "real-customer":
+        cu = v.get("customer") or {}
+        if not str(cu.get("name", "")).strip() or not (cu.get("permission") and (root / cu["permission"]).exists()):
+            errs.append("format real-customer needs a 'customer' block: name, and permission (a file where the customer agrees in writing to be in an ad)")
+        if any(s.get("ai") and s.get("shows") == "person" for s in scenes):
+            errs.append("format real-customer cannot show an AI person. The customer is real or there is no customer ad")
     if v.get("format") == "before-after" and not any(s.get("shows") == "result" for s in scenes):
         errs.append("format before-after needs real result scenes (shows: result with result_proof)")
     if v.get("voice", {}).get("kind") == "clone":
@@ -469,7 +545,8 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
                 errs.append(f"hook {hid}: picture {h['picture']} not found")
             if h.get("picture") in reg and reg[h["picture"]].get("status") != "approved":
                 errs.append(f"hook {hid}: picture {h['picture']} is AI and not approved by a person")
-            if h.get("picture") in reg and not reg[h["picture"]].get("clip"):
+            on_presenter = scenes and scenes[0].get("presenter") and h.get("presenter") is not False
+            if h.get("picture") in reg and not reg[h["picture"]].get("clip") and not on_presenter:
                 hc = str(h.get("claim", "")).strip().lower()
                 if not hc or not any(hc in f or f in hc for f in facts):
                     errs.append(f"hook {hid}: its picture is an AI still of the product, so 'claim' must name what it shows, one of the product facts")
@@ -492,10 +569,64 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
     errs += claim_problems(v, client or root)
     for hid, w in variants(v):
         for s in w["scenes"]:
-            if s.get("title") and s.get("caption") and same_words(str(s["title"]).replace("*", ""), str(s["caption"])):
+            if s.get("title") and caption_text(s) and same_words(str(s["title"]).replace("*", ""), caption_text(s)):
                 errs.append(f"scene {s.get('id')}{' (hook ' + hid + ')' if hid else ''}: the headline and the caption say nearly the same thing. Each must add something")
     errs += overlap_problems(v)
     return errs
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def presenter_problems(v: dict, root: Path, reg: dict) -> list[str]:
+    """A talking presenter must really talk: an approved lip-synced clip per hook, made from the voice that is in the ad now."""
+    pres = v["presenter"]
+    if not AI_WORD.search(str(pres.get("label", ""))) and pres.get("likeness") not in ("real-footage",):
+        return ["presenter.label must say AI (for example 'AI presenter'). Some places require it by law"]
+    if pres.get("talking") is False:
+        return []
+    errs = []
+    for hid, w in variants(v):
+        if not presenter_span(w):
+            continue
+        clip = (pres.get("clips") or {}).get(hid or "main")
+        name = f"hook {hid}" if hid else "the video"
+        if not clip:
+            errs.append(f"{name}: the presenter is a still picture, so the mouth does not move. Make the voice, then: presenter video.json"
+                        f"{' --hook ' + hid if hid else ''}. If the person is only shown and does not speak, set presenter.talking to false")
+            continue
+        if not (root / clip["file"]).exists():
+            errs.append(f"{name}: presenter clip {clip['file']} not found")
+        elif not (reg.get(clip["file"]) or {}).get("approved_by"):
+            errs.append(f"{name}: {clip['file']} has not been approved by a person. Watch it to the end with sound, then clip approve")
+        voice = root / "voice" / folder_name(v, hid) / "voice.wav"
+        if not voice.exists():
+            errs.append(f"{name}: the voice file is missing, so the mouth would move with no sound")
+        elif sha(voice) != clip.get("voice_sha"):
+            errs.append(f"{name}: the voice changed after the presenter clip was made, so the lips no longer match. Make the presenter clip again")
+        span = presenter_span(w)
+        if span[0] < clip["start"] - .01 or span[1] > clip["end"] + .01:
+            errs.append(f"{name}: the presenter is on screen from {span[0]:g} to {span[1]:g}s but the clip covers {clip['start']:g} to {clip['end']:g}s. Make it again")
+    return errs
+
+
+def script_warnings(v: dict) -> list[str]:
+    """Not errors: signs that the script is a list of features or has no reason to care. A person decides."""
+    out = []
+    for hid, w in variants(v):
+        lines = [(s, str(s.get("spoken") or "").strip()) for s in w["scenes"] if s.get("kind") != "cta"]
+        lines = [(s, x) for s, x in lines if x and not PLACEHOLDER.search(x)]
+        run_, worst = 0, 0
+        for _, x in lines:
+            run_ = run_ + 1 if len(x.split()) <= 3 else 0
+            worst = max(worst, run_)
+        name = f"hook {hid}: " if hid else ""
+        if worst >= 3:
+            out.append(f"{name}{worst} lines in a row are 3 words or shorter. That reads like a feature list. Say what each feature does for the buyer (references/scripts.md)")
+        if lines and not re.search(r"\b(you|your|you're|you'll)\b", " ".join(x for _, x in lines), re.I):
+            out.append(f"{name}the script never says 'you'. Talk to the buyer")
+    return sorted(set(out))
 
 
 def claim_problems(v: dict, client: Path) -> list[str]:
@@ -573,12 +704,6 @@ def esc(t: str) -> str:
     return re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(str(t), quote=True))
 
 
-
-
-def esc(t: str) -> str:
-    return re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(str(t), quote=True))
-
-
 def motion_tween(i: str, n: int, t: float, d: float, motion: str, first: bool) -> str:
     dx = 22 if n % 2 == 0 else -22
     if motion == "none":
@@ -645,7 +770,8 @@ def build_one(v: dict, root: Path, size: str, out: Path, timing: dict | None = N
             pic = s.get("media_" + size) or s["media"]
             body.append(f'<img id="{i}" {base.replace(chr(34) + "z-index:1", chr(34) + "z-index:1;object-position:" + focus + ";transform-origin:" + origin)} src="{asset(pic)}" alt="">')
         elif kind == "clip":
-            body.append(f'<video id="{i}" {base} src="{asset(s["media"])}" data-media-start="{s.get("media_start", 0)}" muted playsinline></video>')
+            near = base.replace("z-index:1", "z-index:1;transform:scale(1.14);transform-origin:50% 28%") if s.get("closer") else base   # the same clip, cut closer
+            body.append(f'<video id="{i}" {near} src="{asset(s["media"])}" data-media-start="{s.get("media_start", 0)}" muted playsinline></video>')
         else:
             body.append(f'<div id="{i}" {base.replace("clip fill", "clip fill card")}></div>')
         veil = s.get("veil", ("dark" if L.get("endcard") else "brand" if kind in ("card", "cta") else "dark") if s.get("media") else "none")
@@ -701,20 +827,32 @@ def build_one(v: dict, root: Path, size: str, out: Path, timing: dict | None = N
                     body.append(f'<div id="sb{n}" class="clip sub" data-start="{t:g}" data-duration="{d:g}" data-track-index="2" style="top:{L["title_bottom"] + 44 + 150}px">{esc(s["sub"])}</div>')
         if s.get("ai"):
             body.append(f'<div id="ai{n}" class="clip lbl" data-start="{t:g}" data-duration="{d:g}" data-track-index="2">{esc(s["ai_label"])}</div>')
-        # captions: one pill per scene. With a voice, each word lights up when it is spoken
+        # captions: one group per scene, or several short groups that follow every spoken word
         cs, cd = t + .12, d - .12
         tm = (timing or {}).get(s.get("id")) if timing else None
-        words = str(s["caption"]).split()
-        if tm and tm.get("words") and len(tm["words"]) == len(words):
-            spans = "".join(f'<span class="w" id="c{n}w{k}">{html.escape(w)}</span>' for k, w in enumerate(words))
-            for k, wt in enumerate(tm["words"]):
-                tweens.append(f'tl.to("#c{n}w{k}",{{color:"{accent}",duration:.06}},{wt["s"]:g});tl.to("#c{n}w{k}",{{color:"#ffffff",duration:.06}},{max(wt["e"] - .02, wt["s"] + .05):g});')
+        words = caption_text(s).split()
+        timed = tm["words"] if tm and tm.get("words") and len(tm["words"]) == len(words) else None
+        if s.get("caption_from") == "spoken":
+            times = timed or words_timing(" ".join(words), cs, t + d - .25)
+            groups = caption_chunks(words)
+            starts = [max(times[g[0]]["s"] - .04, t) for g in groups]
+            ends = starts[1:] + [min(times[-1]["e"] + .35, t + d)]
         else:
-            spans = esc(s["caption"])
+            times, groups, starts, ends = timed, [list(range(len(words)))], [cs], [cs + cd]
         capalign = "flex-start" if s.get("cap_at") == "top" else "flex-end"
-        body.append(f'<div id="c{n}" class="clip cap" data-start="{cs:g}" data-duration="{cd:g}" data-track-index="3" style="top:{L["cy"]}px;height:{L["cap_h"]}px;align-items:{capalign};font-size:{min(vals["cfs"], int(sw / (max(len(w_) for w_ in words) * .74)))}px"><span>{spans}</span></div>')
-        tweens.append(f'tl.fromTo("#c{n}",{{opacity:0,y:24}},{{opacity:1,y:0,duration:.2,ease:"power3.out"}},{cs:g});')
-        caps.append({"start": round(cs, 3), "end": round(cs + cd, 3), "text": s["caption"], "box": {"x": sx, "y": L["cy"], "w": sw, "h": L["cap_h"]}})
+        for gi, (g, gs, ge) in enumerate(zip(groups, starts, ends)):
+            cid = f"c{n}" if len(groups) == 1 else f"c{n}g{gi}"
+            if times:
+                spans = "".join(f'<span class="w" id="c{n}w{k}">{html.escape(words[k])}</span>' for k in g)
+                for k in g:
+                    wt = times[k]
+                    tweens.append(f'tl.to("#c{n}w{k}",{{color:"{accent}",duration:.06}},{wt["s"]:g});tl.to("#c{n}w{k}",{{color:"#ffffff",duration:.06}},{max(wt["e"] - .02, wt["s"] + .05):g});')
+            else:
+                spans = esc(caption_text(s))
+            fs = min(vals["cfs"], int(sw / (max(len(words[k]) for k in g) * .74)))
+            body.append(f'<div id="{cid}" class="clip cap" data-start="{gs:g}" data-duration="{ge - gs:g}" data-track-index="3" style="top:{L["cy"]}px;height:{L["cap_h"]}px;align-items:{capalign};font-size:{fs}px"><span>{spans}</span></div>')
+            tweens.append(f'tl.fromTo("#{cid}",{{opacity:0,y:{24 if gi == 0 else 10}}},{{opacity:1,y:0,duration:{.2 if gi == 0 else .08},ease:"power3.out"}},{gs:g});')
+            caps.append({"start": round(gs, 3), "end": round(ge, 3), "text": " ".join(words[k] for k in g), "box": {"x": sx, "y": L["cy"], "w": sw, "h": L["cap_h"]}})
         if n:
             scene_bounds.append(round(t, 3))
         spans_list.append([round(t, 3), round(t + d, 3)])
@@ -792,6 +930,8 @@ def cmd_validate(a) -> int:
         return 1
     print("video.json passed: honesty rules, approvals, hooks, captions and length.")
     print(" ", claim_source_state(v, vp.parent))
+    for w in script_warnings(v):
+        print("  LOOK AT THIS:", w)
     return 0
 
 
@@ -1211,6 +1351,14 @@ def short(s: str, n: int = 38) -> str:
     return FILL_NOTE % ("on-screen words, 5 words or fewer, for: " + s[:40])
 
 
+def price_words(offer: dict[str, Any]) -> str:
+    """The price as people read it: 64 becomes $64. Words such as "Free" stay as they are, and are not said twice."""
+    price = str(offer.get("price") or "").strip()
+    if price and price.lower() in str(offer.get("what") or "").lower().split():
+        return ""
+    return f"${price}" if price[:1].isdigit() else price
+
+
 def cmd_plan(a) -> int:
     fm = json.loads((HERE.parent / "references" / "formats.json").read_text())
     hk = json.loads((HERE.parent / "references" / "hooks.json").read_text())
@@ -1218,6 +1366,8 @@ def cmd_plan(a) -> int:
         raise Fail(f"format must be one of {', '.join(fm['formats'])}")
     if a.length not in LENGTHS:
         raise Fail("length must be 6, 15 or 30")
+    if a.hooks < 2:
+        raise Fail("use --hooks 2 or more. Two openings on one body is the smallest test that can teach you something, and the body is made only once")
     brief = load(Path(a.brief))
     idea = next((i for i in brief.get("ideas", []) if i.get("id") == a.idea), None)
     if not idea:
@@ -1231,9 +1381,9 @@ def cmd_plan(a) -> int:
     cj = json.loads((client / "client.json").read_text()) if (client / "client.json").exists() else {}
     offer = cj.get("offer") or {}
     vals = {"hook_spoken": idea["hook"], "hook_on_screen": cp.get("on_image_line", ""), "benefit": idea["main_point"],
-            "offer": " ".join(x for x in [offer.get("what", ""), f"${offer['price']}" if str(offer.get("price", "")).strip() and not str(offer["price"]).startswith("$") else str(offer.get("price", ""))] if x),
+            "offer": " ".join(x for x in [offer.get("what", ""), price_words(offer)] if x),
             "deadline": offer.get("deadline", ""), "cta": (cp.get("descriptions") or [""])[0], "cta_short": cp.get("cta", ""),
-            "product": cj.get("product", "the product"), "place": cj.get("place", "its everyday setting"), "presenter": "a friendly made-up presenter"}
+            "product": cj.get("product") or offer.get("what") or "the product", "place": cj.get("place", "its everyday setting"), "presenter": "a friendly made-up presenter"}
     for kv in a.set or []:
         k, _, val = kv.partition("=")
         vals[k.strip()] = val.strip()
@@ -1247,7 +1397,7 @@ def cmd_plan(a) -> int:
     durs[-2 if len(durs) > 1 else -1] += a.length - sum(durs)
     scenes = []
     for b, d in zip(beats, durs):
-        mk = {"still": "photo", "real_clip": "clip", "real": "photo", "card": "card", "presenter": "photo", "cta": "cta"}[b["media"]]
+        mk = {"still": "photo", "real_clip": "clip", "real": "photo", "card": "card", "presenter": "photo", "quote": "testimonial", "cta": "cta"}[b["media"]]
         s = {"id": b["id"], "kind": mk, "duration": d, "shows": "product" if b["role"] in ("product", "proof") and b["media"] == "still" else ("result" if b["role"] in ("before", "after", "result") else "scene"),
              "title": fill_template(b["title"], vals), "caption": short(fill_template(b["spoken"], vals), 88), "spoken": fill_template(b["spoken"], vals)}
         if b["media"] in ("still", "presenter"):
@@ -1256,7 +1406,11 @@ def cmd_plan(a) -> int:
             if s["shows"] == "product":
                 s["claim"] = FILL_NOTE % "what the product is shown doing, one of the product facts"
         if b["media"] == "presenter":
-            s["presenter"] = True
+            s.update(presenter=True, caption_from="spoken")
+        if b["media"] == "quote":
+            s.update(quote=FILL_NOTE % "the customer's exact words", name=FILL_NOTE % "the customer's name", proof="")
+        if b.get("clip"):      # this beat needs real movement: say which route makes it
+            s.update(motion_source="ai_clip", clip_route=b["clip"], motion_prompt=FILL_NOTE % "the movement, with the pattern in references/prompts.md")
         if b["media"] == "card" and b["motion"] == "cutout":
             s["cutout"] = ""
         if b["media"] in ("real_clip", "real"):
@@ -1265,12 +1419,18 @@ def cmd_plan(a) -> int:
         if b["media"] == "cta":
             s.update({"title": s["title"] or FILL_NOTE % "end card headline", "button": cp.get("cta") or "Learn More", "sub": cj.get("website", "")})
             s["caption"] = short(fill_template(b["spoken"], vals), 88)
+        if b["media"] != "cta" and len(s["spoken"].split()) > MAX_CAP_WORDS:     # too long for one caption: show it in groups
+            s["caption_from"] = "spoken"
+            s.pop("caption", None)
+        said = s["spoken"] if s.get("caption_from") == "spoken" else s.get("caption", "")
+        if s["title"] and said and same_words(s["title"], said):      # the headline must add something to the words people hear
+            s["title"] = FILL_NOTE % "a headline of 5 words or fewer that does not repeat the spoken line, or leave it empty"
         scenes.append(s)
     scenes[0]["hook"] = True
     hooks = []
     for k in range(max(a.hooks, 0)):
         p = hk["patterns"][k % len(hk["patterns"])]
-        h = {"id": f"h{k + 1}", "pattern": p["id"], "picture": FILL_NOTE % p["picture"],
+        h = {"id": f"h{k + 1}", "pattern": p["id"], "picture": FILL_NOTE % f"file path of an approved still or a real photo: {p['picture']}",
              "spoken": idea["hook"] if k == 0 else FILL_NOTE % p["spoken"],
              "on_screen": (cp.get("on_image_line") or FILL_NOTE % p["on_screen"]) if k == 0 else FILL_NOTE % p["on_screen"]}
         hooks.append(h)
@@ -1278,22 +1438,43 @@ def cmd_plan(a) -> int:
     cols = brand.get("colors") or []
     v = {"idea": idea["id"], "format": a.format, "length": a.length,
          "brand": {"primary": cols[0] if cols else "#1f3a5f", "accent": cols[1] if len(cols) > 1 else "#f2a900", "ink": "#101820", "font": (brand.get("fonts") or ["Montserrat"])[0]},
-         "logo": "", "facts": [FILL_NOTE % "one true thing the product does, in plain words"], "voice": {"kind": "none"},
+         "logo": "", "facts": list(cj.get("product_facts") or []) or [FILL_NOTE % "one true thing about what you sell or do, in plain words"], "voice": {"kind": "none"},
          "scenes": scenes, "hooks": hooks,
          "ad": {"primary_texts": cp.get("primary_texts", []), "headlines": cp.get("headlines", []), "descriptions": cp.get("descriptions", []), "cta": cta_enum(cp.get("cta"))}}
     if a.format == "ugc-presenter":
-        v["presenter"] = {"role": "business-presenter", "label": "AI presenter", "likeness": "synthetic"}
+        v["presenter"] = {"role": "business-presenter", "label": "AI presenter", "likeness": "synthetic", "talking": True, "clips": {}}
+    if a.format == "real-customer":
+        v["customer"] = {"name": "", "permission": ""}
     out = Path(a.out)
     if out.exists() and not a.force:
         raise Fail(f"{out} exists. Use --force to replace it.")
     out.write_text(json.dumps(v, indent=2) + "\n")
-    need = sum(1 for s in scenes if "still_prompt" in s)
+    need = len(stills_to_make(v, client))
+    own = sum(1 for b in beats if b["media"] in ("real_clip", "real"))
     print(f"wrote {out}: {a.format}, {a.length}s, {len(scenes)} scenes ({', '.join(str(s['duration']) for s in scenes)}), {len(hooks)} hook(s).")
-    print(f"Next: fill every <<fill: ...>> marker, make {need} still(s) from the reference photos, run cost, then validate. Placeholders block validate on purpose.")
+    print(f"Next: fill every <<fill: ...>> marker, {f'put your own {own} clip(s) or photo(s) in media, ' if own else ''}make {need} still(s) from the reference photos, run cost, then validate. Placeholders block validate on purpose.")
     return 0
 
 
 # ---------- cost ----------
+
+def stills_to_make(v: dict[str, Any], root: Path) -> list[str]:
+    """The stills this plan still needs. Each hook brings its own picture, so it replaces the hook scene's still and is not added
+    to it. One presenter still serves every presenter scene. A hook that opens on your own footage needs no still."""
+    missing = lambda path: not (path and not str(path).startswith("<<") and (root / str(path)).exists())
+    hooks, need = v.get("hooks") or [], []
+    for s in v["scenes"]:
+        if not s.get("still_prompt") or not missing(s.get("media")):
+            continue
+        if s.get("presenter"):
+            if "presenter" not in need:
+                need.append("presenter")
+        elif s.get("hook") and hooks:
+            need += [f"hook {h['id']}" for h in hooks if missing(h.get("picture"))]
+        else:
+            need.append(str(s.get("id")))
+    return need
+
 
 def cmd_cost(a) -> int:
     vp = Path(a.video).resolve()
@@ -1303,20 +1484,22 @@ def cmd_cost(a) -> int:
     rows = []
     reg = {i["id"]: i for i in routes.load_stills(root)["items"]}
     still_route = st["routes"][a.still_route]
-    need = [s for s in v["scenes"] if s.get("still_prompt") and not (s.get("media") and (root / s["media"]).exists())]
-    for h in v.get("hooks") or []:
-        if str(h.get("picture", "")).startswith("<<") or (h.get("picture") and not (root / h["picture"]).exists()):
-            need.append({"id": "hook " + h["id"]})
+    need = stills_to_make(v, root)
     if a.still_route == "still_free":
         rows.append(("stills", len(need), 0.0, f"{len(need)} stills with the free Codex route ({still_route['note'][:40]}...)"))
     else:
         rows.append(("stills", len(need), len(need) * still_route["price"], f"{len(need)} x ${still_route['price']:g} ({still_route['model']})"))
-    tier = {"draft": "clip_draft", "default": "clip", "final": "clip_final"}[a.tier]
-    clips = [s for s in v["scenes"] if s.get("motion_source") == "ai_clip"]
-    secs = sum(min(max(s["duration"], st["routes"][tier]["min_seconds"]), st["routes"][tier]["max_seconds"]) for s in clips)
-    if a.tier == "draft":
-        secs = st["routes"][tier]["min_seconds"] * len(clips)
-    rows.append(("AI clips", len(clips), secs * st["routes"][tier]["price"], f"{secs:g}s x ${st['routes'][tier]['price']:g} ({st['routes'][tier]['model']}, {a.tier})"))
+    clips = [s for s in v["scenes"] if s.get("motion_source") == "ai_clip" and not (s.get("kind") == "clip" and s.get("media") and (root / s["media"]).exists())]
+    clip_cost, notes = 0.0, []
+    for s in clips:
+        name = {"draft": "clip_draft", "final": "clip_final"}.get(a.tier) or s.get("clip_route") or "clip"
+        if name not in st["routes"] or st["routes"][name]["kind"] != "fal_video":
+            raise Fail(f"scene {s.get('id')}: clip_route '{name}' is not an AI clip route")
+        r = st["routes"][name]
+        secs = r["min_seconds"] if a.tier == "draft" else min(max(math.ceil(s["duration"]), r["min_seconds"]), r["max_seconds"])
+        clip_cost += secs * r["price"]
+        notes.append(f"{s.get('id')} {secs:g}s x ${r['price']:g} ({r['model']})")
+    rows.append(("AI clips", len(clips), clip_cost, "; ".join(notes) or "none"))
     voice_kind = (v.get("voice") or {}).get("route")
     words = sum(len(str(s.get("spoken", "")).split()) for s in v["scenes"])
     hooks_n = max(len(v.get("hooks") or []), 1)
@@ -1329,12 +1512,20 @@ def cmd_cost(a) -> int:
         rows.append(("voice", hooks_n, secs_v / 60 * vr["price"], f"about {secs_v:.0f}s of speech x ${vr['price']:g}/min (estimate)"))
     else:
         rows.append(("voice", hooks_n, 0.0, f"{voice_kind or 'none'}: free"))
-    psecs = sum(s["duration"] for s in v["scenes"] if s.get("presenter") and s.get("motion_source") == "presenter")
-    if psecs:
-        rows.append(("presenter", psecs, psecs * st["routes"]["presenter"]["price"], f"{psecs:g}s x ${st['routes']['presenter']['price']:g}"))
+    pres = v.get("presenter") or {}
+    if pres and pres.get("talking") is not False:
+        r = st["routes"][a.presenter_route]
+        psecs = []
+        for hid, w in variants(v):
+            span = presenter_span(w)
+            if span and not (pres.get("clips") or {}).get(hid or "main"):
+                psecs.append(max(span[1] - span[0], r.get("min_seconds", 0)))
+        if psecs:
+            rows.append(("presenter", len(psecs), sum(routes.price_for(r, x, None)[0] for x in psecs),
+                         f"{len(psecs)} talking clip(s), {sum(psecs):g}s in all x ${r['price']:g} ({r['model']})"))
     expected = sum(r[2] for r in rows)
     redo = st["redo_limit"]
-    worst = rows[0][2] * redo["still"] + rows[1][2] * (1 + redo["clip"]) + sum(r[2] for r in rows[2:])
+    worst = sum(r[2] * {"stills": redo["still"], "AI clips": 1 + redo["clip"], "presenter": 1 + redo["clip"]}.get(r[0], 1) for r in rows)
     cap = a.cap if a.cap is not None else (routes.ledger(root).get("cap") or st["spend_cap_default"])
     print(f"Cost estimate for {v['idea']} ({a.tier} tier). Nothing is bought by this command.")
     for r in rows:
@@ -1413,7 +1604,7 @@ def cmd_voice(a) -> int:
             gw = json.loads(Path(a.words).read_text()) if a.words else None
             pos = 0
             for s, st_, d in lines:
-                cw = str(s["caption"]).split()
+                cw = caption_text(s).split()
                 if gw is not None:
                     seg = gw[pos:pos + len(cw)]
                     if len(seg) != len(cw):
@@ -1422,7 +1613,7 @@ def cmd_voice(a) -> int:
                     ws_ = [{"w": c, "s": g["s"], "e": g["e"]} for c, g in zip(cw, seg)]
                     out_lines.append({"scene": s["id"], "start": ws_[0]["s"], "end": ws_[-1]["e"], "text": s["spoken"], "words": ws_})
                 else:
-                    out_lines.append({"scene": s["id"], "start": round(st_, 3), "end": round(st_ + d - .3, 3), "text": s["spoken"], "words": words_timing(s["caption"], st_, st_ + d - .3)})
+                    out_lines.append({"scene": s["id"], "start": round(st_, 3), "end": round(st_ + d - .3, 3), "text": s["spoken"], "words": words_timing(caption_text(s), st_, st_ + d - .3)})
             how = "measured from your word times" if gw is not None else "estimated: the whole recording is assumed to follow the scene starts. Give --words for exact timing"
         else:
             ins, fc, labels = [], [], []
@@ -1435,7 +1626,7 @@ def cmd_voice(a) -> int:
                 ins += ["-i", str(f)]
                 fc.append(f"[{k}:a]adelay={int(st_ * 1000)}|{int(st_ * 1000)},apad[a{k}]")
                 labels.append(f"[a{k}]")
-                out_lines.append({"scene": s["id"], "start": round(st_, 3), "end": round(st_ + dur, 3), "text": s["spoken"], "words": words_timing(s["caption"], st_, st_ + dur), "file": str(f.relative_to(root))})
+                out_lines.append({"scene": s["id"], "start": round(st_, 3), "end": round(st_ + dur, 3), "text": s["spoken"], "words": words_timing(caption_text(s), st_, st_ + dur), "file": str(f.relative_to(root))})
             fc.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,atrim=0:{total:g}[o]")
             r_ = subprocess.run([tool("ffmpeg"), "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[o]", "-ar", "44100", str(vdir / "voice.wav")], capture_output=True, text=True)
             if r_.returncode != 0:
@@ -1550,21 +1741,52 @@ def cmd_clip(a) -> int:
     env = Path(a.env) if a.env else c / ".env"
     if a.action == "make":
         return routes.make_clip(c, a.route, a.still, a.prompt, a.seconds, a.out, a.yes, a.cap, a.price, env)
-    routes.manual_clip(c, a.file, a.made_with, a.still or "", a.label or AI_LABEL_DEFAULT)
-    if a.made_with != "own":
-        p = c / "clips" / "clips.json"
-        d = json.loads(p.read_text())
-        for it in d["items"]:
-            if it["file"] == a.file:
-                it["approved_by"] = a.approved_by or ""
-        p.write_text(json.dumps(d, indent=2) + "\n")
+    if a.action == "approve":
+        routes.approve_clip(c, a.file or "", a.by or a.approved_by or "")
+        print(f"approved {a.file} by {a.by or a.approved_by}")
+        return 0
+    routes.manual_clip(c, a.file, a.made_with, a.still or "", a.label or AI_LABEL_DEFAULT, a.approved_by or a.by or "")
     print(f"registered {a.file} ({a.made_with}). AI clips stay labeled on screen.")
     return 0
 
 
 def cmd_presenter(a) -> int:
-    c = Path(a.client).resolve()
-    return routes.make_presenter(c, a.still, a.audio, a.out, a.seconds, a.yes, a.cap, a.price, Path(a.env) if a.env else c / ".env")
+    """Cut the voice to the part where the presenter is on screen, make one talking clip from it, and write it into video.json."""
+    vp = Path(a.video).resolve()
+    v = load(vp)
+    root = vp.parent
+    pres = v.get("presenter")
+    if not pres:
+        raise Fail("this video has no presenter block")
+    if pres.get("likeness") in ("owner", "staff", "real") and not (pres.get("permission") and (root / pres["permission"]).exists()):
+        raise Fail("a real person as presenter needs their written permission file (presenter.permission). No file, no video")
+    todo = [(h, w) for h, w in variants(v) if (not a.hook or h == a.hook) and presenter_span(w)]
+    if not todo:
+        raise Fail("no scene has the presenter on screen" + (f" in hook '{a.hook}'" if a.hook else ""))
+    if len(todo) > 1:
+        raise Fail("make one hook at a time, so you can look before you buy the next: --hook " + " or ".join(h for h, _ in todo))
+    hid, w = todo[0]
+    folder = folder_name(v, hid)
+    voice = root / "voice" / folder / "voice.wav"
+    if not voice.exists():
+        raise Fail(f"make the voice first: voice {vp.name} --route own or --route voice")
+    meta = json.loads((voice.parent / "timing.json").read_text())
+    if meta.get("placeholder"):
+        raise Fail("the voice is the free placeholder. Replace it first: a presenter clip made from it would be wasted money")
+    need = routes.route(a.route)["min_seconds"]
+    total = routes.audio_seconds(voice)
+    start, end = presenter_span(w)
+    if end - start < need:                      # the tool needs a longest-enough voice: take a little more on either side
+        end = min(total, start + need)
+        start = max(0.0, end - need)
+    part = voice.parent / "presenter.wav"
+    subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-ss", f"{start:g}", "-t", f"{end - start:g}", "-i", str(voice), "-af", f"apad=whole_dur={end - start:g}", "-ar", "44100", "-ac", "1", str(part)], check=True)
+    out = f"clips/presenter-{hid or 'main'}.mp4"
+    routes.make_presenter(root, a.still, str(part.relative_to(root)), out, a.yes, a.cap, a.price, Path(a.env) if a.env else root / ".env", a.route)
+    pres.setdefault("clips", {})[hid or "main"] = {"file": out, "start": round(start, 3), "end": round(end, 3), "voice_sha": sha(voice), "still": a.still}
+    vp.write_text(json.dumps(v, indent=2) + "\n")
+    print(f"written into {vp.name}: every presenter scene{' of hook ' + hid if hid else ''} now uses the talking clip.")
+    return 0
 
 
 def cmd_spend(a) -> int:
@@ -1613,6 +1835,7 @@ def main(argv=None) -> int:
         if n == "cost":
             sp.add_argument("--tier", choices=["draft", "default", "final"], default="default")
             sp.add_argument("--still-route", default="still", dest="still_route")
+            sp.add_argument("--presenter-route", default="presenter", dest="presenter_route", choices=["presenter", "presenter_backup", "presenter_alt"])
             sp.add_argument("--cap", type=float)
     for n in ("build", "render"):
         sp = sub.add_parser(n)
@@ -1657,7 +1880,7 @@ def main(argv=None) -> int:
     sp.add_argument("--file")
     sp.add_argument("--ref", action="append")
     sp.add_argument("--prompt")
-    sp.add_argument("--route", default="still", help="still (default paid), still_backup, still_free (Codex, you run it)")
+    sp.add_argument("--route", default="still", help="still (default paid), still_backup, still_alt, still_free (Codex, you run it)")
     sp.add_argument("--aspect", default="9:16")
     sp.add_argument("--person-ref", action="store_true", help="a reference shows a real person")
     sp.add_argument("--permission", help="that person's written permission file")
@@ -1668,9 +1891,10 @@ def main(argv=None) -> int:
     sp.add_argument("--reason")
     money(sp)
     sp = sub.add_parser("clip")
-    sp.add_argument("action", choices=["make", "add"])
+    sp.add_argument("action", choices=["make", "add", "approve"])
+    sp.add_argument("--by", help="the person who watched the clip (approve)")
     sp.add_argument("--client", default=".")
-    sp.add_argument("--route", default="clip", help="clip_draft, clip, clip_final or clip_backup")
+    sp.add_argument("--route", default="clip", help="clip_draft, clip, clip_ref, clip_final or clip_backup")
     sp.add_argument("--still")
     sp.add_argument("--prompt")
     sp.add_argument("--seconds", type=int, default=5)
@@ -1680,13 +1904,14 @@ def main(argv=None) -> int:
     sp.add_argument("--label")
     sp.add_argument("--approved-by")
     money(sp)
-    sp = sub.add_parser("presenter")
-    sp.add_argument("--client", default=".")
-    sp.add_argument("--still", required=True)
-    sp.add_argument("--audio", required=True)
-    sp.add_argument("--seconds", type=float, required=True)
-    sp.add_argument("--out", required=True)
+    sp = sub.add_parser("presenter", help="make the talking presenter clip from an approved still and the finished voice")
+    sp.add_argument("video")
+    sp.add_argument("--still", required=True, help="id of the approved presenter still")
+    sp.add_argument("--hook", help="which hook version, for example h1")
+    sp.add_argument("--route", default="presenter", choices=["presenter", "presenter_backup", "presenter_alt"])
     money(sp)
+    sp = sub.add_parser("choose", help="pick the ad type, tool and price from the offer, product, industry and audience")
+    choose.add_arguments(sp)
     sp = sub.add_parser("spend")
     sp.add_argument("action", choices=["show", "cap", "add"])
     sp.add_argument("value", nargs="?")
@@ -1698,10 +1923,10 @@ def main(argv=None) -> int:
         a.format, a.length, a.hooks, a.client, a.set = "product-demo", 15, 3, ".", None
         a.cmd = "plan"
     fn = {"plan": cmd_plan, "validate": cmd_validate, "cost": cmd_cost, "build": cmd_build, "render": cmd_render, "check": cmd_check, "sheet": cmd_sheet,
-          "launch": cmd_launch, "voice": cmd_voice, "cutout": cmd_cutout, "still": cmd_still, "clip": cmd_clip, "presenter": cmd_presenter, "spend": cmd_spend}[a.cmd]
+          "launch": cmd_launch, "voice": cmd_voice, "cutout": cmd_cutout, "still": cmd_still, "clip": cmd_clip, "presenter": cmd_presenter, "spend": cmd_spend, "choose": choose.cmd_choose}[a.cmd]
     try:
         return fn(a)
-    except (Fail, routes.Stop, KeyError, ValueError, RuntimeError) as e:
+    except (Fail, routes.Stop, choose.Stop, KeyError, ValueError, RuntimeError) as e:
         print("STOP:", e, file=sys.stderr)
         return 1
     except subprocess.CalledProcessError as e:

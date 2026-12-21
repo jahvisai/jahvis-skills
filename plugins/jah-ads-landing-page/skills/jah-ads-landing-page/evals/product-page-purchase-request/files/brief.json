@@ -1,0 +1,14 @@
+{
+  "ideas": [
+    {
+      "id": "fresh-roast",
+      "name": "Fresh roast",
+      "status": "approved",
+      "hook": "Coffee roasted this week",
+      "main_point": "One bag, shipped fresh",
+      "copy": {
+        "on_image_line": "Coffee roasted this week"
+      }
+    }
+  ]
+}

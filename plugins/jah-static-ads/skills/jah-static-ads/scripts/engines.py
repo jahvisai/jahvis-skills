@@ -51,15 +51,22 @@ SETTINGS = {
         "source_price": "https://aistudio.google.com/docs/pricing",
     },
     "fal": {
-        "model": "fal-ai/nano-banana-pro/edit",       # takes up to 14 reference images
-        "text_model": "fal-ai/nano-banana-pro",       # used only when there are no reference photos
+        # Nano Banana 2 edit: $0.08 a picture at 1K, 2K costs 1.5 times that, 4K 2 times, 0.5K 0.75 times (fal's model page, read 2026-12-20)
+        "model": "fal-ai/nano-banana-2/edit",         # takes reference images (up to 14)
+        "text_model": "fal-ai/nano-banana-2",         # used only when there are no reference photos
+        "backup_model": "fal-ai/nano-banana-pro/edit",         # dearer, set "fal_model" to this to use it
+        "backup_text_model": "fal-ai/nano-banana-pro",
         "alt_model": "openai/gpt-image-2.6/sunburst/edit",  # up to 16 references; set "fal_model" to this to use it
-        "resolution": "2K",
+        "resolution": "1K",                           # change in creative/settings.json with "fal_resolution": "2K"; the price shown follows it
+        "resolutions": ["0.5K", "1K", "2K", "4K"],
         "max_refs": 14,
-        "usd_per_image": {"fal-ai/nano-banana-pro/edit": {"1K": 0.15, "2K": 0.15, "4K": 0.30},
+        "usd_per_image": {"fal-ai/nano-banana-2/edit": {"0.5K": 0.06, "1K": 0.08, "2K": 0.12, "4K": 0.16},
+                          "fal-ai/nano-banana-2": {"0.5K": 0.06, "1K": 0.08, "2K": 0.12, "4K": 0.16},
+                          "fal-ai/nano-banana-pro/edit": {"1K": 0.15, "2K": 0.15, "4K": 0.30},
                           "fal-ai/nano-banana-pro": {"1K": 0.15, "2K": 0.15, "4K": 0.30},
                           "openai/gpt-image-2.6/sunburst/edit": {"1K": 0.053, "2K": 0.107, "4K": 0.178}},
-        "source": "https://fal.ai/models/fal-ai/nano-banana-pro/edit",
+        "source": "https://fal.ai/models/fal-ai/nano-banana-2/edit",
+        "source_backup": "https://fal.ai/models/fal-ai/nano-banana-pro/edit",
         "source_alt": "https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit",
         "queue": "https://queue.fal.run",
     },
@@ -73,7 +80,7 @@ SETTINGS = {
 }
 
 DEFAULT_CFG = {"engines": ["codex", "gemini", "fal"], "spend_cap_usd": 5.0, "credit_cap": 20, "redos": 2,
-               "codex_model": "", "codex_effort": "low", "gemini_model": "", "fal_model": "", "higgsfield_model": "",
+               "codex_model": "", "codex_effort": "low", "gemini_model": "", "fal_model": "", "fal_resolution": "", "higgsfield_model": "",
                "gen_aspects": ["9:16", "4:5"]}
 PAID = {"gemini", "fal", "higgsfield"}
 
@@ -211,6 +218,20 @@ def model_for(name: str, cfg: dict, detail: bool = False) -> str:
     return ""
 
 
+def fal_resolution(cfg: dict) -> str:
+    """The picture size asked for from fal.ai. The price and the request both use this one value."""
+    r = str(cfg.get("fal_resolution") or SETTINGS["fal"]["resolution"]).upper()
+    if r not in SETTINGS["fal"]["resolutions"]:
+        raise ValueError(f"fal_resolution '{r}' in settings is not one of {', '.join(SETTINGS['fal']['resolutions'])}")
+    return r
+
+
+def fal_text_model(model: str) -> str:
+    """The model used when there are no reference photos."""
+    f = SETTINGS["fal"]
+    return {f["model"]: f["text_model"], f["backup_model"]: f["backup_text_model"]}.get(model, model)
+
+
 # ---------------------------------------------------------------- price
 def quote(name: str, cfg: dict, job: dict, io, detail: bool = False) -> dict:
     """{'free': bool, 'usd': float|None, 'credits': int|None, 'text': plain words}"""
@@ -226,12 +247,13 @@ def quote(name: str, cfg: dict, job: dict, io, detail: bool = False) -> dict:
         return {"free": False, "usd": usd, "credits": None, "text": f"Gemini {m} at {size}: ${usd:.4f} per image (Google's list price, checked {SETTINGS['checked']})"}
     if name == "fal":
         m = model_for("fal", cfg)
-        if not nrefs and m == SETTINGS["fal"]["model"]:
-            m = SETTINGS["fal"]["text_model"]
-        usd = SETTINGS["fal"]["usd_per_image"].get(m, {}).get(SETTINGS["fal"]["resolution"])
+        if not nrefs:
+            m = fal_text_model(m)
+        res = fal_resolution(cfg)
+        usd = SETTINGS["fal"]["usd_per_image"].get(m, {}).get(res)
         if usd is None:
-            return {"free": False, "usd": None, "credits": None, "text": f"fal {m}: price not in this skill's table. Look it up at {SETTINGS['fal']['source']}"}
-        return {"free": False, "usd": usd, "credits": None, "text": f"fal.ai {m} at {SETTINGS['fal']['resolution']}: about ${usd:.3f} per image (fal list price, checked {SETTINGS['checked']})"}
+            return {"free": False, "usd": None, "credits": None, "text": f"fal {m} at {res}: price not in this skill's table. Look it up at {SETTINGS['fal']['source']}"}
+        return {"free": False, "usd": usd, "credits": None, "text": f"fal.ai {m} at {res}: about ${usd:.3f} per image (fal list price, checked {SETTINGS['checked']})"}
     if name == "higgsfield":
         m = model_for("higgsfield", cfg)
         rc, out, _ = io.run(["higgsfield", "generate", "cost", m, "--prompt", "product photo", "--aspect-ratio", job.get("aspect", "9:16"),
@@ -377,15 +399,16 @@ def run_fal(env: dict, cfg: dict, job: dict, out: Path, io) -> dict:
     f = SETTINGS["fal"]
     refs = (job.get("refs") or [])[: f["max_refs"]]
     model = model_for("fal", cfg)
-    if not refs and model == f["model"]:
-        model = f["text_model"]
+    if not refs:
+        model = fal_text_model(model)
+    res = fal_resolution(cfg)
     head = {"Authorization": f"Key {env['FAL_KEY']}"}
     asp = job.get("aspect", "9:16")
     if model.startswith("openai/"):
         w, h = (1152, 2048) if asp == "9:16" else (1536, 1920) if asp == "4:5" else (1536, 1536)
         body = {"prompt": job["prompt"], "image_size": {"width": w, "height": h}, "quality": "high", "num_images": 1, "output_format": "png"}
     else:
-        body = {"prompt": job["prompt"], "aspect_ratio": asp, "resolution": f["resolution"], "num_images": 1, "output_format": "png"}
+        body = {"prompt": job["prompt"], "aspect_ratio": asp, "resolution": res, "num_images": 1, "output_format": "png"}
     if refs:
         body["image_urls"] = ["data:%s;base64,%s" % _b64(r) for r in refs]
     try:

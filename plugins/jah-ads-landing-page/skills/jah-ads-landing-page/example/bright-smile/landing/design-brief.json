@@ -1,0 +1,6 @@
+{
+  "audience": "Working adults new to the area who want a dentist with weekend hours",
+  "feeling": "calm",
+  "signature": {"kind": "promise", "text": "You see the price before you sit down."},
+  "must_be_real": ["price", "address"]
+}

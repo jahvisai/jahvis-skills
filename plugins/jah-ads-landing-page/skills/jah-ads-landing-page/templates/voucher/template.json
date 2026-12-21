@@ -1,18 +1,63 @@
 {
-  "id": "voucher", "name": "Local Voucher", "visitor_does": "Enters an email to get a voucher for the shop or restaurant",
+  "id": "voucher",
+  "name": "Local Voucher",
+  "visitor_does": "Enters an email to get a voucher for the shop or restaurant",
   "regulated": false,
+  "event": {
+    "name": "Lead",
+    "allowed": [
+      "Lead"
+    ],
+    "why": "Claiming a voucher is a lead: a person gave contact details."
+  },
   "fonts": [
-    {"family": "Anton", "file": "anton-latin-400-normal.woff2", "weight": "400"},
-    {"family": "Archivo", "file": "archivo-latin-wght-normal.woff2", "weight": "100 900"}
+    {
+      "family": "Anton",
+      "file": "anton-latin-400-normal.woff2",
+      "weight": "400"
+    },
+    {
+      "family": "Archivo",
+      "file": "archivo-latin-wght-normal.woff2",
+      "weight": "100 900"
+    }
   ],
   "font_head": "\"Anton\",Impact,\"Arial Narrow\",sans-serif",
   "font_body": "\"Archivo\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
   "styles": {
-    "a": {"name": "Sunny yellow and red", "note": "Bright yellow page, red voucher button, round plate photo with a sticker.",
-      "tokens": {"bg": "#ffcf33", "ink": "#1a1208", "muted": "#4a3813", "accent": "#d6341d", "accent_ink": "#ffffff", "accent2": "#d6341d",
-                 "surface": "#fffaf0", "dark": "#1a1208", "dark_ink": "#ffcf33", "line": "rgba(26,18,8,.25)", "line_strong": "#1a1208"}},
-    "b": {"name": "Tomato and cream", "note": "Tomato red page, cream type, yellow button.",
-      "tokens": {"bg": "#c8321b", "ink": "#fff4e0", "muted": "#fff0d6", "accent": "#ffcf33", "accent_ink": "#1a1208", "accent2": "#ffcf33",
-                 "surface": "#fff4e0", "dark": "#1a1208", "dark_ink": "#ffcf33", "line": "rgba(255,244,224,.35)", "line_strong": "#fff4e0"}}
+    "a": {
+      "name": "Sunny yellow and red",
+      "note": "Bright yellow page, red voucher button, round plate photo with a sticker.",
+      "tokens": {
+        "bg": "#ffcf33",
+        "ink": "#1a1208",
+        "muted": "#4a3813",
+        "accent": "#d6341d",
+        "accent_ink": "#ffffff",
+        "accent2": "#d6341d",
+        "surface": "#fffaf0",
+        "dark": "#1a1208",
+        "dark_ink": "#ffcf33",
+        "line": "rgba(26,18,8,.25)",
+        "line_strong": "#1a1208"
+      }
+    },
+    "b": {
+      "name": "Tomato and cream",
+      "note": "Tomato red page, cream type, yellow button.",
+      "tokens": {
+        "bg": "#c8321b",
+        "ink": "#fff4e0",
+        "muted": "#fff0d6",
+        "accent": "#ffcf33",
+        "accent_ink": "#1a1208",
+        "accent2": "#ffcf33",
+        "surface": "#fff4e0",
+        "dark": "#1a1208",
+        "dark_ink": "#ffcf33",
+        "line": "rgba(255,244,224,.35)",
+        "line_strong": "#fff4e0"
+      }
+    }
   }
 }

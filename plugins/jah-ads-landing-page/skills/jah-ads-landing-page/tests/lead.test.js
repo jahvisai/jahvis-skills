@@ -312,15 +312,17 @@ test('notice: a failing notice never loses the lead or fails the form, and is wr
 });
 
 const built = process.env.LANDING_DIR;
-test('built page: fires Lead only after a good save, with the server event_id; thank-you never fires Lead', { skip: !built }, () => {
+test('built page: fires the server event only after a good save, with the server event_id; thank-you never fires Lead', { skip: !built }, () => {
   const page = fs.readFileSync(path.join(built, 'index.html'), 'utf8');
   const thanks = fs.readFileSync(path.join(built, 'thank-you', 'index.html'), 'utf8');
   const js = page; // the form script is inlined in the page
   assert.match(js, /fire_lead/);
-  assert.equal(js.split("fbq('track', 'Lead'").length - 1, 1); // one place only, inside finish()
+  // changed from a fixed 'Lead': the page now fires the event name the server returns (same name as the server send), still in one place, inside finish()
+  assert.equal(js.split("fbq('track', d.event_name").length - 1, 1);
+  assert.doesNotMatch(js, /fbq\('track',\s*'(Lead|Purchase)'/);
   assert.ok(js.indexOf('if (!x.ok)') < js.indexOf('finish(x.d)')); // finish() runs only after a good save
   assert.match(js, /d\.fire_lead !== false/);
   assert.match(js, /eventID/);
-  assert.doesNotMatch(thanks, /track\(\s*['"]Lead/);
+  assert.doesNotMatch(thanks, /track\(/);
   assert.doesNotMatch(page, /<iframe/i);
 });

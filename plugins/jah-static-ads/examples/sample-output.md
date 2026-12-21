@@ -2,9 +2,17 @@
 
 Everything here is a SAMPLE. Trailmark is a made-up outdoor bottle brand. The bottle photo was itself made with the Codex image tool, then used as the reference for the ads, the same path a real client takes with a real photo. The review text, the 4.8 rating and the stat are made up and every ad says so. The likeness check was done by the builder as a demo: it is not a real owner sign-off.
 
-Four ads, each in 1x1, 4x5 and 9x16, are in this folder: `hero-summit-*.jpg` (editorial product hero), `pack-pocket-*.jpg` (bold type-led ad), `flatlay-kit-*.jpg` (feature call-outs) and `hands-trail-*.jpg` (native phone photo). `styles/` holds one example of each of the 13 styles.
+Four ads, each in 1x1, 4x5 and 9x16, are in this folder: `hero-summit-*.jpg` (editorial product hero), `pack-pocket-*.jpg` (bold type-led ad), `flatlay-kit-*.jpg` (feature call-outs) and `hands-trail-*.jpg` (native phone photo). `styles/` holds one example of each of the 13 styles (the text-led ones were redrawn on 2026-12-20).
 
 ```
+$ python3 scripts/ads.py choose --idea hero-summit
+BEST:      Editorial product hero  (product-hero, layout editorial)
+  Editorial product hero fits because a product people can hold sells best when the product is the picture.
+RUNNER-UP: Offer card  (offer-card)
+Picture: codex first, 2 pictures per ad. Free inside your plan.
+  If codex fails, gemini costs $0.10 for 2 pictures and waits for your yes.
+Ruled out:
+  - Founder or team photo (founder): no written OK saved in brand/references/consent/ for a real person. ...
 $ python3 scripts/ads.py generate --idea hero-summit
 hero-summit: attempt 1 of 3. Engines: codex. Pictures: 9:16, 4:5
 made   creative/hero-summit/source/attempt-1-9x16.png with codex (codex built-in image tool). no extra charge

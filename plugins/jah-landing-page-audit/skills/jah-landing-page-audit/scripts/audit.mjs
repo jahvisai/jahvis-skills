@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { launch, sleep, args, readJson, today, PIXEL_SPY, VIEWS, Usage } from './browser.mjs';
 import { auditHtml, readLogo } from './report.mjs';
 import { judgeTimers, watchTimers } from './timer.mjs';
-import { AREAS, LIMITS, PASS_MARK, MAX_FIXES, checks } from './rubric.mjs';
+import { AREAS, LIMITS, PASS_MARK, MAX_FIXES, checks, OFFER_TYPES, offerType, fieldLimit, priceRule } from './rubric.mjs';
 
 const HELP = `Audit a landing page and score it out of 100.
 
@@ -189,8 +189,8 @@ export function gradeMeasured(m, ad) {
     const frame = ph.frames.length ? ` The page has a box from another site (${ph.frames[0].src}). Open that address and audit it too.` : '';
     for (const id of ['field_count', 'field_labels', 'field_types', 'button_words', 'consent']) skip(id, picker ? 'The page has an option to pick and no lead form' : 'No form fields were found on the page.' + frame);
   } else {
-    const extra = ask.length - LIMITS.max_fields, title = (f) => f.label || f.placeholder || f.name;
-    put('field_count', extra <= 0 ? 1 : Math.max(0, 1 - extra * 0.25), `${ask.length} fields on view: ${ask.map(title).join(', ')}`, { now: ask.map(title).join(', '), change_to: 'Name, Email, Phone (keep only what you need to call the person back)', where: 'The form fields' });
+    const limit = fieldLimit(m.offer_type), extra = ask.length - limit, title = (f) => f.label || f.placeholder || f.name;
+    put('field_count', extra <= 0 ? 1 : Math.max(0, 1 - extra * 0.25), `${ask.length} fields on view (limit ${limit} for a ${m.offer_type || 'lead'} page): ${ask.map(title).join(', ')}`, { now: ask.map(title).join(', '), change_to: 'Name, Email, Phone (keep only what you need to call the person back)', where: 'The form fields' });
     const bare = ph.fields.filter((f) => !f.label);
     put('field_labels', bare.length ? Math.max(0, 1 - bare.length / ph.fields.length * 1.2) : 1, bare.length ? `${bare.length} of ${ph.fields.length} fields have no label. The hint goes away when you type` : 'Every field has a label', bare.length && { now: bare[0].html, change_to: `<label>${bare[0].placeholder || 'Your name'} ${bare[0].html}</label>`, where: `The ${bare.length} form fields with no label` });
     const isPhone = (f) => /phone|mobile|tel\b/i.test(f.name + ' ' + title(f)), isMail = (f) => /e-?mail/i.test(f.name + ' ' + title(f));
@@ -235,6 +235,8 @@ export async function measure(a) {
   if (a.url && !/^https?:\/\//i.test(a.url)) throw new Usage('--url must start with https:// or http://');
   const client = a.client ? readJson(path.join(a.client, 'client.json')) : null;
   const ad = a.ad ? readJson(a.ad) : null;
+  const asked = a['offer-type'] || ad?.offer_type || client?.offer?.type || 'lead', otype = offerType(asked);
+  if (!otype) throw new Usage(`Offer type "${asked}" is not one of: ${Object.keys(OFFER_TYPES).join(', ')}`);
   if (ad && !ad.headline) throw new Usage(`${a.ad} has no "headline"`);
   const out = a.out || path.join(a.client ? path.join(a.client, 'reference') : '.', `landing-audit-${today()}`);
   const old = path.join(out, 'judged.json');
@@ -257,7 +259,7 @@ export async function measure(a) {
     const privacy = { found: !!link && !/^(#|javascript:.*)?$/.test(link.raw || ''), href: link?.href || '', status: 0 };
     if (privacy.found) try { privacy.status = (await fetch(link.href, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'Mozilla/5.0' } })).status; } catch { /* reported as "open it by hand" */ }
     if ([401, 403, 429].includes(privacy.status)) privacy.status = 0; // the site blocks scripts. That does not mean the link is broken
-    const m = { date: today(), page: a.url || a.page, address: phone.address, ad, client: client && { name: client.name, offer: client.offer || {}, rules: client.rules || [], colors: client.brand?.colors || [] }, client_folder: a.client ? path.resolve(a.client) : '', privacy, phone, desktop };
+    const m = { date: today(), page: a.url || a.page, address: phone.address, offer_type: otype, max_fields: fieldLimit(otype), price_rule: priceRule(otype), ad, client: client && { name: client.name, offer: client.offer || {}, rules: client.rules || [], colors: client.brand?.colors || [] }, client_folder: a.client ? path.resolve(a.client) : '', privacy, phone, desktop };
     m.checks = gradeMeasured(m, ad);
     const pixel = [...phone.fbq, ...(desktop.fbq || [])];
     m.pixel = { found: pixel.some((c) => c.call === 'init') || phone.pixel_file === 'loaded', page_view: pixel.some((c) => c.name === 'PageView'), script_file: phone.pixel_file || 'not loaded', lead_on_open: pixel.some((c) => c.name === 'Lead') };

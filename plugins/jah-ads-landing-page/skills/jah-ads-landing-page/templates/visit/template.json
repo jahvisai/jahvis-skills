@@ -1,19 +1,70 @@
 {
-  "id": "visit", "name": "Book a Visit", "visitor_does": "Picks why they are coming in, then leaves a phone number for a time",
+  "id": "visit",
+  "name": "Book a Visit",
+  "visitor_does": "Picks why they are coming in, then leaves a phone number for a time",
   "regulated": true,
+  "event": {
+    "name": "Lead",
+    "allowed": [
+      "Lead",
+      "Schedule"
+    ],
+    "why": "The form asks for a call back, so it is a lead. Use Schedule only if the visitor picks an exact time on this page."
+  },
   "fonts": [
-    {"family": "Newsreader", "file": "newsreader-latin-wght-normal.woff2", "weight": "200 800"},
-    {"family": "Newsreader", "file": "newsreader-latin-wght-italic.woff2", "weight": "200 800", "style": "italic"},
-    {"family": "Instrument Sans", "file": "instrument-sans-latin-wght-normal.woff2", "weight": "400 700"}
+    {
+      "family": "Newsreader",
+      "file": "newsreader-latin-wght-normal.woff2",
+      "weight": "200 800"
+    },
+    {
+      "family": "Newsreader",
+      "file": "newsreader-latin-wght-italic.woff2",
+      "weight": "200 800",
+      "style": "italic"
+    },
+    {
+      "family": "Instrument Sans",
+      "file": "instrument-sans-latin-wght-normal.woff2",
+      "weight": "400 700"
+    }
   ],
   "font_head": "\"Newsreader\",Georgia,\"Times New Roman\",serif",
   "font_body": "\"Instrument Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
   "styles": {
-    "a": {"name": "Cream and deep teal", "note": "Calm editorial. Serif headline, arch-shaped photo, terracotta button.",
-      "tokens": {"bg": "#f6f0e4", "ink": "#12403f", "muted": "#43615f", "accent": "#a8412a", "accent_ink": "#ffffff", "accent2": "#a8412a",
-                 "surface": "#fffaf0", "dark": "#12403f", "dark_ink": "#f6f0e4", "line": "rgba(18,64,63,.18)", "line_strong": "#6f8886"}},
-    "b": {"name": "Sage and ink", "note": "Soft sage page, black-green ink, photo with a thin offset frame instead of an arch.",
-      "tokens": {"bg": "#e3eadf", "ink": "#16251f", "muted": "#41524a", "accent": "#16251f", "accent_ink": "#f2f6ee", "accent2": "#2f6b4f",
-                 "surface": "#f2f6ee", "dark": "#16251f", "dark_ink": "#e3eadf", "line": "rgba(22,37,31,.2)", "line_strong": "#6b7c72"}}
+    "a": {
+      "name": "Cream and deep teal",
+      "note": "Calm editorial. Serif headline, arch-shaped photo, terracotta button.",
+      "tokens": {
+        "bg": "#f6f0e4",
+        "ink": "#12403f",
+        "muted": "#43615f",
+        "accent": "#a8412a",
+        "accent_ink": "#ffffff",
+        "accent2": "#a8412a",
+        "surface": "#fffaf0",
+        "dark": "#12403f",
+        "dark_ink": "#f6f0e4",
+        "line": "rgba(18,64,63,.18)",
+        "line_strong": "#6f8886"
+      }
+    },
+    "b": {
+      "name": "Sage and ink",
+      "note": "Soft sage page, black-green ink, photo with a thin offset frame instead of an arch.",
+      "tokens": {
+        "bg": "#e3eadf",
+        "ink": "#16251f",
+        "muted": "#41524a",
+        "accent": "#16251f",
+        "accent_ink": "#f2f6ee",
+        "accent2": "#2f6b4f",
+        "surface": "#f2f6ee",
+        "dark": "#16251f",
+        "dark_ink": "#e3eadf",
+        "line": "rgba(22,37,31,.2)",
+        "line_strong": "#6b7c72"
+      }
+    }
   }
 }

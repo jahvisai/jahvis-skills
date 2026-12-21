@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build every sample page in library/samples/<template>-<style>/ from library/page-json/. Run before opening library/gallery.html.
 
-  python3 scripts/build_library.py            build all 18 samples
+  python3 scripts/build_library.py            build all 22 samples
   python3 scripts/build_library.py quote      build one template (both styles)
 """
 import json

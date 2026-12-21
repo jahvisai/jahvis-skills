@@ -2,6 +2,17 @@
    Reads the steps from the form's HTML. Saves the lead through /api/lead, then follows the route the SERVER sends back.
    Order that makes the Lead event true: save first, then the pixel Lead (same event_id the server used), then the redirect. */
 (function () {
+  // Pages with no form (a store button): the browser tells Meta the visitor went to checkout. This is a click, not a sale.
+  [].slice.call(document.querySelectorAll('[data-browser-event]')).forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!window.fbq || a.hasAttribute('data-sent')) return;
+      a.setAttribute('data-sent', '1');
+      fbq('track', a.getAttribute('data-browser-event'));
+      var href = a.getAttribute('href');
+      if (href && href.charAt(0) !== '#' && !e.metaKey && !e.ctrlKey && a.target !== '_blank') { e.preventDefault(); setTimeout(function () { location.href = href; }, 200); }
+    });
+  });
+
   var form = document.getElementById('start');
   if (!form || form.tagName !== 'FORM') return;
   var sample = form.hasAttribute('data-sample');
@@ -79,7 +90,11 @@
   function finish(d) {
     var to = d.redirect || '/thank-you';
     if (!/^(\/[^\/]|https:\/\/)/.test(to)) to = '/thank-you';
-    if (d.fire_lead !== false && d.event_id && window.fbq) fbq('track', 'Lead', {}, { eventID: d.event_id });
+    // The server names the event and sets any value, so the pixel and the Conversions API cannot disagree.
+    if (d.fire_lead !== false && d.event_id && d.event_name && window.fbq) {
+      var custom = (typeof d.value === 'number' && d.currency) ? { value: d.value, currency: d.currency } : {};
+      fbq('track', d.event_name, custom, { eventID: d.event_id });
+    }
     setTimeout(function () { location.href = to; }, 300);
   }
   form.addEventListener('submit', function (e) {
@@ -92,11 +107,13 @@
     if (sample) {
       var rt = JSON.parse(document.getElementById('routing').textContent), r = route(rt, answers);
       var box = form.querySelector('.sample-done');
-      box.textContent = 'Sample page: nothing was sent. On a live page this lead would be saved, then go to ' + r.redirect + (r.inbox ? ' and notify the "' + r.inbox + '" inbox' : '') + (r.lead_event === false ? ', without a Lead event' : ' with one Lead event') + '. Route: ' + r.name + '.';
+      box.textContent = 'Sample page: nothing was sent. On a live page this lead would be saved, then go to ' + r.redirect + (r.inbox ? ' and notify the "' + r.inbox + '" inbox' : '') + (r.lead_event === false ? ', without a Meta event' : ' with one ' + ((rt.event && rt.event.name) || 'Lead') + ' event') + '. Route: ' + r.name + '.';
       box.hidden = false; b.disabled = false; busy = false; return;
     }
     var eid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2, 10);
     var body = { name: f.name.value, email: f.email.value, phone: f.phone ? f.phone.value : '', consent: true,
+      sms_consent: !!(f.sms_consent && f.sms_consent.checked && f.phone && f.phone.value.trim()),
+      sms_consent_text: f.sms_consent ? form.querySelector('.sms-consent span').textContent : '',
       consent_text: form.querySelector('.consent span').textContent, company_website: f.company_website.value,
       answers: answers, event_id: eid, _fbc: cookie('_fbc'), _fbp: cookie('_fbp'), page_url: location.href, referrer: document.referrer };
     KEYS.forEach(function (k) { body[k] = tags[k] || ''; });

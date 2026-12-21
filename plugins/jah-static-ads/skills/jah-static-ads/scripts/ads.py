@@ -3,7 +3,8 @@
 
 Commands (all take --client <folder>):
   doctor     which image engines are ready, the model ids, what you have spent
-  styles     the 13 ad styles
+  styles     the 13 ad styles (--id X prints one style's section)
+  choose     pick the best style for an idea, with the reason, the missing facts, the picture price and what is ruled out
   refs       list your reference photos (brand/references/) and check the pack describes each one
   from-url   pull the public photos and facts from a web address (saves photos only after --confirm-rights)
   plan       read brief.json, write creative/<idea>/concept.json for each approved static idea
@@ -35,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks  # noqa: E402
+import choose  # noqa: E402
 import engines  # noqa: E402
 import layouts  # noqa: E402
 import refs  # noqa: E402
@@ -249,7 +251,33 @@ def cmd_doctor(a):
     return 0
 
 
+def style_section(sid: str) -> str:
+    """Only this style's section of references/styles.md (so a run opens one short section, not the whole library)."""
+    text = (styles_dir() / "styles.md").read_text()
+    m = re.search(r"^## [^\n]*\(`" + re.escape(sid) + r"`\)\s*$.*?(?=^## |\Z)", text, re.S | re.M)
+    if not m:
+        raise Fail(f"no section for style '{sid}' in references/styles.md")
+    return m.group(0).rstrip() + "\n"
+
+
+def cmd_choose(a):
+    results = choose.run(Path(a.client), a.idea or "")
+    if a.apply:
+        done = choose.apply_style(Path(a.client), results)
+        print("style written to brief.json for:", ", ".join(done) if done else "none (every idea already had a style or layout)", file=sys.stderr)
+    if a.json:
+        print(json.dumps(results if not a.idea else results[0], indent=2))
+    else:
+        print("\n\n".join(choose.render(r) for r in results))
+    return 0
+
+
 def cmd_styles(a):
+    if getattr(a, "id", None):
+        if a.id not in load_styles():
+            raise Fail(f"style '{a.id}' is not one of: {', '.join(load_styles())}")
+        print(style_section(a.id), end="")
+        return 0
     for s in load_styles().values():
         print(f"{s['id']:16} {s['layout']:11} {s['name']}: {s['why']}")
     return 0
@@ -911,14 +939,19 @@ def cmd_check(a):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("doctor", cmd_doctor), ("styles", cmd_styles), ("refs", cmd_refs), ("from-url", cmd_from_url), ("plan", cmd_plan),
+    for name, fn in (("doctor", cmd_doctor), ("styles", cmd_styles), ("choose", cmd_choose), ("refs", cmd_refs), ("from-url", cmd_from_url), ("plan", cmd_plan),
                      ("shotplan", cmd_shotplan), ("generate", cmd_generate), ("likeness", cmd_likeness), ("box", cmd_box), ("render", cmd_render),
                      ("sheet", cmd_sheet), ("launch", cmd_launch), ("check", cmd_check)):
         sp = sub.add_parser(name)
         sp.add_argument("--client", default=".", help="the client folder (default: this folder)")
         sp.set_defaults(fn=fn)
-        if name in ("plan", "shotplan", "generate", "render", "launch"):
+        if name in ("plan", "shotplan", "generate", "render", "launch", "choose"):
             sp.add_argument("--idea", help="only this idea id")
+        if name == "choose":
+            sp.add_argument("--json", action="store_true", help="print the answer as JSON")
+            sp.add_argument("--apply", action="store_true", help="write the best style into brief.json (only where the idea has no style yet)")
+        if name == "styles":
+            sp.add_argument("--id", help="print only this style's section of references/styles.md")
         if name == "plan":
             sp.add_argument("--force", action="store_true", help="overwrite concept.json files")
         if name == "refs":
@@ -958,7 +991,7 @@ def main(argv=None) -> int:
     a.client = str(Path(a.client).resolve())
     try:
         return a.fn(a)
-    except (Fail, ValueError, RuntimeError, rules.Refuse) as e:
+    except (Fail, ValueError, RuntimeError, rules.Refuse, choose.ChooseError) as e:
         print("STOP:", e, file=sys.stderr)
         return 1
 

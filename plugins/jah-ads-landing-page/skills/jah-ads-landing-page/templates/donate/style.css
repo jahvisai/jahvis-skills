@@ -1,0 +1,51 @@
+/* Donate: serif headline, one gift card with amount buttons, a bar that shows where the money goes. No photo is required. */
+.t-donate{--r-btn:8px;--r-card:14px;--r-field:8px;--r-opt:10px}
+.t-donate .top{border-bottom:1px solid var(--line)}
+.t-donate .brand{font:700 1.3rem var(--f-head);letter-spacing:-.01em}
+.t-donate .call{display:none}
+.t-donate .eyebrow{font:600 .95rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--accent2)}
+.t-donate h1{font:600 clamp(2.3rem,7.2vw,4.3rem)/1.04 var(--f-head);letter-spacing:-.02em}
+.t-donate h1 em{font-style:italic;color:var(--accent2)}
+.t-donate .hero-grid{display:grid;gap:28px;padding:30px 0 56px}
+.t-donate .hero-fig.story{margin-top:22px;border-radius:var(--r-card);aspect-ratio:16/10;max-height:300px}
+.t-donate .give{background:var(--surface);border:1px solid var(--line-strong);border-radius:18px;padding:20px 18px 22px;align-self:start}
+.t-donate .give-t{font:600 1.5rem/1.15 var(--f-head);margin-bottom:12px}
+.t-donate .give .opts{grid-template-columns:1fr 1fr}
+.t-donate .give .opt-b{min-height:62px;align-items:center;font:700 1.3rem var(--f-body);text-align:center}
+.t-donate .give .opt-b small{font-size:.8rem;font-weight:500;line-height:1.25}
+.t-donate .opt input:checked+.opt-b{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:none}
+.t-donate .flow legend{font-weight:600;font-size:1.02rem;margin-bottom:4px}
+.t-donate .flow .btn{min-height:56px;font-size:1.05rem}
+.t-donate .give-note{font-size:.85rem;color:var(--muted);margin-top:12px}
+.t-donate .ticks{margin-top:20px}
+@media(min-width:900px){.t-donate .hero-grid{grid-template-columns:1.1fr .9fr;gap:64px;align-items:start;padding:64px 0 90px}.t-donate .give{padding:28px 26px 28px;position:sticky;top:20px}.t-donate .hero-fig.story{max-height:340px}}
+.t-donate .sec h2{font:600 clamp(1.8rem,4.4vw,2.9rem)/1.08 var(--f-head);letter-spacing:-.02em}
+.t-donate .kicker{font:600 .95rem var(--f-body);letter-spacing:0;text-transform:none}
+/* where the money goes */
+.t-donate .fundbar{display:flex;height:30px;border-radius:99px;overflow:hidden;gap:3px;background:var(--bg)}
+.t-donate .fundbar i{display:block;min-width:6px}
+.t-donate .f0{background:var(--accent)}.t-donate .f1{background:color-mix(in srgb,var(--accent) 62%,var(--ink))}
+.t-donate .f2{background:color-mix(in srgb,var(--accent) 45%,var(--bg))}.t-donate .f3{background:var(--line-strong)}.t-donate .f4{background:var(--ink)}
+.t-donate .fund-list{display:grid;gap:0;margin-top:26px}
+.t-donate .fund-list li{display:grid;grid-template-columns:22px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.t-donate .sw{width:18px;height:18px;border-radius:5px;margin-top:3px}
+.t-donate .fund-list b{font-size:1.1rem}.t-donate .pct{font:600 1.1rem var(--f-head);color:var(--accent2);margin-left:8px;font-style:normal}
+.t-donate .fund-list p{color:var(--muted);margin-top:2px;max-width:40em}
+@media(min-width:900px){.t-donate .fund-list{grid-template-columns:1fr 1fr;gap:0 56px}}
+/* what a gift does */
+.t-donate .gift-list li{display:grid;gap:4px;padding:20px 0;border-top:1px solid var(--line)}
+.t-donate .gift-list b{font:600 clamp(2rem,6vw,2.8rem)/1 var(--f-head);color:var(--accent2)}
+.t-donate .gift-list p{max-width:36em;font-size:1.08rem}
+@media(min-width:760px){.t-donate .gift-list li{grid-template-columns:200px 1fr;gap:36px;align-items:baseline}}
+.t-donate .step-list li::before{font-family:var(--f-head);font-weight:600}
+.t-donate .stat-list b{font:600 clamp(2.4rem,7vw,3.8rem)/1 var(--f-head);color:var(--accent2)}
+.t-donate blockquote{background:transparent;border:0;border-left:4px solid var(--accent);border-radius:0;padding:4px 0 4px 20px}
+.t-donate blockquote p{font:500 1.35rem/1.35 var(--f-head)}
+.t-donate .cta{background:var(--dark);color:var(--dark-ink)}
+.t-donate .cta .btn{background:var(--accent);color:var(--accent-ink)}
+.t-donate .foot{border-top:1px solid var(--line)}
+.t-donate{--sticky-bg:var(--surface)}
+.t-donate .sticky{border-top:1px solid var(--line)}
+.t-donate .s-go{background:var(--accent);color:var(--accent-ink)}
+.t-donate .flow[data-at="1"] .back{display:none}
+.t-donate .give{--opt:var(--bg)}

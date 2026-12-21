@@ -1,0 +1,566 @@
+{
+ "_about": "What the choose step reads. Change a number here to change its taste: fit is 0 to 11 for each kind of business, audience adds points for people who are new or already know you. A 0 means never. In words, a star means any ending: roof* also finds roofing.",
+ "business_kinds": {
+  "ecommerce": {
+   "label": "sells a product online or in a shop",
+   "words": [
+    "shop",
+    "store",
+    "skincare",
+    "candle",
+    "kettle",
+    "mug",
+    "apparel",
+    "clothing",
+    "jewelry",
+    "ship",
+    "free shipping",
+    "supplement",
+    "gear",
+    "furniture",
+    "lamp",
+    "bottle",
+    "bag",
+    "backpack",
+    "shoe",
+    "toy",
+    "serum",
+    "blanket",
+    "watch",
+    "sold online"
+   ]
+  },
+  "local-service": {
+   "label": "does a job at your home or place",
+   "words": [
+    "roof*",
+    "plumb*",
+    "hvac",
+    "landscap*",
+    "clean*",
+    "paint*",
+    "electric*",
+    "remodel*",
+    "repair*",
+    "moving",
+    "pest",
+    "solar*",
+    "fence",
+    "detailing",
+    "contractor",
+    "lawn"
+   ]
+  },
+  "restaurant": {
+   "label": "food, drink or a place to visit",
+   "words": [
+    "restaurant",
+    "pizza",
+    "cafe",
+    "coffee shop",
+    "bar",
+    "bakery",
+    "catering",
+    "menu",
+    "taco"
+   ]
+  },
+  "health": {
+   "label": "health, dental, beauty treatment or fitness results",
+   "words": [
+    "dental",
+    "dentist",
+    "clinic",
+    "med spa",
+    "chiropract*",
+    "therapy",
+    "physio",
+    "doctor",
+    "patient",
+    "weight loss",
+    "surgery",
+    "implant",
+    "dentistry"
+   ]
+  },
+  "legal": {
+   "label": "law firm",
+   "words": [
+    "law firm",
+    "lawyer",
+    "attorney",
+    "legal",
+    "injury",
+    "divorce",
+    "immigration"
+   ]
+  },
+  "money": {
+   "label": "loans, insurance, tax or investing",
+   "words": [
+    "loan",
+    "mortgage",
+    "insurance",
+    "credit",
+    "invest*",
+    "tax",
+    "accountant",
+    "financial"
+   ]
+  },
+  "housing": {
+   "label": "homes for sale or rent",
+   "words": [
+    "real estate",
+    "realtor",
+    "apartment",
+    "homes for sale",
+    "property management",
+    "rental"
+   ]
+  },
+  "app": {
+   "label": "an app or software",
+   "words": [
+    "app",
+    "software",
+    "saas",
+    "platform",
+    "dashboard",
+    "plugin",
+    "mobile app"
+   ]
+  },
+  "course": {
+   "label": "a course, coach or consultant",
+   "words": [
+    "course",
+    "coach",
+    "coaching",
+    "consult",
+    "training",
+    "mentor",
+    "masterclass",
+    "program"
+   ]
+  },
+  "nonprofit": {
+   "label": "a charity or cause",
+   "words": [
+    "nonprofit",
+    "non-profit",
+    "charity",
+    "donate",
+    "donation",
+    "foundation",
+    "volunteer*"
+   ]
+  },
+  "event": {
+   "label": "an event, class or webinar with a date",
+   "words": [
+    "event",
+    "webinar",
+    "workshop",
+    "conference",
+    "festival",
+    "concert",
+    "tickets"
+   ]
+  }
+ },
+ "careful_kinds": {
+  "health": "health",
+  "legal": "legal",
+  "money": "money",
+  "housing": "housing"
+ },
+ "needs": {
+  "product-photos": {
+   "label": "2 or more clean photos of the real product",
+   "ask": "Do you have 2 to 4 clean photos of the product from different angles?"
+  },
+  "talking-clip": {
+   "label": "the owner or a team member on camera (phone is fine)",
+   "ask": "Will the owner or someone on the team talk to a phone camera for 20 seconds?"
+  },
+  "work-clips": {
+   "label": "4 or more phone clips of a real job",
+   "ask": "Can someone film 4 short phone clips of a real job this week?"
+  },
+  "customer-proof": {
+   "label": "a real customer's clip or exact words",
+   "ask": "Do you have a real customer's video or written review?"
+  },
+  "customer-permission": {
+   "label": "that customer's written OK to be in an ad",
+   "ask": "Did that customer agree in writing to be in an ad?"
+  },
+  "before-after-pair": {
+   "label": "a real before and after pair of the same job",
+   "ask": "Do you have real before and after photos of the same job, with permission?"
+  },
+  "screen-recording": {
+   "label": "a screen recording of the real app, with sample data",
+   "ask": "Can you record the app doing one job, with sample data?"
+  }
+ },
+ "film_price_floor": 150,
+ "types": {
+  "talking-presenter": {
+   "name": "Talking presenter",
+   "format": "ugc-presenter",
+   "route": "presenter",
+   "ai_seconds": 12,
+   "stills": 1,
+   "fit": {
+    "ecommerce": 6,
+    "local-service": 4,
+    "restaurant": 2,
+    "health": 0,
+    "legal": 0,
+    "money": 0,
+    "housing": 0,
+    "app": 6,
+    "course": 5,
+    "nonprofit": 0,
+    "event": 3
+   },
+   "needs": [],
+   "why": "A person explains one problem and one answer, and no one from the business wants to be on camera.",
+   "backup": "founder-team",
+   "ai_person": true,
+   "audience": {
+    "new": 1,
+    "knows-us": 0
+   },
+   "backup_tool": "The same still and voice with presenter_backup"
+  },
+  "product-in-hand": {
+   "name": "Product in hand",
+   "format": "product-in-hand",
+   "route": "clip_ref",
+   "ai_seconds": 8,
+   "stills": 3,
+   "fit": {
+    "ecommerce": 8,
+    "local-service": 0,
+    "restaurant": 4,
+    "health": 0,
+    "legal": 0,
+    "money": 0,
+    "housing": 0,
+    "app": 0,
+    "course": 0,
+    "nonprofit": 0,
+    "event": 0
+   },
+   "needs": [
+    "product-photos"
+   ],
+   "why": "People buy this after they see how it looks and works in a real hand.",
+   "backup": "product-demo",
+   "ai_person": false,
+   "audience": {
+    "new": 2,
+    "knows-us": 0
+   }
+  },
+  "product-demo": {
+   "name": "Product demo",
+   "format": "product-demo",
+   "route": "clip_ref",
+   "ai_seconds": 4,
+   "stills": 4,
+   "fit": {
+    "ecommerce": 7,
+    "local-service": 0,
+    "restaurant": 2,
+    "health": 0,
+    "legal": 0,
+    "money": 0,
+    "housing": 0,
+    "app": 0,
+    "course": 0,
+    "nonprofit": 0,
+    "event": 0
+   },
+   "needs": [
+    "product-photos"
+   ],
+   "why": "The product does something you can see, so the ad shows it working.",
+   "backup": "motion-graphics",
+   "ai_person": false,
+   "audience": {
+    "new": 1,
+    "knows-us": 1
+   }
+  },
+  "product-film": {
+   "name": "High-end product film",
+   "format": "product-film",
+   "route": "clip_final",
+   "ai_seconds": 8,
+   "stills": 3,
+   "fit": {
+    "ecommerce": 3,
+    "local-service": 0,
+    "restaurant": 0,
+    "health": 0,
+    "legal": 0,
+    "money": 0,
+    "housing": 0,
+    "app": 0,
+    "course": 0,
+    "nonprofit": 0,
+    "event": 0
+   },
+   "needs": [
+    "product-photos"
+   ],
+   "why": "The price is high and the look sells it, so one beautiful shot is worth paying for.",
+   "backup": "product-in-hand",
+   "ai_person": false,
+   "audience": {
+    "new": 0,
+    "knows-us": 1
+   }
+  },
+  "problem-fix": {
+   "name": "Problem then fix",
+   "format": "problem-fix",
+   "route": "clip",
+   "ai_seconds": 8,
+   "stills": 4,
+   "fit": {
+    "ecommerce": 6,
+    "local-service": 5,
+    "restaurant": 2,
+    "health": 2,
+    "legal": 2,
+    "money": 2,
+    "housing": 2,
+    "app": 5,
+    "course": 6,
+    "nonprofit": 2,
+    "event": 1
+   },
+   "needs": [],
+   "why": "The buyer already feels this problem, so the ad opens on it and shows the way out.",
+   "backup": "how-it-works",
+   "ai_person": false,
+   "audience": {
+    "new": 2,
+    "knows-us": 0
+   }
+  },
+  "founder-team": {
+   "name": "Founder or team talking",
+   "format": "founder-talk",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 0,
+   "fit": {
+    "ecommerce": 5,
+    "local-service": 8,
+    "restaurant": 6,
+    "health": 9,
+    "legal": 9,
+    "money": 9,
+    "housing": 8,
+    "app": 5,
+    "course": 9,
+    "nonprofit": 8,
+    "event": 6
+   },
+   "needs": [
+    "talking-clip"
+   ],
+   "why": "Buyers here pick a person they trust. The real owner on a phone beats any AI person.",
+   "backup": "how-it-works",
+   "ai_person": false,
+   "audience": {
+    "new": 2,
+    "knows-us": 2
+   }
+  },
+  "service-walkthrough": {
+   "name": "Service walkthrough",
+   "format": "service-walkthrough",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 0,
+   "fit": {
+    "ecommerce": 0,
+    "local-service": 10,
+    "restaurant": 9,
+    "health": 6,
+    "legal": 0,
+    "money": 0,
+    "housing": 7,
+    "app": 0,
+    "course": 3,
+    "nonprofit": 8,
+    "event": 8
+   },
+   "needs": [
+    "work-clips"
+   ],
+   "why": "The real job on film is the proof, and a phone is enough.",
+   "backup": "how-it-works",
+   "ai_person": false,
+   "audience": {
+    "new": 2,
+    "knows-us": 1
+   }
+  },
+  "real-customer": {
+   "name": "Real customer",
+   "format": "real-customer",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 0,
+   "fit": {
+    "ecommerce": 8,
+    "local-service": 9,
+    "restaurant": 7,
+    "health": 5,
+    "legal": 3,
+    "money": 3,
+    "housing": 7,
+    "app": 8,
+    "course": 10,
+    "nonprofit": 7,
+    "event": 7
+   },
+   "needs": [
+    "customer-proof",
+    "customer-permission"
+   ],
+   "why": "A real person who got the result is the strongest proof there is.",
+   "backup": "founder-team",
+   "ai_person": false,
+   "audience": {
+    "new": 0,
+    "knows-us": 3
+   }
+  },
+  "before-after": {
+   "name": "Before and after",
+   "format": "before-after",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 0,
+   "fit": {
+    "ecommerce": 4,
+    "local-service": 12,
+    "restaurant": 0,
+    "health": 0,
+    "legal": 0,
+    "money": 0,
+    "housing": 6,
+    "app": 0,
+    "course": 0,
+    "nonprofit": 3,
+    "event": 0
+   },
+   "needs": [
+    "before-after-pair"
+   ],
+   "why": "The change can be seen in two real pictures.",
+   "backup": "service-walkthrough",
+   "ai_person": false,
+   "audience": {
+    "new": 1,
+    "knows-us": 1
+   }
+  },
+  "app-demo": {
+   "name": "App or screen demo",
+   "format": "app-demo",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 0,
+   "fit": {
+    "ecommerce": 0,
+    "local-service": 0,
+    "restaurant": 0,
+    "health": 0,
+    "legal": 0,
+    "money": 0,
+    "housing": 0,
+    "app": 11,
+    "course": 6,
+    "nonprofit": 0,
+    "event": 0
+   },
+   "needs": [
+    "screen-recording"
+   ],
+   "why": "The fastest way to sell software is to show it do one job.",
+   "backup": "motion-graphics",
+   "ai_person": false,
+   "audience": {
+    "new": 1,
+    "knows-us": 2
+   }
+  },
+  "how-it-works": {
+   "name": "How it works",
+   "format": "how-it-works",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 4,
+   "fit": {
+    "ecommerce": 3,
+    "local-service": 5,
+    "restaurant": 2,
+    "health": 6,
+    "legal": 7,
+    "money": 7,
+    "housing": 5,
+    "app": 5,
+    "course": 5,
+    "nonprofit": 6,
+    "event": 4
+   },
+   "needs": [],
+   "why": "Buyers are unsure what happens next, so the ad walks through the steps.",
+   "backup": "motion-graphics",
+   "ai_person": false,
+   "audience": {
+    "new": 0,
+    "knows-us": 1
+   }
+  },
+  "motion-graphics": {
+   "name": "Offer in motion graphics",
+   "format": "text-motion",
+   "route": null,
+   "ai_seconds": 0,
+   "stills": 0,
+   "fit": {
+    "ecommerce": 4,
+    "local-service": 4,
+    "restaurant": 5,
+    "health": 5,
+    "legal": 5,
+    "money": 5,
+    "housing": 5,
+    "app": 5,
+    "course": 5,
+    "nonprofit": 5,
+    "event": 7
+   },
+   "needs": [],
+   "why": "The offer, date or fact is the news, so big moving words carry it. No AI picture is needed.",
+   "backup": "static-ad",
+   "ai_person": false,
+   "audience": {
+    "new": 0,
+    "knows-us": 3
+   },
+   "format_with_deadline": "offer"
+  }
+ }
+}

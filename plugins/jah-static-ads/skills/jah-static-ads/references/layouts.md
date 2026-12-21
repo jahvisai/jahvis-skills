@@ -32,7 +32,7 @@ Layouts (a style in `styles.md` picks one):
 - **founder:** a real photo of a real person, a name card (`person_name`, `person_role`). Needs their written OK.
 - **beforeafter:** two real photos side by side. Needs the `before_after` block, a written OK and a policy check. Never made with AI.
 
-`ad` block: `primary_texts[]` (first one 125 characters or less, Instagram cuts after that), `headlines[]` (27 characters or less), `descriptions[]`, `cta` (a Meta button name such as `LEARN_MORE`, `SIGN_UP`, `LEARN_MORE`, `CONTACT_US`, `GET_QUOTE`, `APPLY_NOW`).
+`ad` block: `primary_texts[]` (first one 125 characters or less, Instagram cuts after that), `headlines[]` (27 characters or less), `descriptions[]`, `cta` (a Meta button name such as `LEARN_MORE`, `SIGN_UP`, `CONTACT_US`, `GET_QUOTE`, `APPLY_NOW`).
 
 Needs-the-box layouts (`editorial`, `typeled`, `callout`) and any AI product picture: run `ads.py box` first. Text that touches the box fails the render.
 

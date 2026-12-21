@@ -1,0 +1,22 @@
+{
+  "ideas": [
+    {
+      "id": "same-day-photos",
+      "name": "See your roof today",
+      "status": "approved",
+      "format": "video",
+      "hook": "When did you last see your own roof?",
+      "main_point": "We inspect it for free and send you the photos the same day.",
+      "copy": {
+        "primary_texts": [
+          "We inspect it for free and send you the photos the same day."
+        ],
+        "headlines": [
+          "See your roof today"
+        ],
+        "descriptions": [],
+        "cta": "LEARN_MORE"
+      }
+    }
+  ]
+}

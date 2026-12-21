@@ -1,6 +1,10 @@
 // Lead handler core. No Vercel or Meta code is imported here, so tests can pass in fakes.
 // Order is the rule: 1) save the lead, 2) only then tell the CRM and Meta. If step 1 fails, nothing else happens.
 import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// One list of event names for the page builder and this function: lib/events.json.
+export const EVENTS = JSON.parse(readFileSync(new URL('./events.json', import.meta.url), 'utf8'));
 
 export const GRAPH_VERSION = 'v27.0'; // from Meta's Conversions API page, 2026-12-19. Change it here when Meta moves on.
 
@@ -72,11 +76,41 @@ export function evalRoute(routing, answers) {
   return def;
 }
 
+// ---- Which Meta event, and its value. The SERVER decides both. The browser only repeats what the server says. ----
+// routing.event = { name, currency, amount_field, amounts: {"25": 25}, other_value, custom: {field, min, max}, value, amount_param }
+// A value is never read from the browser. It must be a fixed number from routing.json, one of the listed amounts, or a custom amount inside min and max.
+export function resolveEvent(routing, answers) {
+  const cfg = (routing && routing.event) || {};
+  const name = EVENTS.on_save.includes(cfg.name) && !cfg.browser_only ? cfg.name : EVENTS.default; // a saved form never reports Purchase or Donate, or an event that belongs to a tap
+  const out = { ok: true, name, value: null, currency: null };
+  let value = null;
+  if (cfg.amount_field) {
+    const raw = answers[cfg.amount_field];
+    if (cfg.amounts && Object.prototype.hasOwnProperty.call(cfg.amounts, raw)) value = Number(cfg.amounts[raw]);
+    else if (cfg.other_value !== undefined && raw === cfg.other_value && cfg.custom) {
+      const t = String(answers[cfg.custom.field] ?? '').trim().replace(/^\$/, '');
+      const n = /^\d{1,6}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+      if (!(n >= cfg.custom.min && n <= cfg.custom.max)) return { ok: false, error: 'amount_invalid' };
+      value = n;
+    } else return { ok: false, error: 'amount_invalid' };
+  } else if (typeof cfg.value === 'number' && cfg.value >= 0) value = cfg.value;
+  if (value !== null) {
+    out.value = Math.round(value * 100) / 100;
+    out.currency = /^[A-Z]{3}$/.test(cfg.currency || '') ? cfg.currency : 'USD';
+  }
+  return out;
+}
+
+export function withAmount(redirect, cfg, value) {
+  if (!cfg || !cfg.amount_param || value === null || !/^https:\/\//.test(redirect)) return redirect;
+  return redirect + (redirect.includes('?') ? '&' : '?') + encodeURIComponent(cfg.amount_param) + '=' + encodeURIComponent(String(value));
+}
+
 const INBOX = (name) => (name ? '_' + String(name).toUpperCase().replace(/[^A-Z0-9]/g, '_') : '');
 
 export function noticeText(record, route) {
   const l = record.lead;
-  const lines = [`New lead: ${l.name}`, `Phone: ${l.phone || '(none)'}`, `Email: ${l.email}`, `Route: ${route.name}`];
+  const lines = [`New lead: ${l.name}`, `Phone: ${l.phone || '(none)'}`, `Email: ${l.email}`, `OK to text: ${record.sms_consent && record.sms_consent.given ? 'yes' : 'no'}`, `Route: ${route.name}`];
   for (const [k, v] of Object.entries(record.answers || {})) lines.push(`${k}: ${Array.isArray(v) ? v.join(', ') : v}`);
   lines.push(`Source: ${record.utm_source || '-'} / ${record.utm_campaign || '-'} / ${record.utm_content || '-'}`);
   return lines.join('\n');
@@ -159,6 +193,9 @@ export function createHandler(deps) {
 
     const answers = cleanAnswers(body.answers, routing);
     const route = evalRoute(routing, answers);
+    const ev = resolveEvent(routing, answers);
+    if (!ev.ok) return json(400, { ok: false, error: ev.error }); // bad amount: nothing saved, nothing sent
+    const redirect = withAmount(route.redirect, routing.event, ev.value);
     const eventId = EVENT_ID.test(String(body.event_id || '')) ? String(body.event_id) : crypto.randomUUID();
     const testCode = (env.META_TEST_EVENT_CODE || '').trim();
     const testMode = testCode.length > 0;
@@ -172,6 +209,13 @@ export function createHandler(deps) {
       lead: { name, email, phone },
       answers, route: route.name,
       consent: { given: true, text: clip(body.consent_text, 500) },
+      // Text messages: a separate, optional box. Given only if it was ticked AND a phone number came with it. The exact wording and the time are saved.
+      sms_consent: {
+        given: body.sms_consent === true && normPhone(phone, env.DEFAULT_COUNTRY_CODE ?? '1').length >= 8,
+        text: clip(body.sms_consent_text, 500), at: created,
+        text_matches_page: routing.sms_consent_text ? clip(body.sms_consent_text, 500) === routing.sms_consent_text : null,
+      },
+      event: { name: ev.name, value: ev.value, currency: ev.currency },
       utm_source: clip(body.utm_source, 200), utm_medium: clip(body.utm_medium, 200), utm_campaign: clip(body.utm_campaign, 200),
       utm_term: clip(body.utm_term, 200), utm_content: clip(body.utm_content, 200),
       fbclid, fbc, fbp,
@@ -185,7 +229,7 @@ export function createHandler(deps) {
       await put(path, JSON.stringify(record, null, 2), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
     } catch (err) {
       if (/already exists|exists/i.test(String(err && err.message))) {
-        return json(200, { ok: true, event_id: eventId, duplicate: true, redirect: route.redirect, fire_lead: false }); // double click: already saved and already sent
+        return json(200, { ok: true, event_id: eventId, duplicate: true, redirect, fire_lead: false, event_name: ev.name }); // double click: already saved and already sent
       }
       log('save_failed', String(err && err.message));
       return json(500, { ok: false, error: 'save_failed' });
@@ -206,13 +250,14 @@ export function createHandler(deps) {
     // 3) Conversions API Lead event, same event_id as the page's pixel.
     if (route.lead_event !== false && env.META_PIXEL_ID && env.META_CAPI_TOKEN) {
       const event = {
-        event_name: 'Lead',
+        event_name: ev.name, // the same name the browser is told to use
         event_time: Math.floor(t / 1000),
         event_id: eventId,
         action_source: 'website',
         event_source_url: record.page_url || undefined,
         user_data: buildUserData({ lead: record.lead, ip, userAgent, fbc, fbp }, env.DEFAULT_COUNTRY_CODE ?? '1'),
       };
+      if (ev.value !== null) event.custom_data = { value: ev.value, currency: ev.currency };
       const payload = { data: [event], access_token: env.META_CAPI_TOKEN }; // the key goes in the body, never in the web address
       if (testMode) payload.test_event_code = testCode; // beside `data`, only in test mode
       try {
@@ -236,6 +281,6 @@ export function createHandler(deps) {
     } catch (err) {
       log('status_save_failed', String(err && err.message));
     }
-    return json(200, { ok: true, event_id: eventId, capi: status.capi, redirect: route.redirect, fire_lead: route.lead_event !== false });
+    return json(200, { ok: true, event_id: eventId, capi: status.capi, redirect, fire_lead: route.lead_event !== false, event_name: ev.name, value: ev.value, currency: ev.currency });
   };
 }

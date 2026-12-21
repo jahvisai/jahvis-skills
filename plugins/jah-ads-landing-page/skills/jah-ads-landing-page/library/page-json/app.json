@@ -1,0 +1,42 @@
+{
+  "template": "app",
+  "style": "a",
+  "sample": true,
+  "meta": {"title": "Pocketbook: a calm way to plan the month", "description": "Sample page for a made-up budgeting app."},
+  "brand": {"name": "Pocketbook", "phone": "", "privacy_url": "https://example.com/privacy", "address": ""},
+  "sticky": {"mode": "cta", "label": "Join the waitlist"},
+  "flow": {
+    "layout": "inline",
+    "steps": [],
+    "contact": {
+      "title": "Where should we send your invite?",
+      "submit": "Join the waitlist",
+      "fields": {"name": "required", "email": "required"},
+      "consent": "I agree that Pocketbook may email me about my invite.",
+      "note": "No bank login. We email you once when your spot opens."}
+  },
+  "thank_you": {"default": {"headline": "You are on the list", "text": "We will email you when your spot opens.", "steps": ["Check your email for a note from us.", "Add us to your contacts so the invite does not go to spam."]}},
+  "sections": [
+    {"c": "hero.phone", "eyebrow": "For iPhone and Android", "headline": "Know what is left to spend *this month*",
+     "sub": "Pocketbook turns your bills and paydays into one short list. No bank login, no charts to decode.",
+     "form_title": "Get early access",
+     "stores": [{"label": "App Store (sample link)", "url": "https://apps.example.com/ios"}, {"label": "Google Play (sample link)", "url": "https://apps.example.com/android"}],
+     "mock": {"title": "This month", "alt": "A phone showing a month of spending as bars, three spending lines and an Add a bill button",
+              "bars": [38, 62, 48, 80, 58, 90], "rows": [["Groceries", "$412"], ["Rent", "$1,350"], ["Savings", "$250"]], "button": "Add a bill"},
+     "proof_line": "Sample page: the app and its numbers are made up."},
+    {"c": "ticker", "items": ["iPhone and Android", "Free while we are in early access", "You type in your own numbers"]},
+    {"c": "screens", "title": "Three screens, no manual",
+     "items": [
+       {"t": "See the month", "d": "Bars show what is spent and what is left.", "ui": {"title": "This month", "alt": "A phone showing monthly bars", "bars": [30, 55, 45, 70, 60], "rows": [["Left to spend", "$640"], ["Bills due", "3"]]}},
+       {"t": "Add a bill in two taps", "d": "Name, amount, day. That is the whole form.", "ui": {"title": "New bill", "alt": "A phone showing a new bill form", "rows": [["Name", "Electric"], ["Amount", "$88"], ["Day", "14th"]], "button": "Save"}},
+       {"t": "Share with a partner", "d": "Both of you see the same list.", "ui": {"title": "Shared", "alt": "A phone showing a shared list", "rows": [["Sam", "$210"], ["Jo", "$185"], ["Together", "$395"]]}}]},
+    {"c": "steps", "title": "How the waitlist works",
+     "items": [{"t": "Join with your email", "d": "Takes ten seconds."}, {"t": "We invite people in small groups", "d": "So we can answer every question."}, {"t": "Your spot opens", "d": "We email you a link to install."}]},
+    {"c": "faq", "title": "Before you join",
+     "items": [
+       {"q": "Does it cost anything?", "a": "Early access is free. We will tell you the price before you pay anything (sample answer)."},
+       {"q": "Does it connect to my bank?", "a": "No. You type in your own numbers, so no bank login is needed."},
+       {"q": "When does it launch?", "a": "Invites start in small groups. We email you when yours is ready (sample answer)."}]},
+    {"c": "cta", "headline": "Join the waitlist", "sub": "One email when your spot opens. Nothing else.", "label": "Join the waitlist", "call": false}
+  ]
+}

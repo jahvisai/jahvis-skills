@@ -1,0 +1,67 @@
+{
+  "template": "donate",
+  "style": "a",
+  "sample": true,
+  "meta": {"title": "Give to Riverside Community Pantry", "description": "Sample page for a made-up food pantry."},
+  "brand": {"name": "Riverside Community Pantry", "phone": "(555) 010-0177", "privacy_url": "https://example.com/privacy", "address": "40 Mill Street, Riverside"},
+  "sticky": {"mode": "cta", "label": "Choose a gift"},
+  "event": {"amount_param": "amount"},
+  "flow": {
+    "layout": "steps",
+    "steps": [
+      {"id": "amount", "type": "choice", "q": "Choose a gift amount", "error": "Please choose an amount.",
+       "options": [
+         {"v": "25", "l": "$25", "sub": "One grocery bag"},
+         {"v": "50", "l": "$50", "sub": "Two bags and a produce box"},
+         {"v": "100", "l": "$100", "sub": "A week for a family"},
+         {"v": "250", "l": "$250", "sub": "A month of deliveries"},
+         {"v": "other", "l": "Other", "sub": "Pick your own amount"}]},
+      {"id": "amount_other", "type": "text", "q": "Your gift amount in dollars", "placeholder": "40", "inputmode": "decimal",
+       "show_if": {"q": "amount", "eq": "other"}, "error": "Please type an amount from 5 to 5000."},
+      {"id": "frequency", "type": "choice", "q": "How often?", "error": "Please choose one.",
+       "options": [{"v": "once", "l": "Just once"}, {"v": "monthly", "l": "Every month", "sub": "You can stop any time on the donation page"}]}
+    ],
+    "contact": {
+      "title": "Where should we send your receipt?",
+      "submit": "Continue to the donation page",
+      "fields": {"name": "required", "email": "required"},
+      "consent": "I agree that Riverside Community Pantry may email me my receipt and news about its work.",
+      "note": "You finish your gift on our donation page. This page never takes card details."}
+  },
+  "routing": {
+    "default": {"redirect": "https://donate.example.org/give"},
+    "rules": [{"name": "monthly", "if": [{"q": "frequency", "eq": "monthly"}], "route": {"redirect": "https://donate.example.org/give-monthly"}}]
+  },
+  "thank_you": {"default": {"headline": "Thank you for starting a gift", "text": "Next, finish your gift on the donation page. If you did not get there, use the link in your receipt email.", "steps": []}},
+  "sections": [
+    {"c": "hero.donate", "eyebrow": "Riverside Community Pantry", "headline": "A $25 gift fills a grocery bag for a *neighbor*",
+     "sub": "We pack and deliver food to families in Riverside every week. Pick a gift and see exactly where it goes.",
+     "form_title": "Choose a gift",
+     "bullets": ["Finish on our donation page", "A receipt is emailed to you", "See the numbers below before you give"],
+     "proof_line": "Sample page: the organization and its numbers are made up."},
+    {"c": "funds", "title": "Where each dollar goes", "lede": "These are the shares from last year's annual report.",
+     "items": [
+       {"l": "Food", "pct": 72, "d": "Groceries and produce bought or collected for families."},
+       {"l": "Storage and delivery", "pct": 14, "d": "The cold room, the van and the fuel."},
+       {"l": "Running the pantry", "pct": 9, "d": "Insurance, rent and one part-time coordinator."},
+       {"l": "Fundraising", "pct": 5, "d": "Mailing receipts and this page."}],
+     "source": "made-up sample figures, not a real report"},
+    {"c": "gifts", "title": "What a gift does",
+     "items": [
+       {"a": "$25", "d": "Fills one grocery bag for a family of four (sample figure)."},
+       {"a": "$100", "d": "Covers a week of food for one family (sample figure)."},
+       {"a": "$250", "d": "Pays for a month of home deliveries to people who cannot travel (sample figure)."}],
+     "source": "made-up sample figures"},
+    {"c": "proof.stats", "title": "Last year in four numbers",
+     "items": [{"n": "41,000", "l": "bags packed (sample)"}, {"n": "620", "l": "families each month (sample)"}, {"n": "58", "l": "volunteers (sample)"}, {"n": "0", "l": "card numbers kept by us"}],
+     "note": "Sample numbers for a made-up organization."},
+    {"c": "steps", "title": "How giving works",
+     "items": [{"t": "Choose a gift", "d": "Pick an amount and how often."}, {"t": "Tell us where to send the receipt", "d": "Your name and email, nothing else."}, {"t": "Finish on the donation page", "d": "Card details go only to the payment company."}]},
+    {"c": "faq", "title": "Questions people ask",
+     "items": [
+       {"q": "Do you see my card number?", "a": "No. You finish on the donation page, which belongs to the payment company. We never see or keep card details."},
+       {"q": "Is my gift tax-deductible?", "a": "Ask your tax adviser. We email a receipt with our registration details (sample answer)."},
+       {"q": "Can I stop a monthly gift?", "a": "Yes, on the donation page, any time."}]},
+    {"c": "cta", "headline": "Give a gift today", "sub": "Most gifts take about a minute.", "label": "Choose a gift", "call": false}
+  ]
+}

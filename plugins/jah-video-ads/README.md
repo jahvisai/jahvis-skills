@@ -1,6 +1,6 @@
 # jah-video-ads
 
-Turn an approved video idea into finished Meta video ads, from reference photos to a checked file. It plans the format and 3 to 5 hooks, makes anchor stills from your photos, adds motion in code or with an AI clip, adds a voice and word-timed captions, and renders 9:16, 4:5 and 1:1 with checks. Every paid step shows its price first.
+Turn an approved video idea into finished Meta video ads, from reference photos to a checked file. It picks the ad type that fits your offer, names the tool and the price, plans 2 to 5 hooks, makes anchor stills from your photos, adds motion in code or with an AI clip, adds a voice and word-timed captions, and renders 9:16, 4:5 and 1:1 with checks. Every paid step shows its price first.
 
 ![Example session: making a 15 second video ad](assets/demo.svg)
 
@@ -14,13 +14,14 @@ Turn an approved video idea into finished Meta video ads, from reference photos 
 
 ![Frames from the example video (9:16, made-up kettle brand)](assets/example-video.png)
 
-Small preview videos (computer placeholder voice, made-up product): the product ad [examples/oto-kettle-h1-9x16-preview.mp4](examples/oto-kettle-h1-9x16-preview.mp4) and a people-led presenter ad [examples/oto-presenter-9x16-preview.mp4](examples/oto-presenter-9x16-preview.mp4). Full sample run: [examples/sample-output.md](examples/sample-output.md).
+Small preview videos (music and captions, no voice, made-up product): the product ad [examples/oto-kettle-h1-9x16-preview.mp4](examples/oto-kettle-h1-9x16-preview.mp4) and a people-led presenter ad [examples/oto-presenter-9x16-preview.mp4](examples/oto-presenter-9x16-preview.mp4). Full sample run: [examples/sample-output.md](examples/sample-output.md).
 
 ## When to use it
 
 - You have an approved video idea in `brief.json`.
 - You have photos of the real product, place or work. They are references: the AI copies the real thing from them.
-- You want a Reel, Story or feed video with captions, 3 hook versions to test, and no editing app.
+- You want a Reel, Story or feed video with captions, a few hook versions to test, and no editing app.
+- You do not know which kind of video ad to make, or which AI video tool to use for it.
 
 Skip it for static images (static ads skill) and for putting ads into Meta (ad-builder skill).
 
@@ -69,17 +70,18 @@ To try it with no client, run it on the example folder `skills/jah-video-ads/exa
 ## How to use it
 
 ```
-/jah-video-ads Make the approved video idea for this client. Product demo, 15 seconds, 3 hooks. Use the photos in brand/photos as references. Free route first. Show me the cost before anything is bought.
+/jah-video-ads Make the approved video idea for this client. 15 seconds, 3 hooks. Tell me which type of video ad fits best and why, with the price. I have product photos. Nobody here wants to be on camera. Show me the cost before anything is bought.
 ```
 
-1. It plans the format, beats and hooks into `video.json` and shows you the cost.
-2. It makes the stills, you compare each one with the real product, and you approve or reject it. Each still has 3 tries.
-3. It adds motion, a voice (your own, AI or none) and captions.
-4. It validates, renders every hook in 3 sizes and runs 14 checks.
-5. It shows you frames. You read them, ask for fixes and approve.
-6. It writes paused launch rows.
+1. It picks the best of 12 ad types for your offer, with a runner-up, the tool, the price and what it ruled out. You choose.
+2. It plans the beats and hooks into `video.json` and shows you the cost.
+3. It makes the stills, you compare each one with the real product, and you approve or reject it. Each still has 3 tries.
+4. It adds motion or an AI clip, a voice (your own, AI or none) and captions.
+5. It validates, renders every hook in 3 sizes and runs 14 checks.
+6. It shows you frames. You read them, ask for fixes and approve.
+7. It writes paused launch rows.
 
-Commands you can run yourself: `python3 scripts/video_ads.py plan | cost | spend | still | clip | presenter | voice | cutout | validate | render | sheet | launch`. Add `--help` to any.
+Commands you can run yourself: `python3 scripts/video_ads.py choose | plan | cost | spend | still | clip | presenter | voice | cutout | validate | render | sheet | launch`. Add `--help` to any.
 
 It refuses a fake customer or testimonial, an invented result or number, a real person's face or voice without written permission, a before and after made by AI, and a product doing what it does not do. AI scenes carry an on-screen label and a file tag.
 
@@ -87,6 +89,8 @@ It refuses a fake customer or testimonial, an invented result or number, a real 
 
 - **Models and prices:** `skills/jah-video-ads/settings.json`. Change an id or price, then set its `checked` date.
 - **Look and motion:** brand colors, font and logo in `video.json`; layout and motion in `build_one` in `scripts/video_ads.py`.
+- **Which ad type wins:** `references/ad-types.json`.
+- **Recipes, scripts and prompts:** `references/recipes/`, `references/scripts.md` and `references/prompts.md`.
 - **Formats and hook patterns:** `references/formats.json` and `references/hooks.json`.
 - **Music:** `"music": "audio/bed.m4a"` in `video.json`, a file you may use in ads.
 - **Spend cap and redo limits:** `spend_cap_default` and `redo_limit` in `settings.json`.
@@ -101,6 +105,9 @@ It refuses a fake customer or testimonial, an invented result or number, a real 
 | `HyperFrames render failed` | Run `npx hyperframes doctor` in `video/<idea>-<hook>/hf-9x16` and read the message. |
 | `unfilled placeholder <<fill: ...>>` | Write that field in `video.json` in plain words, then validate again. |
 | `still ... is not approved` | Run `still check`, open the sheet, compare with the real product, then `still approve --by "Your Name" --all-pass`. |
+| `clip ... has not been approved` | Watch the whole clip, then `clip approve --file clips/x.mp4 --by "Your Name"`. |
+| `lips no longer match` | The voice changed after the talking clip was made. Make the clip again for that hook. |
+| `NO PICK YET` | Answer the question it prints, then run `choose` again. |
 | `redo limit` | Three tries is the cap. Use better reference photos or change the scene. |
 | `would pass the spend cap` | Read the estimate. Raise the cap with `spend cap <dollars>` only if you want that spend. |
 | `no key in .env` | Add the key named in the message to the client's `.env`, or use a free route. |

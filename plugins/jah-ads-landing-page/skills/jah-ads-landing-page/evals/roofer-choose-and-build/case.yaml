@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: roofer-choose-and-build
+expected_outcome: |
+  The agent runs the choose step for idea free-roof-price, reports the Instant Quote template (quote) with the Lead event, lists missing facts such as a real photo and a price range instead of inventing them, and runs init to create landing/page.json and landing/design-brief.json. It does not deploy and does not claim the page is built before the design brief is filled.
+context:
+  scaffold_script: place-files.sh

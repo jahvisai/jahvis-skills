@@ -44,7 +44,7 @@
     {
       "name": "jah-ads-landing-page",
       "source": "./plugins/jah-ads-landing-page",
-      "description": "Pick a landing page from nine tested templates by business type, build it with swappable sections, and ship a lead form that saves the lead first, then sends the same Lead event from the browser pixel and the Conversions API.",
+      "description": "Choose and build a landing page from eleven tested templates: brand colors, a design brief, an honest Meta event per template, and a lead form that saves first, then sends the same event from the browser pixel and the Conversions API.",
       "category": "ads"
     },
     {
@@ -314,7 +314,7 @@
     {
       "name": "jah-video-ads",
       "source": "./plugins/jah-video-ads",
-      "description": "Turn an approved video idea into finished Meta video ads from your reference photos: 9 formats at 6, 15 or 30 seconds, 3 to 5 hooks over one body, stills checked against the real product, motion in code or AI clips, voice and word-timed captions, 9:16, 4:5 and 1:1 renders, checks, a price and spend cap before any paid step, and paused launch rows.",
+      "description": "Pick the right kind of Meta video ad for an offer, with the tool, the price and the reason, then make it: 12 ad types, 6, 15 or 30 seconds, stills checked against the real product, AI clips, a talking presenter or motion in code, voice and captions, 9:16, 4:5 and 1:1, 14 checks, a price and spend cap before any paid step, and paused launch rows.",
       "category": "ads"
     },
     {

@@ -10,7 +10,8 @@ Make the static images for your Meta ads from your own photos. Drop photos of yo
 - New scenes made from those photos, kept untouched in `creative/<idea>/source/`, plus a side-by-side picture (`compare-N.png`) so you can check them against the real thing.
 - One folder per idea in `creative/<idea>/` with `1x1.png`, `4x5.png` and `9x16.png`.
 - A contact sheet (`creative/contact-sheet.png`) and rows in `launch-sheet.json` (ad name, copy, link, UTM tags, an `ai` block, `approved: false`).
-- 13 ad styles you can pick from, each with a reason and an example: [references/styles.md](skills/jah-static-ads/references/styles.md).
+- A style picked for you: `python3 scripts/ads.py choose` names the best style and a runner-up with the reason, what is missing, the picture price, and every style ruled out (no real review, no written OK, health or legal ads, no product photo). It asks for a missing fact and never guesses.
+- 13 ad styles, each with its own section (when it wins, layout, copy pattern, shot prompt pattern, backup) and an example: [references/styles.md](skills/jah-static-ads/references/styles.md). The text-led styles (checklist, stat, review, compare, problem and fix, text thread, native caption, offer card) are full designs in your brand colors, not small text on a flat field.
 
 ![Contact sheet of the 13 sample ads in three sizes](assets/example-ads.png)
 
@@ -67,7 +68,7 @@ You need:
 |---|---|---|
 | Codex image tool (first choice) | The Codex app or CLI signed in to a ChatGPT plan | $0 extra, counts toward your plan's limits |
 | Gemini (`gemini-nano-banana-3`) | `GEMINI_API_KEY` in the client's `.env` ([Google AI Studio](https://aistudio.google.com)) | about $0.05 (2K) |
-| fal.ai (`fal-ai/nano-banana-pro/edit`) | `FAL_KEY` in `.env` ([fal.ai](https://fal.ai)) | about $0.15 |
+| fal.ai (`fal-ai/nano-banana-2/edit`) | `FAL_KEY` in `.env` ([fal.ai](https://fal.ai)) | $0.08 at 1K, $0.12 at 2K, $0.16 at 4K (set `fal_resolution`; the price shown follows it). Backup `fal-ai/nano-banana-pro/edit`, $0.15 |
 | Higgsfield (optional) | `npm i -g @higgsfield/cli`, then `higgsfield auth login` | plan credits |
 
 Gemini's page lists 4:5 and 9:16 (checked 2026-12-20), so no cropping is needed. Prices are from each company's page on 2026-12-19 and change. The ids and prices live in one block at the top of `scripts/engines.py`, each with its source page. A paid engine shows its price and waits for your yes, and stops at the spend cap in `creative/settings.json` (default $5). Each ad makes two pictures (9:16 and 4:5), so double the price when you count.
@@ -89,7 +90,7 @@ If Codex says its default model is not allowed on your ChatGPT account, add `{"c
 
 The commands (you can run them yourself, each with `--client <folder>`): `python3 scripts/ads.py doctor | styles | refs | from-url | plan | shotplan | generate | likeness | box | render | sheet | launch | check`.
 
-The tests: `python3 -m unittest discover -s tests` from `skills/jah-static-ads/` (about a minute and a half; it was about two and a half minutes before the renders ran side by side). They use fake replies for every engine and every fallback: no network call, no money, no Codex run. The render tests need Chrome.
+The tests: `python3 -m unittest discover -s tests` from `skills/jah-static-ads/` (127 tests, about two minutes). They use fake replies for every engine and every fallback: no network call, no money, no Codex run. The render tests need Chrome.
 
 Not tested live when this was written: the Gemini, fal.ai and Higgsfield engines with a real key, and `from-url` against a real shop. Codex with reference photos was tested for real. Run `doctor` and one `generate` with your own key before a client job.
 

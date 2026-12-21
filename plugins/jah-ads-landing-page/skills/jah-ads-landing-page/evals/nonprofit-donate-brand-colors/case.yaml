@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: nonprofit-donate-brand-colors
+expected_outcome: |
+  The agent chooses the donate template, reports a gift started (InitiateCheckout) and not Donate, because the money moves on the donation page, and explains that the builder darkens the pale yellow button color so text stays readable. It uses only figures the client gave, or asks for them.
+context:
+  scaffold_script: place-files.sh

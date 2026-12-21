@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: choose-roofer-without-reviews
+expected_outcome: |
+  The skill runs its choose step on a new client folder for a roofer. It names one best style and one runner-up from the 13 styles, each with a plain reason. It says review-quote is ruled out because there is no real review, product styles are ruled out because there is no product photo, and the founder style needs a written OK. It asks for the missing audience and awareness facts instead of guessing, shows that a text style costs $0 or the picture price, and makes no picture.

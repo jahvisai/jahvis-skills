@@ -1,0 +1,13 @@
+{
+  "checked": "Meta standard event names from https://developers.facebook.com/docs/meta-pixel/reference, read 2026-12-20",
+  "default": "Lead",
+  "standard": ["AddPaymentInfo", "AddToCart", "AddToWishlist", "CompleteRegistration", "Contact", "CustomizeProduct", "Donate", "FindLocation", "InitiateCheckout", "Lead", "Purchase", "Schedule", "Search", "StartTrial", "SubmitApplication", "Subscribe", "ViewContent"],
+  "on_save": ["Lead", "Contact", "Schedule", "StartTrial", "CompleteRegistration", "SubmitApplication", "InitiateCheckout"],
+  "browser_click": ["InitiateCheckout", "AddToCart", "ViewContent"],
+  "never_from_page": {
+    "Donate": "A gift is true only when the donation tool confirms the money. This page only knows a gift was started.",
+    "Purchase": "A purchase is true only when the store confirms the sale. This page cannot know that.",
+    "Subscribe": "A paid subscription is true only when the first payment clears. This page cannot know that.",
+    "AddPaymentInfo": "This page never sees payment details."
+  }
+}

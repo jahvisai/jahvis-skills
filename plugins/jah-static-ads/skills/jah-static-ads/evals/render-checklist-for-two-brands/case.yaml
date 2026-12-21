@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: render-checklist-for-two-brands
+expected_outcome: |
+  The skill plans and renders the checklist ad for the example client in 1x1, 4x5 and 9x16 with every check passing (fit, safe zones, overlap and contrast), builds a contact sheet, and reports its path. No paid or keyed call is made.

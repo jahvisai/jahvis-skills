@@ -1,0 +1,73 @@
+{
+  "id": "donate",
+  "name": "Donate",
+  "visitor_does": "Picks a gift amount, leaves a name and email, then finishes on the donation page",
+  "regulated": false,
+  "event": {
+    "name": "InitiateCheckout",
+    "allowed": [
+      "InitiateCheckout",
+      "Lead"
+    ],
+    "value": "amount",
+    "amount_field": "amount",
+    "other_value": "other",
+    "custom": {
+      "field": "amount_other",
+      "min": 5,
+      "max": 5000
+    },
+    "currency": "USD",
+    "why": "Reported when the donor picks an amount and goes on to the donation page. That is a gift started, not money received. Report Donate from the donation tool, after the money arrives."
+  },
+  "fonts": [
+    {
+      "family": "Source Serif 4",
+      "file": "source-serif-4-latin-wght-normal.woff2",
+      "weight": "200 900"
+    },
+    {
+      "family": "Instrument Sans",
+      "file": "instrument-sans-latin-wght-normal.woff2",
+      "weight": "400 700"
+    }
+  ],
+  "font_head": "\"Source Serif 4\",Georgia,\"Times New Roman\",serif",
+  "font_body": "\"Instrument Sans\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+  "styles": {
+    "a": {
+      "name": "Paper white and teal",
+      "note": "Quiet white page, serif headline, one deep teal button, a bar that shows where the money goes.",
+      "tokens": {
+        "bg": "#f6f8f5",
+        "ink": "#14211f",
+        "muted": "#4a5b57",
+        "accent": "#0e6b66",
+        "accent_ink": "#ffffff",
+        "accent2": "#0e6b66",
+        "surface": "#ffffff",
+        "dark": "#12302d",
+        "dark_ink": "#f1f5f3",
+        "line": "rgba(20,33,31,.16)",
+        "line_strong": "#7d8c88"
+      }
+    },
+    "b": {
+      "name": "Forest and gold",
+      "note": "Deep green page, warm white type, one soft gold button.",
+      "tokens": {
+        "bg": "#13261f",
+        "ink": "#f3efe4",
+        "muted": "#c5cfc8",
+        "accent": "#f0c75e",
+        "accent_ink": "#13261f",
+        "accent2": "#f0c75e",
+        "surface": "#1c332b",
+        "dark": "#0b1813",
+        "dark_ink": "#f3efe4",
+        "line": "rgba(243,239,228,.18)",
+        "line_strong": "#7f9288"
+      }
+    }
+  }
+}

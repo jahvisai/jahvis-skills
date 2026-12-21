@@ -1,0 +1,31 @@
+{
+  "client_key": "lumen-demo",
+  "name": "Fold Lamp (made up)",
+  "offer": {
+    "what": "Fold desk lamp",
+    "price": "$79",
+    "deadline": "",
+    "guarantee": "60 day returns",
+    "proof": [
+      "Folds flat",
+      "3 light levels"
+    ]
+  },
+  "product": "Fold desk lamp, matte black, folding arm",
+  "product_facts": [
+    "folds flat",
+    "3 light levels",
+    "touch switch on the base",
+    "matte black"
+  ],
+  "rules": [],
+  "brand": {
+    "colors": [
+      "#111111",
+      "#F5C542"
+    ],
+    "fonts": [
+      "Inter"
+    ]
+  }
+}

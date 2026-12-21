@@ -1,19 +1,83 @@
 {
-  "id": "consult", "name": "Free Consultation", "visitor_does": "Describes the problem in a short form and asks for a call back",
+  "id": "consult",
+  "name": "Free Consultation",
+  "visitor_does": "Describes the problem in a short form and asks for a call back",
   "regulated": true,
+  "event": {
+    "name": "Lead",
+    "allowed": [
+      "Lead",
+      "Contact",
+      "Schedule"
+    ],
+    "why": "A request to talk is a lead. Use Schedule only if the visitor picks an exact time on this page."
+  },
   "fonts": [
-    {"family": "Source Serif 4", "file": "source-serif-4-latin-wght-normal.woff2", "weight": "200 900"},
-    {"family": "Source Sans 3", "file": "source-sans-3-latin-wght-normal.woff2", "weight": "200 900"}
+    {
+      "family": "Source Serif 4",
+      "file": "source-serif-4-latin-wght-normal.woff2",
+      "weight": "200 900"
+    },
+    {
+      "family": "Source Sans 3",
+      "file": "source-sans-3-latin-wght-normal.woff2",
+      "weight": "200 900"
+    }
   ],
   "font_head": "\"Source Serif 4\",Georgia,\"Times New Roman\",serif",
   "font_body": "\"Source Sans 3\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
-  "contrast": [["ink", "bg"], ["muted", "bg"], ["accent_ink", "accent"], ["accent2", "bg"]],
+  "contrast": [
+    [
+      "ink",
+      "bg"
+    ],
+    [
+      "muted",
+      "bg"
+    ],
+    [
+      "accent_ink",
+      "accent"
+    ],
+    [
+      "accent2",
+      "bg"
+    ]
+  ],
   "styles": {
-    "a": {"name": "Ivory, navy and brass", "note": "Ivory page, navy buttons, brass rules. Intake card with a brass top edge.",
-      "tokens": {"bg": "#fbf8f1", "ink": "#14233f", "muted": "#475468", "accent": "#14233f", "accent_ink": "#ffffff", "accent2": "#8a6a2f",
-                 "surface": "#ffffff", "dark": "#14233f", "dark_ink": "#fbf8f1", "line": "rgba(20,35,63,.18)", "line_strong": "#7a8499"}},
-    "b": {"name": "Deep navy and brass", "note": "Navy page, ivory type, brass buttons. Formal and quiet.",
-      "tokens": {"bg": "#12203a", "ink": "#f6f1e6", "muted": "#c4ccdb", "accent": "#c9a45c", "accent_ink": "#12203a", "accent2": "#d9b872",
-                 "surface": "#1b2e50", "dark": "#0b152a", "dark_ink": "#f6f1e6", "line": "rgba(246,241,230,.2)", "line_strong": "#8794ad"}}
+    "a": {
+      "name": "Ivory, navy and brass",
+      "note": "Ivory page, navy buttons, brass rules. Intake card with a brass top edge.",
+      "tokens": {
+        "bg": "#fbf8f1",
+        "ink": "#14233f",
+        "muted": "#475468",
+        "accent": "#14233f",
+        "accent_ink": "#ffffff",
+        "accent2": "#8a6a2f",
+        "surface": "#ffffff",
+        "dark": "#14233f",
+        "dark_ink": "#fbf8f1",
+        "line": "rgba(20,35,63,.18)",
+        "line_strong": "#7a8499"
+      }
+    },
+    "b": {
+      "name": "Deep navy and brass",
+      "note": "Navy page, ivory type, brass buttons. Formal and quiet.",
+      "tokens": {
+        "bg": "#12203a",
+        "ink": "#f6f1e6",
+        "muted": "#c4ccdb",
+        "accent": "#c9a45c",
+        "accent_ink": "#12203a",
+        "accent2": "#d9b872",
+        "surface": "#1b2e50",
+        "dark": "#0b152a",
+        "dark_ink": "#f6f1e6",
+        "line": "rgba(246,241,230,.2)",
+        "line_strong": "#8794ad"
+      }
+    }
   }
 }

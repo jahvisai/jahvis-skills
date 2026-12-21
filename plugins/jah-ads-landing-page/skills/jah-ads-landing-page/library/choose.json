@@ -1,0 +1,107 @@
+{
+  "about": "Data for scripts/choose.py. Words match the start of a word, lowercase. Change the words here, not in the code.",
+  "business_keywords": {
+    "roofer": ["roof", "shingle", "gutter", "siding", "contractor", "remodel", "handyman", "paving", "deck", "fence"],
+    "hvac": ["hvac", "plumb", "electric", "furnace", "air condition", "heating", "water heater", "drain"],
+    "cleaning": ["clean", "maid", "lawn", "landscap", "mow", "pressure wash", "pest", "junk"],
+    "solar": ["solar", "window", "insulation", "battery"],
+    "dentist": ["dent", "orthodont", "teeth", "braces", "implant"],
+    "medspa": ["med spa", "medspa", "botox", "aesthetic", "laser", "skin", "clinic", "injectable"],
+    "chiro": ["chiropract", "physio", "physical therapy", "massage", "acupunct"],
+    "therapy": ["therap", "counsel", "psycholog", "mental health"],
+    "gym": ["gym", "fitness", "crossfit", "boxing", "personal train"],
+    "yoga": ["yoga", "pilates", "martial", "karate", "jiu", "dance studio"],
+    "coach": ["coach", "mentor", "mastermind"],
+    "course": ["course", "membership", "online program", "cohort", "masterclass"],
+    "mortgage": ["mortgage", "home loan", "refinanc", "lender", "loan"],
+    "accounting": ["accountant", "accounting", "tax", "bookkeep", "cpa"],
+    "insurance": ["insurance", "coverage"],
+    "law": ["law firm", "attorney", "lawyer", "legal", "personal injury"],
+    "realtor": ["realtor", "real estate", "home buyer", "home seller", "listing"],
+    "property": ["property manage", "rental", "landlord", "apartment"],
+    "agency": ["agency", "marketing service", "web design", "seo"],
+    "saas": ["software", "saas", "platform", "dashboard"],
+    "b2b": ["b2b", "wholesale", "manufactur", "logistic", "industrial"],
+    "event": ["event", "conference", "summit", "webinar", "workshop", "meetup"],
+    "restaurant": ["restaurant", "cafe", "pizza", "taco", "diner", "bakery", "catering"],
+    "salon": ["salon", "barber", "hair", "nail", "lash", "brow"],
+    "retail": ["retail", "boutique", "store"],
+    "ecommerce": ["ecommerce", "online store", "dtc"],
+    "subscription": ["subscription", "monthly box"],
+    "auto": ["auto repair", "auto body", "car wash", "detailing", "tire", "mechanic", "dealership"],
+    "education": ["school", "tutor", "academy", "education", "bootcamp"],
+    "nonprofit": ["nonprofit", "non-profit", "charity", "foundation", "fundrais", "donat", "shelter", "food bank"],
+    "mobile-app": ["mobile app", "our app", "the app", "ios", "android", "app store", "google play", "waitlist"]
+  },
+  "goal_words": {
+    "quote": ["quote", "estimate", "how much", "instant price"],
+    "visit": ["appointment", "book", "new patient", "reservation", "schedule a visit", "table for"],
+    "quiz": ["quiz", "assessment", "find your", "which"],
+    "trial": ["free class", "free week", "free session", "trial class", "intro class", "first class free"],
+    "consult": ["consult", "strategy call", "discovery call", "talk to", "case review", "free call", "free review"],
+    "product": ["buy", "shop", "order", "add to cart", "ship"],
+    "saas": ["free trial", "demo", "start trial", "try the tool"],
+    "event": ["webinar", "workshop", "register", "rsvp", "seat", "summit", "conference"],
+    "voucher": ["voucher", "coupon", "deal", "% off", "discount", "bogo", "free appetizer", "happy hour", "redeem"],
+    "donate": ["donat", "give", "gift", "fundrais", "sponsor a", "support our"],
+    "app": ["app store", "google play", "download the app", "waitlist", "early access", "install"]
+  },
+  "skip_signals": [
+    {"id": "messages", "words": ["message", "messenger", "whatsapp", "direct message", "dm", "chat with us"],
+     "instead": "a message ad (Messenger, Instagram or WhatsApp)",
+     "why": "The goal is a conversation. A page adds a step between the ad and the chat."},
+    {"id": "calls", "words": ["phone call", "calls", "call us", "call now", "call ad"],
+     "instead": "a call ad, with the phone number on the ad",
+     "why": "The goal is a phone call. A page adds a step between the ad and the call."},
+    {"id": "instant_form", "words": ["instant form", "lead form", "newsletter", "free guide", "checklist", "ebook", "e-book", "sign up for updates"],
+     "instead": "a Meta instant form (the form opens inside the app)",
+     "why": "The ask is small and the person is on a phone inside the app. An instant form is faster than a page."},
+    {"id": "installs", "words": ["app install", "installs", "get installs"],
+     "instead": "an app install campaign that sends people straight to the store",
+     "why": "The goal is an install. A page in between loses people. Use a page only for a waitlist before launch."}
+  ],
+  "needs": {
+    "all": [
+      {"ask": "The privacy policy web address (Meta ads need a working one).", "any_of": ["privacy_url"]},
+      {"ask": "What exactly the person gets, in one sentence.", "any_of": ["offer.what"]},
+      {"ask": "One real review or number, and where it is from (a review site, a license, a count you can show).", "any_of": ["offer.proof"]}
+    ],
+    "phone": {"ask": "The phone number that is answered during business hours.", "any_of": ["phone"]},
+    "photo": {"ask": "A real photo of the business, its work or its team. The sample photos cannot go on a real page.", "photo": true},
+    "quote": [
+      {"ask": "A typical price range for the most common job, so the page can show one.", "any_of": ["offer.price"]},
+      {"ask": "The area you serve (cities or miles).", "any_of": ["service_area", "address"]}
+    ],
+    "visit": [
+      {"ask": "Opening hours.", "any_of": ["hours"]},
+      {"ask": "The street address.", "any_of": ["address"]}
+    ],
+    "quiz": [{"ask": "What each answer should lead to (a different thank-you page, calendar or inbox).", "any_of": ["routing"]}],
+    "trial": [{"ask": "The class times, and what the free trial includes and where it ends.", "any_of": ["offer.deadline", "hours"]}],
+    "consult": [{"ask": "Who answers the call, and any license or credential you may show.", "any_of": ["credentials", "offer.guarantee"]}],
+    "product": [
+      {"ask": "The store checkout link for this product.", "any_of": ["checkout_url", "website"]},
+      {"ask": "The price and what is in the box.", "any_of": ["offer.price"]}
+    ],
+    "saas": [{"ask": "How long the free trial is and what it includes.", "any_of": ["offer.deadline", "offer.guarantee"]}],
+    "event": [{"ask": "The date, time and place (or the link) of the event.", "any_of": ["event.date", "offer.deadline"]}],
+    "voucher": [
+      {"ask": "The real end date of the deal, if there is one, and what the deal is exactly.", "any_of": ["offer.deadline", "offer.price"]},
+      {"ask": "The street address and hours.", "any_of": ["address", "hours"]}
+    ],
+    "donate": [
+      {"ask": "The donation page web address where the gift is finished (this skill takes no card details).", "any_of": ["donation_url", "checkout_url"]},
+      {"ask": "The legal name and registration number of the organization.", "any_of": ["registration", "legal_name"]},
+      {"ask": "Where the money goes, in percent, and the report it comes from.", "any_of": ["use_of_funds"]}
+    ],
+    "app": [
+      {"ask": "The App Store and Google Play links, or the launch date if there are none yet.", "any_of": ["app.ios_url", "app.android_url", "app.launch"]},
+      {"ask": "What the app does, in one sentence a stranger would understand.", "any_of": ["app.what", "offer.what"]}
+    ],
+    "regulated": {"ask": "The exact disclaimer wording your field requires, and the license numbers you may show.", "any_of": ["disclaimer"]}
+  },
+  "no_page_rules": {
+    "existing_page_key": "existing_page",
+    "about": "client.json may hold existing_page: {url, converts: true}. Only an explicit converts: true stops a new build."
+  }
+}

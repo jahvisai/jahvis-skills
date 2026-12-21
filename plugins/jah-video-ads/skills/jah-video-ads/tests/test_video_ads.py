@@ -96,8 +96,15 @@ class Fake(BaseHTTPRequestHandler):
             return self._send(200, Fake.wav, "audio/wav")
         if self.path.startswith("/v1/text-to-speech/"):
             return self._send(200, Fake.wav, "audio/mpeg")
+        if self.path.startswith("/storage/upload/initiate"):
+            return self._send(200, json.dumps({"upload_url": f"{host}/put/f", "file_url": f"{host}/uploaded/f"}).encode())
         job = "job1"
         self._send(200, json.dumps({"request_id": job, "status_url": f"{host}/status/{job}", "response_url": f"{host}/result/{job}"}).encode())
+
+    def do_PUT(self):
+        n = int(self.headers.get("Content-Length", 0))
+        Fake.calls.append({"path": self.path, "headers": dict(self.headers), "body": self.rfile.read(n)})
+        self._send(200, b"{}")
 
     def do_GET(self):
         host = f"http://127.0.0.1:{self.server.server_port}"
@@ -127,7 +134,7 @@ class Base(unittest.TestCase):
         cls.srv = HTTPServer(("127.0.0.1", 0), Fake)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{cls.srv.server_port}"
-        os.environ.update({"VIDEO_ADS_FAL_BASE": base, "VIDEO_ADS_OPENAI_BASE": base, "VIDEO_ADS_ELEVEN_BASE": base,
+        os.environ.update({"VIDEO_ADS_FAL_BASE": base, "VIDEO_ADS_FAL_STORAGE_BASE": base, "VIDEO_ADS_OPENAI_BASE": base, "VIDEO_ADS_ELEVEN_BASE": base,
                            "VIDEO_ADS_POLL_SECONDS": "0", "VIDEO_ADS_POLLS": "3"})
 
     @classmethod
@@ -144,7 +151,7 @@ class Base(unittest.TestCase):
 class TestFiles(unittest.TestCase):
     def test_settings_are_complete(self):
         st = routes.settings()
-        for role in ("still", "still_backup", "clip_draft", "clip", "clip_final", "clip_backup", "presenter", "voice", "voice_placeholder", "still_free"):
+        for role in ("still", "still_backup", "still_alt", "clip_draft", "clip", "clip_ref", "clip_final", "clip_backup", "presenter", "presenter_backup", "presenter_alt", "voice", "voice_placeholder", "still_free"):
             self.assertIn(role, st["routes"])
         for name, r in st["routes"].items():
             if r["kind"].startswith("fal") or r["kind"].startswith("tts"):
@@ -157,7 +164,7 @@ class TestFiles(unittest.TestCase):
 
     def test_formats_beats_add_up_for_every_length(self):
         fm = json.loads((HERE / "references" / "formats.json").read_text())
-        self.assertEqual(len(fm["formats"]), 9)
+        self.assertEqual(len(fm["formats"]), 14)
         for name, f in fm["formats"].items():
             for L in (6, 15, 30):
                 beats = [b for b in f["beats"] if L in b["lens"]]
@@ -333,7 +340,7 @@ class TestPaidRoutes(Base):
     def test_price_shown_and_nothing_bought_without_yes(self):
         code, out, _ = self.go("still", "make", "--client", self.c, "--id", "s1", "--ref", "brand/photos/ref.png", "--prompt", "a scene")
         self.assertEqual(code, 0)
-        self.assertIn("$0.15", out)
+        self.assertIn("$0.12", out)
         self.assertIn("Nothing bought", out)
         self.assertEqual(Fake.calls, [])
         self.assertFalse((self.c / "spend.json").exists())
@@ -342,22 +349,22 @@ class TestPaidRoutes(Base):
         code, out, err = self.go("still", "make", "--client", self.c, "--id", "s1", "--ref", "brand/photos/ref.png", "--prompt", "a scene", "--yes")
         self.assertEqual(code, 0, err)
         post = Fake.calls[0]
-        self.assertEqual(post["path"], "/fal-ai/nano-banana-pro/edit")
+        self.assertEqual(post["path"], "/fal-ai/nano-banana-2/edit")
         self.assertEqual(post["headers"]["Authorization"], f"Key {SECRET}")
         body = json.loads(post["body"])
         self.assertEqual(body["aspect_ratio"], "9:16")
         self.assertTrue(body["image_urls"][0].startswith("data:image/png;base64,"))
         self.assertTrue((self.c / "stills/s1.png").exists())
         led = routes.ledger(self.c)
-        self.assertEqual(led["spent"][0]["amount"], 0.15)
+        self.assertEqual(led["spent"][0]["amount"], 0.12)
         self.assertNotIn(SECRET, out + err + json.dumps(led))
         self.assertTrue(all(SECRET not in c["path"] for c in Fake.calls), "a key must never be in a web address")
 
     def test_still_backup_route_uses_its_own_model_and_price(self):
         code, out, err = self.go("still", "make", "--client", self.c, "--route", "still_backup", "--id", "s2", "--ref", "brand/photos/ref.png", "--prompt", "x", "--yes")
         self.assertEqual(code, 0, err)
-        self.assertEqual(Fake.calls[0]["path"], "/openai/gpt-image-2.6/sunburst/edit")
-        self.assertEqual(routes.ledger(self.c)["spent"][0]["amount"], 0.11)
+        self.assertEqual(Fake.calls[0]["path"], "/fal-ai/nano-banana-pro/edit")
+        self.assertEqual(routes.ledger(self.c)["spent"][0]["amount"], 0.15)
 
     def test_spend_cap_blocks_before_any_call(self):
         self.go("spend", "cap", "0.20", "--client", self.c)
@@ -396,8 +403,9 @@ class TestPaidRoutes(Base):
         self.assertEqual(code, 1)
         self.assertIn("not approved", err)
         self.approved_still()
-        expect = {"clip_draft": ("/fal-ai/kling-video/v3/pro/image-to-video", 3, 0.112 * 3), "clip": ("/fal-ai/kling-video/v3/pro/image-to-video", 5, 0.112 * 5),
-                  "clip_final": ("/bytedance/seedance-2.0/fast/image-to-video", 5, 0.2419 * 5), "clip_backup": ("/fal-ai/veo3.1/image-to-video", 4, 0.2 * 4)}
+        expect = {"clip_draft": ("/minimax/h3-max/image-to-video", 3, 0.05 * 3), "clip": ("/minimax/h3-max/image-to-video", 5, 0.08 * 5),
+                  "clip_ref": ("/meta/muse-video-2/reference-to-video", 4, 0.08 * 4), "clip_final": ("/bytedance/seedance-2.5/reference-to-video", 5, 0.473 * 5),
+                  "clip_backup": ("/fal-ai/kling-video/v3/pro/image-to-video", 5, 0.112 * 5)}
         for role, (path, secs, price) in expect.items():
             Fake.calls.clear()
             self.approved_still("st_" + role)
@@ -405,10 +413,16 @@ class TestPaidRoutes(Base):
             self.assertEqual(code, 0, f"{role}: {err}")
             self.assertEqual(Fake.calls[0]["path"], path)
             body = json.loads(Fake.calls[0]["body"])
-            img_field = "start_image_url" if "kling" in path else "image_url"
-            self.assertIn(img_field, body, role)
-            if role == "clip_backup":
-                self.assertEqual(body["duration"], "4s")
+            field = {"clip_ref": "reference_image_urls", "clip_final": "image_urls", "clip_backup": "start_image_url"}.get(role, "image_url")
+            self.assertIn(field, body, role)
+            self.assertEqual(body["duration"], str(secs) if role in ("clip_final", "clip_backup") else secs, role)
+            if role in ("clip_ref", "clip_final"):
+                self.assertEqual(len(body[field]), 2, "the approved still, then the real product photo")
+                self.assertIn("@Image1 is the approved scene", body["prompt"])
+                self.assertIn("@Image2 shows the real product", body["prompt"])
+            item = next(i for i in routes.load_clips(self.c)["items"] if i["file"] == f"clips/{role}.mp4")
+            self.assertTrue(item["ai"], "a bought clip is on the AI list at once")
+            self.assertEqual(item["approved_by"], "", "nobody has watched it yet")
             self.assertTrue((self.c / "clips" / f"{role}.mp4").exists())
             self.assertTrue((self.c / "clips" / "original" / f"{role}.mp4").exists(), "the untouched original is kept")
             self.assertAlmostEqual(routes.ledger(self.c)["spent"][-1]["amount"], round(price, 4), places=3)
@@ -427,16 +441,100 @@ class TestPaidRoutes(Base):
         self.assertEqual(code, 1)
         self.assertIn("3 to 15", err)
 
-    def test_presenter_route(self):
-        self.approved_still()
-        shutil.copy(self.media / "a.wav", self.c / "line.wav")
-        code, out, err = self.go("presenter", "--client", self.c, "--still", "s1", "--audio", "line.wav", "--seconds", 8, "--out", "clips/p.mp4", "--yes")
-        self.assertEqual(code, 0, err)
-        self.assertEqual(Fake.calls[0]["path"], "/veed/fabric-1.0")
+    def presenter_video(self):
+        """An approved presenter still and two hooks: h1 opens on the presenter, h2 opens on a real product photo."""
+        self.approved_still("pres")
+        v = good_video(self.c)
+        v.update(format="ugc-presenter", voice={"kind": "ai"}, presenter={"role": "business-presenter", "label": "AI presenter", "likeness": "synthetic", "talking": True, "clips": {}})
+        v["scenes"][0].update(media="stills/pres.png", presenter=True, caption_from="spoken", spoken="Do you pour it too fast?", hook=True)
+        v["scenes"][1].update(media="stills/pres.png", presenter=True, caption_from="spoken", spoken="You can slow the pour down.", title="")
+        v["hooks"] = [{"id": "h1", "picture": "stills/pres.png", "spoken": "Do you pour it too fast?", "on_screen": "Slow down"},
+                      {"id": "h2", "picture": "brand/photos/real1.jpg", "presenter": False, "spoken": "Look at this pour.", "on_screen": "Nice and easy"}]
+        p = self.c / "video.json"
+        p.write_text(json.dumps(v))
+        for h in ("h1", "h2"):
+            d = self.c / "voice" / f"i1-{h}"
+            d.mkdir(parents=True)
+            ff("-f", "lavfi", "-i", "sine=f=300:d=6", str(d / "voice.wav"))
+            (d / "timing.json").write_text(json.dumps({"kind": "ai", "placeholder": False, "lines": []}))
+        return p
+
+    def test_presenter_clip_is_made_from_the_voice_labeled_and_must_be_approved(self):
+        p = self.presenter_video()
+        errs = va.validate(json.loads(p.read_text()), self.c)
+        self.assertTrue(any("mouth does not move" in e for e in errs), errs)
+        code, out, err = self.go("presenter", p, "--still", "pres", "--hook", "h1")
+        self.assertEqual((code, Fake.calls), (0, []), "the price is shown and nothing is bought")
+        self.assertIn("$0.08 per second, 5 seconds = $0.40", out)
+        for h in ("h1", "h2"):
+            code, out, err = self.go("presenter", p, "--still", "pres", "--hook", h, "--yes")
+            self.assertEqual(code, 0, err)
+        self.assertEqual(Fake.calls[0]["path"], "/minimax/h3-max/lip-sync/image-to-video")
         body = json.loads(Fake.calls[0]["body"])
         self.assertTrue(body["audio_url"].startswith("data:audio/"))
-        self.assertEqual(body["resolution"], "720p")
-        self.assertAlmostEqual(routes.ledger(self.c)["spent"][-1]["amount"], 1.2)
+        self.assertEqual(body["resolution"], "768P")
+        self.assertAlmostEqual(routes.total_spent(routes.ledger(self.c)), 0.8)
+        v = json.loads(p.read_text())
+        self.assertTrue(any("has not been approved" in e for e in va.validate(v, self.c)))
+        for h in ("h1", "h2"):
+            self.assertEqual(self.go("clip", "approve", "--client", self.c, "--file", f"clips/presenter-{h}.mp4", "--by", "Pat")[0], 0)
+        self.assertEqual(va.validate(v, self.c), [])
+        w1, w2 = (w for _, w in va.variants(v))
+        self.assertEqual([s["kind"] for s in w1["scenes"]], ["clip", "clip", "cta"])
+        self.assertEqual([s["kind"] for s in w2["scenes"]], ["photo", "clip", "cta"], "h2 opens on the product")
+        self.assertEqual([w1["scenes"][0]["media_start"], w1["scenes"][1]["media_start"]], [0, 2], "one clip runs under both scenes, in step with the voice")
+        self.assertEqual(w2["scenes"][1]["media_start"], 1.0, "the cut starts at 1s because the tool needs 5 seconds of voice and the voice is 6")
+        for s in w1["scenes"][:2]:
+            self.assertEqual(s["ai_label"], "AI presenter")
+        ff("-f", "lavfi", "-i", "sine=f=500:d=6", str(self.c / "voice/i1-h1/voice.wav"))
+        self.assertTrue(any("lips no longer match" in e for e in va.validate(v, self.c)), "a new voice needs a new clip")
+
+    def test_presenter_refuses_placeholder_voice_missing_voice_and_many_hooks_at_once(self):
+        p = self.presenter_video()
+        self.assertIn("one hook at a time", self.go("presenter", p, "--still", "pres", "--yes")[2])
+        (self.c / "voice/i1-h1/timing.json").write_text(json.dumps({"placeholder": True}))
+        self.assertIn("placeholder", self.go("presenter", p, "--still", "pres", "--hook", "h1", "--yes")[2])
+        shutil.rmtree(self.c / "voice/i1-h1")
+        self.assertIn("make the voice first", self.go("presenter", p, "--still", "pres", "--hook", "h1", "--yes")[2])
+        self.assertEqual(Fake.calls, [])
+
+    def test_presenter_backup_routes_and_the_long_voice_price(self):
+        p = self.presenter_video()
+        for role, path in (("presenter_backup", "/heygen/avatar-6/turbo/image-to-video"), ("presenter_alt", "/veed/fabric-1.0")):
+            Fake.calls.clear()
+            self.assertEqual(self.go("presenter", p, "--still", "pres", "--hook", "h1", "--route", role, "--yes")[0], 0)
+            job = [c for c in Fake.calls if c["path"] == path]
+            self.assertEqual(len(job), 1)
+            sent = json.loads(job[0]["body"])
+            if role == "presenter_backup":      # HeyGen answers 500 to packed files: they go to fal storage first
+                self.assertTrue(sent["image_url"].endswith("/uploaded/f") and sent["audio_url"].endswith("/uploaded/f"))
+                self.assertEqual(sum(1 for c in Fake.calls if c["path"] == "/put/f"), 2)
+            else:
+                self.assertTrue(sent["image_url"].startswith("data:"))
+        r = routes.settings()["routes"]["presenter"]
+        self.assertEqual(routes.price_for(r, 15, None)[0], 1.2)
+        self.assertEqual(routes.price_for(r, 20, None)[0], 1.92, "over 15 seconds costs 1.2 times as much")
+
+    def test_a_failed_route_never_offers_itself_again(self):
+        st = routes.settings()
+        hint = routes.fallback_hint("presenter", "presenter_backup", st)
+        self.assertNotIn("presenter_backup (", hint)
+        self.assertIn("presenter_alt (", hint)
+
+    def test_a_bought_clip_cannot_lose_its_ai_label(self):
+        self.approved_still()
+        self.go("clip", "make", "--client", self.c, "--route", "clip", "--still", "s1", "--prompt", "slow push", "--seconds", 3, "--out", "clips/a.mp4", "--yes")
+        v = good_video(self.c)
+        v["scenes"][1].update(kind="clip", media="clips/a.mp4")
+        self.assertTrue(any("clip approve" in e for e in va.validate(copy.deepcopy(v), self.c)))
+        self.go("clip", "approve", "--client", self.c, "--file", "clips/a.mp4", "--by", "Pat")
+        ok = copy.deepcopy(v)
+        self.assertEqual(va.validate(ok, self.c), [])
+        self.assertEqual(ok["scenes"][1]["ai_label"], "AI-generated")
+        for bad in ("Dramatization", ".", "Paid ad"):
+            w = copy.deepcopy(v)
+            w["scenes"][1].update(ai=False, ai_label=bad)
+            self.assertTrue(any("must say AI" in e for e in va.validate(w, self.c)), bad)
 
     def video_with_speech(self):
         v = good_video(self.c)
@@ -577,11 +675,86 @@ class TestPlanAndCost(Base):
         self.assertEqual(code, 0, err)
         e = json.loads((self.c / "estimate.json").read_text())
         steps = {r["step"]: r for r in e["rows"]}
-        self.assertEqual(steps["stills"]["dollars"], 0.15)
-        self.assertEqual(steps["AI clips"]["dollars"], round(0.112 * 3, 2))   # a draft clip is the 3 second minimum
+        self.assertEqual(steps["stills"]["dollars"], 0.12)
+        self.assertEqual(steps["AI clips"]["dollars"], round(0.05 * 3, 2))   # a draft clip is the 3 second minimum
         self.assertGreater(e["worst_case"], e["expected"])
         code, out, err = run("cost", self.c / "video.json", "--cap", 0.2)
         self.assertIn("WARNING", out)
+
+
+class TestPlanCounts(Base):
+    """Found by the practice jobs in evals/: the cost table counted stills that nobody has to make, and "Free" became "$Free"."""
+
+    def plan_for(self, fmt, hooks=3):
+        self.assertEqual(run("plan", self.c / "brief.json", "--client", self.c, "--idea", "i1", "--format", fmt, "--length", 15, "--hooks", hooks,
+                                 "--out", self.c / "v.json", "--force")[0], 0)
+        return json.loads((self.c / "v.json").read_text())
+
+    def test_own_footage_needs_no_stills(self):
+        for fmt in ("service-walkthrough", "real-customer", "app-demo"):
+            self.assertEqual(va.stills_to_make(self.plan_for(fmt), self.c), [], fmt)
+
+    def test_each_hook_picture_is_counted_once_and_a_presenter_needs_one_still(self):
+        v = self.plan_for("product-in-hand")
+        need = va.stills_to_make(v, self.c)
+        self.assertEqual([x for x in need if x.startswith("hook")], ["hook h1", "hook h2", "hook h3"])
+        self.assertEqual(len(need), 3 + sum(1 for s in v["scenes"] if s.get("still_prompt") and not s.get("hook")))
+        self.assertEqual(va.stills_to_make(self.plan_for("ugc-presenter"), self.c).count("presenter"), 1)
+
+    def test_plan_does_not_write_captions_its_own_check_refuses(self):
+        for fmt in json.loads((HERE / "references/formats.json").read_text())["formats"]:
+            v = self.plan_for(fmt)
+            for s in v["scenes"]:
+                said = s["spoken"] if s.get("caption_from") == "spoken" else s.get("caption", "")
+                if s.get("caption_from") != "spoken" and s["kind"] != "cta":
+                    self.assertLessEqual(len(said.split()), va.MAX_CAP_WORDS, (fmt, s["id"]))
+                self.assertFalse(s["title"] and said and va.same_words(s["title"], said), (fmt, s["id"]))
+
+    def test_one_hook_is_refused_at_plan_time(self):
+        code, _, err = run("plan", self.c / "brief.json", "--client", self.c, "--idea", "i1", "--format", "offer", "--length", 15, "--hooks", 1, "--out", self.c / "v.json")
+        self.assertNotEqual(code, 0)
+        self.assertIn("--hooks 2 or more", err)
+
+    def test_price_words(self):
+        for offer, want in (({"price": "64"}, "$64"), ({"price": "$64"}, "$64"), ({"what": "Free inspection", "price": "Free"}, ""), ({"what": "A consult", "price": "Free"}, "Free"), ({}, "")):
+            self.assertEqual(va.price_words(offer), want)
+
+
+class TestCaptionsAndScript(Base):
+    def test_spoken_captions_show_every_word_in_short_groups(self):
+        words = "You pour it, it runs too fast, and the cup tastes thin.".split()
+        groups = va.caption_chunks(words)
+        self.assertEqual([k for g in groups for k in g], list(range(len(words))), "no word is lost or repeated")
+        self.assertTrue(all(2 <= len(g) <= va.MAX_CAP_WORDS for g in groups), groups)
+        v = good_video(self.c)
+        v["scenes"][1].update(duration=4, caption_from="spoken", spoken=" ".join(words), title="")
+        v["scenes"][0]["duration"] = 1.5
+        v["scenes"][2]["duration"] = 2
+        self.assertEqual(va.validate(v, self.c), [])
+        plan = va.build_one(v, self.c, "9x16", self.c / "hf")
+        mine = [c for c in plan["captions"] if 1.5 <= c["start"] < 5.5]
+        self.assertEqual(" ".join(c["text"] for c in mine), " ".join(words))
+        self.assertTrue(all(x["end"] <= y["start"] + 1e-6 for x, y in zip(mine, mine[1:])), "groups never overlap")
+
+    def test_too_many_words_for_the_seconds_is_refused(self):
+        v = good_video(self.c)
+        v["scenes"][1].update(caption_from="spoken", spoken="one two three four five six seven eight nine ten", title="")
+        self.assertTrue(any("too fast to say" in e for e in va.validate(v, self.c)))
+
+    def test_feature_list_script_gets_a_warning_not_a_failure(self):
+        v = {"scenes": [{"kind": "photo", "spoken": x} for x in ("Gooseneck spout.", "Walnut handle.", "Dial in lid.")] + [{"kind": "cta", "spoken": "Order now"}]}
+        w = va.script_warnings(v)
+        self.assertTrue(any("feature list" in x for x in w) and any("never says 'you'" in x for x in w), w)
+        v["scenes"][1]["spoken"] = "The thin spout lets you pour slowly without a shaky wrist."
+        self.assertEqual(va.script_warnings(v), [])
+
+    def test_real_customer_needs_written_permission_and_no_ai_person(self):
+        v = good_video(self.c)
+        v["format"] = "real-customer"
+        self.assertTrue(any("'customer' block" in e for e in va.validate(v, self.c)))
+        (self.c / "ok.txt").write_text("yes")
+        v["customer"] = {"name": "Sam P.", "permission": "ok.txt"}
+        self.assertEqual(va.validate(v, self.c), [])
 
 
 class TestCutoutAndQC(Base):
@@ -811,7 +984,7 @@ class TestExampleAndTemplate(unittest.TestCase):
         code, out, err = run("launch", c / "video.json", "--client", c, "--campaign", "oto-sales")
         self.assertEqual(code, 0, err)
         rows = json.loads((c / "launch-sheet.json").read_text())
-        self.assertEqual([r["ai_labels"]["scenes"] for r in rows][0], ["hook", "spout", "pour", "handle", "dial", "finish", "cup", "cta"])
+        self.assertEqual([r["ai_labels"]["scenes"] for r in rows][0], ["hook", "spout", "pour", "dial", "cup", "cta"])
         errs = builder_errors_for_rows(rows)
         if errs is None:
             self.skipTest("the ad-builder plugin is not next to this one")
