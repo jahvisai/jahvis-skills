@@ -24,7 +24,7 @@ New client with no files yet? Copy the shape of `example/trailmark/client.json` 
 
 ## Rules (do not skip)
 
-1. **Ideas first.** Only ideas with `status: "approved"` and `format: "static"` in `brief.json` get made. Never invent an idea the person did not approve.
+1. **Ideas first.** Only ideas with `status: "approved"` and `format: "static"` in `brief.json` get made. Never invent an idea the person did not approve. Before you make one, check it has a reason to act that is true right now (`references/ideas.md`): a date, an event, a place or a real limit. If it has none, tell the person and let them decide.
 2. **References first.** The product only ever appears from a real photo of it, attached as a reference. With no photos at all you may still make people, places and scenes from text, but never the product.
 3. **Compare every picture with the real thing.** Open the side-by-side picture the script makes. Check scene, shape, label text, logo, colours, hands, face and claims. Redo up to 2 times. After that use the real photo. A person confirms before the picture is used.
 4. **The refusals (the script enforces them):**

@@ -58,7 +58,6 @@ def run(argv, fake=None, key=True):
     with contextlib.redirect_stdout(out), mock.patch.dict(os.environ, env, clear=False):
         if not key:
             os.environ.pop(adlib.KEY_NAME, None)
-        os.environ.pop(adlib.BACKUP_KEY, None)
         with mock.patch.object(adlib, "http_get", fake or Fake()):
             code = adlib.main(argv)
     return code, out.getvalue()
@@ -172,7 +171,7 @@ class TestPlanPull(Dir):
         code, out = run(["pull", "--dir", str(self.d), "--max-pages", "3", "--confirm", "3", "--reserve", "22", "--today", TODAY], fake)
         self.assertEqual(code, adlib.PARTIAL)
         self.assertIn("reserve", out)
-        self.assertIn("No APIFY_API_TOKEN", out)
+        self.assertIn("NOTE Rival Dental", out)
         self.assertEqual(fake.calls, 2)
 
     def test_not_enough_credits_pulls_nothing(self):

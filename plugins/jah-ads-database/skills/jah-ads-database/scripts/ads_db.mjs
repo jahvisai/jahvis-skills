@@ -3,6 +3,8 @@
 //
 //   node ads_db.mjs init
 //   node ads_db.mjs sync --client ../clients/bright-smile
+//   node ads_db.mjs validate --client ../clients/bright-smile
+//   node ads_db.mjs bundle --client ../clients/bright-smile --out out/
 //   node ads_db.mjs pull-days --client ../clients/bright-smile --days 28
 //   node ads_db.mjs leads --client ../clients/bright-smile --csv leads.csv
 //   node ads_db.mjs query --question cost_per_result_by_week
@@ -310,7 +312,8 @@ export function parseChangeLog(text) {
   return { rows: rows.filter((r) => { const k = r.changed_on + r.change_text; if (seen.has(k)) return false; seen.add(k); return true; }), skipped };
 }
 
-async function cmdSync(o) {
+// Reads and checks the client folder. No database, no network. Returns everything sync, validate and bundle need.
+function readClientFolder(o) {
   if (!o.client) throw new Fail('Give the client folder: sync --client <folder>', 2);
   const dir = path.resolve(o.client);
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Fail(`${o.client} is not a folder.`, 2);
@@ -499,6 +502,59 @@ async function cmdSync(o) {
   P.change_log = changeLog ? changeLog.rows : [];
   if (changeLog?.skipped) notes.push(`change-log.md: ${changeLog.skipped} line(s) did not start with a date and were not saved`);
 
+  return { dir, key, P, k, kpiValues, noData, notes };
+}
+
+// The row counts, in the order the tables are shown everywhere.
+function folderLines(F) {
+  const { P, kpiValues } = F;
+  return [
+    ['clients', 1, null], ['kpi_targets', kpiValues ? 1 : 0, null], ['audits', P.audits.length],
+    ['competitor_ads', P.competitor_ads.length], ['ad_ideas', P.ad_ideas.length], ['launch_ads', P.launch_ads.length],
+    ['tracking_checks', P.tracking_checks.length], ['reports', P.reports.length], ['decisions', P.decisions.length],
+    ['change_log', P.change_log.length],
+  ];
+}
+
+// validate: read and check the folder, write nothing, touch no network and no database.
+async function cmdValidate(o) {
+  const F = readClientFolder(o);
+  say(`Checked client "${F.key}" in ${path.basename(F.dir)}. Nothing was written and nothing was sent.`);
+  let rows = 0;
+  for (const [t, n] of folderLines(F)) { say(`  ${t}: ${n} row(s) ready`); if (t !== 'clients') rows += n; }
+  if (F.noData.length) say(`No data (file not found): ${F.noData.join(', ')}`);
+  for (const n of F.notes) say(`Note: ${n}`);
+  if (!rows) throw new Fail('0 rows found besides client.json. A check that read nothing is not a pass: add the files from the other skills first.');
+  say('The folder is valid.');
+}
+
+// bundle: the same rows sync would save, written as files. `<key>-bundle.json` plus one `<key>-<table>.csv` per table.
+async function cmdBundle(o) {
+  const F = readClientFolder(o);
+  const outDir = path.resolve(o.out || path.join(F.dir, 'export'));
+  fs.mkdirSync(outDir, { recursive: true });
+  const tables = { clients: F.P.clients, ...F.P };
+  if (F.kpiValues) tables.kpi_targets = [{ valid_from: dateOnly(F.k.built), ...F.kpiValues }];
+  const order = ['clients', 'kpi_targets', 'audits', 'competitor_ads', 'ad_ideas', 'launch_ads', 'tracking_checks', 'reports', 'decisions', 'change_log'];
+  const ordered = Object.fromEntries(order.filter((t) => tables[t]).map((t) => [t, tables[t]]));
+  const files = [];
+  const bundleFile = path.join(outDir, `${F.key}-bundle.json`);
+  fs.writeFileSync(bundleFile, JSON.stringify({ client_key: F.key, tables: ordered }, null, 2) + '\n');
+  files.push(path.basename(bundleFile));
+  for (const [t, rows] of Object.entries(ordered)) {
+    if (!rows.length) continue;
+    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+    const body = [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n') + '\n';
+    fs.writeFileSync(path.join(outDir, `${F.key}-${t}.csv`), body);
+    files.push(`${F.key}-${t}.csv`);
+  }
+  say(`Wrote ${files.length} file(s) for "${F.key}" to ${outDir}: ${files.join(', ')}`);
+  say('These files can hold business data: keep them private.');
+}
+
+async function cmdSync(o) {
+  const { dir, key, P, k, kpiValues, noData, notes } = readClientFolder(o);
+
   // ---- write, all or nothing
   const db = await connect([dir]);
   try {
@@ -555,12 +611,7 @@ async function cmdSync(o) {
     });
 
     say(`Synced client "${key}" from ${path.basename(dir)}.`);
-    const lines = [
-      ['clients', 1, null], ['kpi_targets', kpiValues ? 1 : 0, result.kpiNote], ['audits', P.audits.length],
-      ['competitor_ads', P.competitor_ads.length], ['ad_ideas', P.ad_ideas.length], ['launch_ads', P.launch_ads.length],
-      ['tracking_checks', P.tracking_checks.length], ['reports', P.reports.length], ['decisions', P.decisions.length],
-      ['change_log', P.change_log.length],
-    ];
+    const lines = folderLines({ P, kpiValues }).map((l) => (l[0] === 'kpi_targets' ? [l[0], l[1], result.kpiNote] : l));
     let added = 0;
     for (const [t, read, note] of lines) {
       const a = result.after[t] - result.before[t];
@@ -989,6 +1040,8 @@ const HELP = `jah-ads-database: one Postgres database that keeps the history of 
 Commands (run: node scripts/ads_db.mjs <command> [options]):
   init                                     make the tables (safe to run twice)
   sync --client DIR                        save the client folder's files (client.json, kpis.json, reports, ...). Safe to run twice.
+  validate --client DIR                    check the folder's files and count the rows. No database, no network.
+  bundle --client DIR [--out DIR]          write the same rows as <key>-bundle.json and one <key>-<table>.csv each. No database.
   pull-days --client DIR [--days 28]       read Meta (GET only): one row per ad per day. Re-pulled days are replaced.
   leads --client DIR --csv FILE            save a lead's record id, date, ad tags, click id, status and sale amount. No names, emails or phones.
   query --sql "select ..."                 read only: one statement, up to --limit rows (default 200, max 1000). Also --format json or csv.
@@ -1022,6 +1075,8 @@ export async function main(argv) {
     switch (cmd) {
       case 'init': await cmdInit(); break;
       case 'sync': await cmdSync(o); break;
+      case 'validate': await cmdValidate(o); break;
+      case 'bundle': await cmdBundle(o); break;
       case 'pull-days': await cmdPullDays(o); break;
       case 'leads': await cmdLeads(o); break;
       case 'query': await cmdQuery(o); break;

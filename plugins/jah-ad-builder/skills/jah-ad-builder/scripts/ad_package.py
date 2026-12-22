@@ -148,6 +148,9 @@ def check(pkg, client=None):
         for t in texts + heads + (ad.get("descriptions") or []):
             if chr(8212) in t or chr(8211) in t:
                 err.append(f"{w}: a dash used as punctuation in {t[:30]!r}. Use a comma, colon or period")
+        for t in texts:
+            if re.search(r"\bif you\b", t, re.I):
+                warn.append(f"{w}: 'if you' hedges in {t[:30]!r}. Say 'when you' about the action the buyer takes (never about their personal situation in health, money or housing ads)")
         for h in heads:
             if len(h) > 40:
                 err.append(f"{w}: headline over 40 characters: {h!r}")

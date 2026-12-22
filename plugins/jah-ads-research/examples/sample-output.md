@@ -11,11 +11,11 @@ Ranked 7 ads (of 7 pulled; 0 had no start date). Formats: {'static': 4, 'video':
  3.  213 days | 4 copies | static   | Maple Street Smiles | ID 9003 | Pain today? Seen today
 ```
 
-When ScrapeCreators cannot finish and there is no backup token, the pull ends like this (exit code 3):
+When ScrapeCreators cannot finish, the pull ends like this (exit code 3):
 
 ```
 PARTIAL RESULT: the ads above are saved, but some are missing. Never read a missing ad as "they turned it off".
-NOTE Maple Street Smiles: ScrapeCreators answered HTTP 503 3 times. No APIFY_API_TOKEN in .env, so there was no backup.
+NOTE Maple Street Smiles: ScrapeCreators answered HTTP 503 3 times.
 ```
 
 ---

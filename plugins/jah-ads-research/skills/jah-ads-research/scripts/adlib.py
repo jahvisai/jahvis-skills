@@ -3,7 +3,6 @@
 
 Two ways in:
   Paid, fast:  ScrapeCreators (needs SCRAPECREATORS_API_KEY in .env). balance, find-page, plan, pull
-               Optional backup: Apify (APIFY_API_TOKEN in .env). It runs only when a rule in SKILL.md says so.
   Free, slow:  copy ads by hand from the Meta Ad Library into a paste sheet. paste-sheet, import-manual
 
 Then for both:  rank  (writes research/ranked.json and prints the top ads)
@@ -12,6 +11,8 @@ Run inside the client folder (or pass --dir). The key is read from .env or the e
 It goes in a request header only and is never printed.
 
 Exit codes of pull: 0 = complete. 3 = partial: the ads it got are saved, some are missing. 2 = needs --confirm. 1 = failed.
+A partial pull is saved with the reason per competitor in ads-raw.json (competitors[].complete and why_not_complete),
+so you can resume it, switch to the free paste sheet, or let another tool fill the gap.
 """
 from __future__ import annotations
 
@@ -34,12 +35,6 @@ KEY_NAME = "SCRAPECREATORS_API_KEY"
 DEFAULT_MAX_PAGES = 5
 DEFAULT_RESERVE = 20          # credits always left in the account
 ADS_PER_CALL = 30             # what one call returned when we tested (2026-12-19). A guess for the plan only.
-BACKUP_KEY = "APIFY_API_TOKEN"
-APIFY = "https://api.apify.com/v2"
-ACTOR = "curious_coder~facebook-ads-library-scraper"
-BACKUP_MAX_USD = 0.25         # the most one backup run may cost. Apify stops the run there.
-BACKUP_USD_PER_AD = 0.00075   # the actor's listed price, 2026-12-19
-BACKUP_WAIT_SECONDS = 900
 MAX_EMPTY_PAGES = 3           # one empty page is normal. This many in a row is not.
 MAX_BAD_SHARE = 0.2           # over 20% of ads with no date, or no text and no media
 PARTIAL = 3
@@ -53,11 +48,11 @@ class Fail(Exception):
 
 
 class SourceDown(Fail):
-    """ScrapeCreators cannot answer. This is a reason to try the backup."""
+    """ScrapeCreators cannot answer: no credits, a refused key, a block or no connection."""
 
 
 class BadRequest(Fail):
-    """ScrapeCreators says the request is wrong. The backup would fail too, so nothing else is tried."""
+    """ScrapeCreators says the request is wrong (a bad page ID or country). Trying again would fail the same way."""
 
 
 # ---------- key and network ----------
@@ -125,47 +120,6 @@ def balance(key: str) -> int:
     if not isinstance(n, (int, float)):
         raise SourceDown("the credit balance answer had no creditCount")
     return int(n)
-
-
-# ---------- the backup: Apify ----------
-
-def apify_left(token: str) -> float | None:
-    """Dollars left this month on the Apify account. None = the token was refused or Apify is down."""
-    status, d = call_retry(APIFY + "/users/me/limits", {"Authorization": "Bearer " + token})
-    try:
-        return float(d["data"]["limits"]["maxMonthlyUsageUsd"]) - float(d["data"]["current"]["monthlyUsageUsd"]) if status == 200 else None
-    except (KeyError, TypeError, ValueError):
-        return None
-
-
-def apify_pull(token: str, page_id: str, country: str, status: str, max_ads: int) -> tuple[list, str | None]:
-    """One capped run for one page. Returns (ads, problem). problem None = it got everything."""
-    auth = {"Authorization": "Bearer " + token}
-    left = apify_left(token)
-    if left is None:
-        return [], f"Apify refused the token or is down. Check {BACKUP_KEY}"
-    cap = min(BACKUP_MAX_USD, left)
-    if cap < 0.05:
-        return [], f"the Apify account has ${max(left, 0):.2f} left this month, which is too little for a run"
-    library = "https://www.facebook.com/ads/library/?" + urllib.parse.urlencode(
-        {"active_status": status.lower(), "ad_type": "all", "country": country, "media_type": "all", "search_type": "page", "view_all_page_id": page_id})
-    code, d = call(f"{APIFY}/acts/{ACTOR}/runs?waitForFinish=60&maxTotalChargeUsd={cap:.2f}", auth, {"urls": [{"url": library}], "count": max_ads, "scrapeAdDetails": False})
-    run = d.get("data") if isinstance(d, dict) else None
-    if code not in (200, 201) or not run:
-        return [], f"Apify did not start the run (status {code})"
-    began = time.time()
-    while run.get("status") in ("READY", "RUNNING") and time.time() - began < BACKUP_WAIT_SECONDS:
-        _, d = call_retry(f"{APIFY}/actor-runs/{run['id']}?waitForFinish=60", auth)
-        run = (d.get("data") if isinstance(d, dict) else None) or run
-    code, ads = call_retry(f"{APIFY}/datasets/{run['defaultDatasetId']}/items?clean=true", auth)
-    ads = [x for x in ads if isinstance(x, dict) and x.get("ad_archive_id")] if isinstance(ads, list) else []
-    if code != 200 or run.get("status") != "SUCCEEDED":
-        return ads, f"the Apify run ended as {run.get('status')} with {len(ads)} ads"
-    if len(ads) >= max_ads:
-        return ads, f"the Apify run reached the limit of {max_ads} ads"
-    if len(ads) * BACKUP_USD_PER_AD >= cap * 0.95:
-        return ads, f"the Apify run reached its ${cap:.2f} spending cap"
-    return ads, None
 
 
 # ---------- files ----------
@@ -268,14 +222,7 @@ def normalize(ad: dict, comp: dict, pulled: str, source: str = "scrapecreators")
 # ---------- commands: balance, find-page ----------
 
 def cmd_balance(a) -> int:
-    d = Path(a.dir)
-    token = env_value(d, BACKUP_KEY)
-    if token:
-        left = apify_left(token)
-        print("Apify backup: " + (f"${left:.2f} left this month" if left is not None else f"refused the token or is down. Check {BACKUP_KEY}"))
-    else:
-        print(f"Apify backup: not set up (no {BACKUP_KEY}). That is fine, it is optional.")
-    n = balance(read_key(d))
+    n = balance(read_key(Path(a.dir)))
     print(f"ScrapeCreators credits left: {n}  (this check costs 0 credits)")
     return 0
 
@@ -322,14 +269,7 @@ def cmd_plan(a) -> int:
     comps = load_competitors(d)
     todo = remaining_calls(comps, load_state(d), a.max_pages)
     worst = sum(n for _, n in todo)
-    key, token = read_key(d), env_value(d, BACKUP_KEY)
-    try:
-        bal = balance(key)
-    except SourceDown as e:
-        if not token:
-            raise
-        print(f"ScrapeCreators: {e}. The backup would pull these.")
-        bal = 0
+    bal = balance(read_key(d))
     print(f"Competitors: {len(comps)}   Page cap per competitor: {a.max_pages}   Country: {a.country}   Status: {a.status}")
     for c, n in todo:
         print(f"  {c['name']} ({c['page_id']}, {c['tier']}): up to {n} calls")
@@ -338,15 +278,9 @@ def cmd_plan(a) -> int:
     if worst == 0:
         print("Nothing left to pull. Run rank.")
         return 0
-    if token:
-        print(f"Backup: Apify, only if ScrapeCreators cannot finish. At most ${BACKUP_MAX_USD:.2f} for each competitor, so up to ${BACKUP_MAX_USD * len(todo):.2f} more.")
-    else:
-        print(f"Backup: none (no {BACKUP_KEY}). If ScrapeCreators cannot finish, you get a partial result.")
     if bal < worst + a.reserve:
-        if not token:
-            print(f"NOT ENOUGH CREDITS: need {worst} plus {a.reserve} reserve, have {bal}. Lower --max-pages or add credits.")
-            return 1
-        print(f"Credits may run out: {worst} plus {a.reserve} reserve needed, {bal} there. The backup takes over at the reserve.")
+        print(f"NOT ENOUGH CREDITS: need {worst} plus {a.reserve} reserve, have {bal}. Lower --max-pages or add credits.")
+        return 1
     print(f"Each call returns up to about {ADS_PER_CALL} ads, so a cap of {a.max_pages} pages gets about {a.max_pages * ADS_PER_CALL} ads per competitor.")
     print(f"Check the cost is fine, then run:  pull --confirm {worst}")
     return 0
@@ -392,7 +326,7 @@ class Pull:
         write_json(state_path(self.d), self.state)
 
     def scrapecreators(self, c: dict, pages: int, key: str) -> str | None:
-        """Returns None = complete, "capped" = our own page cap, anything else = why the backup is needed."""
+        """Returns None = complete, "capped" = our own page cap, anything else = why the pull stopped short."""
         a, s = self.a, self.state[c["page_id"]]
         for _ in range(pages):
             if self.credits <= a.reserve:
@@ -419,7 +353,7 @@ class Pull:
             return "capped"
         rows = self.rows(c)
         if not rows:
-            return "ScrapeCreators found 0 ads, so we check once"
+            return "ScrapeCreators found 0 ads"
         bad = sum(not usable(x) for x in rows)
         if bad / len(rows) > MAX_BAD_SHARE:
             return f"{bad} of {len(rows)} ScrapeCreators ads have no date, or no text and media"
@@ -429,7 +363,7 @@ class Pull:
 def cmd_pull(a) -> int:
     d = Path(a.dir)
     comps = load_competitors(d)
-    key, token = read_key(d), "" if a.no_backup else env_value(d, BACKUP_KEY)
+    key = read_key(d)
     state = {} if a.restart else load_state(d)
     todo = remaining_calls(comps, state, a.max_pages)
     worst = sum(n for _, n in todo)
@@ -439,18 +373,9 @@ def cmd_pull(a) -> int:
     if a.confirm != worst:
         print(f"CONFIRM STEP: this pull can make up to {worst} calls (up to {worst} credits). Run plan, say the cost out loud to the person who pays, then pass --confirm {worst}.")
         return 2
-    off = None   # why ScrapeCreators is out for the rest of this pull
-    bal = 0
-    try:
-        bal = balance(key)
-    except SourceDown as e:
-        if not token:
-            raise
-        off = str(e)
-    if off is None and bal <= a.reserve:
-        off = f"ScrapeCreators credits are at the reserve ({bal} left, {a.reserve} kept)"
-    if not token and bal < worst + a.reserve:
-        print(f"NOT ENOUGH CREDITS: need {worst} plus {a.reserve} reserve, have {bal}. Nothing was pulled. No {BACKUP_KEY} in .env, so there is no backup.")
+    bal = balance(key)
+    if bal < worst + a.reserve:
+        print(f"NOT ENOUGH CREDITS: need {worst} plus {a.reserve} reserve, have {bal}. Nothing was pulled. Lower --max-pages, add credits, or use the free paste sheet.")
         return 1
     if a.restart:
         state_path(d).unlink(missing_ok=True)
@@ -458,6 +383,7 @@ def cmd_pull(a) -> int:
     p = Pull(a, d, comps, state)
     p.credits = bal
     partial = []
+    off = None   # why ScrapeCreators is out for the rest of this pull
     for c, pages in todo:
         state.setdefault(c["page_id"], {"pages": 0, "cursor": None, "done": False})
         why = off
@@ -465,28 +391,17 @@ def cmd_pull(a) -> int:
             try:
                 why = p.scrapecreators(c, pages, key)
             except BadRequest as e:
-                raise Fail(f"{c['name']}: {e} The backup was not tried, because it would fail too. Ads pulled before this are saved.")
+                raise Fail(f"{c['name']}: {e} Ads pulled before this are saved.")
             except SourceDown as e:
                 why = off = str(e)
         if why == "capped":
             s = state[c["page_id"]]
             why = f"stopped at your page cap of {a.max_pages} with {len(p.rows(c))} of about {s.get('total_reported')} ads. Raise --max-pages and run pull again to resume"
-        elif why is not None and token:
-            print(f"  {c['name']}: {why}. Trying the Apify backup (at most ${BACKUP_MAX_USD:.2f}).")
-            before = len(p.rows(c))
-            ads, problem = apify_pull(token, c["page_id"], a.country, a.status, max(a.max_pages * ADS_PER_CALL, ADS_PER_CALL))
-            p.add(ads, c, "apify")
-            print(f"  {c['name']}: the backup returned {len(ads)} ads, {len(p.rows(c)) - before} of them new")
-            why = f"{why}; then {problem}" if problem else None
-            if problem is None:
-                state[c["page_id"]]["done"] = True
-        elif why is not None:
-            why += f". No {BACKUP_KEY} in .env, so there was no backup" if not a.no_backup else ". The backup is switched off (--no-backup)"
         p.save(c, why is None, why or "")
         if why is not None:
             partial.append(f"{c['name']}: {why}.")
         elif not p.rows(c):
-            print(f"  {c['name']}: 0 ads from both sources. Check the page ID and the country before you believe it.")
+            print(f"  {c['name']}: 0 ads. Check the page ID and the country before you believe it.")
     n = len(p.raw["ads"])
     print(f"{n} ads in {p.raw_path}. ScrapeCreators credits used this run: {p.spent}.")
     if not n:
@@ -653,7 +568,6 @@ def main(argv=None) -> int:
     common(pu)
     pullopts(pu)
     pu.add_argument("--confirm", type=int, default=None, help="the number plan printed")
-    pu.add_argument("--no-backup", action="store_true", help="never use Apify, even when its token is in .env")
     pu.add_argument("--restart", action="store_true", help="delete saved progress and ads-raw.json first")
     ps = sub.add_parser("paste-sheet", help="make the free paste sheet")
     common(ps)
