@@ -9,7 +9,8 @@ One Postgres database that keeps the history of every ads client: targets, daily
 - Twelve tables in your own Postgres database, every row filed under a `client_key`.
 - A saved history: each target change as a dated row, each ad's spend and results for each day, each weekly report, each decision.
 - Answers to questions in plain text, from four ready questions or any read-only SQL.
-- A CSV export of one client, and a delete of one client, each on request.
+- A check (`validate`) and a file export (`bundle`: one JSON and one CSV per table) of a client folder that need no database.
+- A CSV export of one client from the database, and a delete of one client, each on request.
 
 See the full sample: [examples/sample-output.md](examples/sample-output.md).
 
@@ -77,6 +78,7 @@ node ~/.claude/skills/jah-ads-database/scripts/ads_db.mjs init
 /jah-ads-database Save this week's history for my client in ~/clients/bright-smile, pull the last 28 days from Meta, then tell me which ads spent money and got 0 results.
 ```
 
+0. Optional, no database needed: `node scripts/ads_db.mjs validate --client <folder>` checks the files and counts rows. `bundle --client <folder> --out <folder>` writes them as JSON and CSV.
 1. `sync` saves the client folder's files. Run it twice and it adds 0 rows.
 2. `pull-days` reads Meta (GET only) and saves one row per ad per day.
 3. `leads` saves a lead's record id, date, ad tags, status and sale amount from a CSV. It refuses names, emails and phone numbers.

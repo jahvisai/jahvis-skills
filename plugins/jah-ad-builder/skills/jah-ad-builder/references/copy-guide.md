@@ -21,11 +21,29 @@ Across the options for one ad, use at least one that talks about what the buyer 
 
 ## Rules
 
-- Lead with the result the buyer gets, not how you make it.
+- Lead with the result the buyer gets, not how you make it. "Saves 20 hours a week" beats "AI-powered". Show the how after the result, or not at all.
+- Say "when you", not "if you": "when your roof gets inspected" beats "if you get an inspection". Talk about the action, never the buyer's personal situation in health, money or housing ads.
+- Add "(Results vary.)" to any ad that quotes a client result.
+- Urgency must be real: an actual date or an actual limit. No invented countdowns.
 - Plain words, short sentences, digits for numbers.
 - No dashes used as punctuation. No hype words.
 - Obey the client's `rules[]` in `client.json`. Health, money and housing ads have extra limits: never describe the reader's personal situation, and never promise a medical or money outcome.
 - Name the one thing you want the person to do, once.
+
+## Name the format of each ad
+
+Say which format each ad is. It tells you what the account is missing. If the last 4 ads were all talking heads, the untested format is the gap.
+
+| Format | Job | Note |
+|---|---|---|
+| Comparison static | Conversion | Us against the pricier or older way, with claims a reader can check |
+| Transformation (before and after) | Conversion | Not for health or body claims: Meta rejects them |
+| Sale or offer static | Conversion | Price first, with a real deadline |
+| Meme static | Top of funnel | Cheap attention |
+| Founder talking head | Consideration | Origin and what makes you different. A phone video is fine |
+| Pain-point talking head | Conversion | Name the problem, then the product as the fix |
+| Explainer on a green screen | Consideration | Explain the problem, then the fix |
+| Unboxing from the buyer's point of view | Consideration | Looks real, not polished |
 
 ## Name things the same way every time
 

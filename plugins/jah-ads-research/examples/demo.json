@@ -12,11 +12,11 @@
     },
     {
       "kind": "text",
-      "text": "4 competitors. Most calls: 20 (20 credits). Credits now: 480. Backup: Apify, up to $1.00 more."
+      "text": "4 competitors. Most calls: 20 (20 credits). Credits now: 480."
     },
     {
       "kind": "warn",
-      "text": "Most it can cost: 20 credits, plus $1.00 if the backup runs. Say yes to run: pull --confirm 20"
+      "text": "Most it can cost: 20 credits. Say yes to run: pull --confirm 20"
     },
     {
       "kind": "tool",

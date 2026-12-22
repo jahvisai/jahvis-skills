@@ -1,6 +1,6 @@
 ---
 name: jah-ads-database
-description: Keep the history of every Meta ads client in one Postgres database (Neon through Vercel, Supabase or any Postgres). A script saves each client folder's files (client.json, kpis.json, audit, research, ideas, reports, decisions, change log) without duplicates, pulls Meta's daily numbers one row per ad per day with GET requests only, saves a lead's id, date, ad tags, status and sale amount from a CSV (it refuses names, emails and phone numbers), answers questions with read-only SQL, exports one client as CSV and deletes one client on request. No other skill depends on it. Use when the user says ads database, save the ads history, pull the daily numbers, ask a question about my ads data, delete a client's data, or /jah-ads-database.
+description: Keep the history of every Meta ads client in one Postgres database (Neon through Vercel, Supabase or any Postgres). A script checks each client folder's files (client.json, kpis.json, audit, research, ideas, reports, decisions, change log) with no database needed, saves them without duplicates, writes the same rows as a JSON and CSV export, pulls Meta's daily numbers one row per ad per day with GET requests only, saves a lead's id, date, ad tags, status and sale amount from a CSV (it refuses names, emails and phone numbers), answers questions with read-only SQL, exports one client as CSV and deletes one client on request. No other skill depends on it. Use when the user says ads database, save the ads history, pull the daily numbers, ask a question about my ads data, delete a client's data, or /jah-ads-database.
 ---
 
 # jah-ads-database
@@ -25,6 +25,8 @@ Meta keys for `pull-days` come from the client's `.env` (`META_ACCESS_TOKEN`, `M
 Run from the skill folder: `node scripts/ads_db.mjs <command>`. Exit 0 = done, 1 = refused or failed and nothing was written, 2 = bad usage or missing setup.
 
 - `init`: create the tables. Safe to run twice.
+- `validate --client DIR`: reads and checks the folder's files and counts the rows each table would get. No database, no network, writes nothing. Exit 1 on a file that is not valid JSON or when there are 0 rows besides `client.json`.
+- `bundle --client DIR [--out DIR]`: writes the same rows `sync` would save as `<key>-bundle.json` and one `<key>-<table>.csv` per table (default folder: `export/` inside the client folder). No database. Use it to hand the data to another tool or a client.
 - `sync --client DIR`: save `client.json`, `kpis.json`, `reference/numbers.json`, `research/ranked.json` or `research/ads-raw.json`, `brief.json`, `launch-sheet.json`, `launch/ad-package.json`, `tracking/proof.json`, `reports/*/numbers.json`, `decisions/*.md` and `change-log.md`. Safe to run twice: the second run adds 0 rows. A file that is not there is listed under "No data" and its table is left alone. A file that is not valid JSON stops the whole sync with nothing written. A changed `kpis.json` adds a new dated row and keeps the old one.
 - `pull-days --client DIR --days 28`: GET only. One row per ad per day: spend, impressions, reach, link clicks and results counted by the goal event (from `kpis.json`), with the currency and the account time zone. Re-pulling a day replaces it, because Meta keeps adjusting recent days (up to 28 days after they are reported). A failed pull writes nothing. 0 rows from Meta is a failure, not a pass.
 - `leads --client DIR --csv FILE`: saves record id, date, ad tags, click id, status and sale amount. It refuses a file with a column or a cell that looks like a name, email address or phone number. Those stay in the client's own CRM.
@@ -70,4 +72,4 @@ After each Monday report (jah-ads-report): `sync`, then `pull-days --days 28`, t
 
 ## Tests
 
-`npm test` (or `node --test`) runs 20 tests on a real Postgres engine (PGlite) with a fake Meta. It needs no cloud account and creates nothing online.
+`npm test` (or `node --test`) runs 24 tests on a real Postgres engine (PGlite) with a fake Meta. It needs no cloud account and creates nothing online.

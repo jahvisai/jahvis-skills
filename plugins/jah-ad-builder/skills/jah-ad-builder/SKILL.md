@@ -18,9 +18,9 @@ This skill takes finished ads (pictures or videos and a launch sheet) and gets t
 1. **Read first.** `client.json`, `kpis.json`, `launch-sheet.json`, `brief.json` if present. If `launch-sheet.json` is missing, stop and say which skill makes it.
 2. **Check the offer.** Read `offer_score` in `brief.json` (`parts`, `weakest`, `total`). The validator warns when the total is under 4 and names the weakest part. Open `references/offer-and-money.md`. Say what is missing and propose the fix before building. Use only the client's real facts.
 3. **Look at the account.** Run `jah-meta campaign list` and `jah-meta adset list` (read only). Note the objective, status and budget of what exists.
-4. **Decide where each ad goes.** Open `references/structure-rules.md`. For each ad, choose `fits_existing_ad_set`, `new_ad_set` or `new_campaign` and write the reason in a full sentence. Show the person the decision and the money check.
+4. **Decide where each ad goes.** Open `references/structure-rules.md`. For each ad, choose `fits_existing_ad_set`, `new_ad_set` or `new_campaign` and write the reason in a full sentence. Show the person the decision and the money check. Flag the placement, age and tracking traps listed in that file.
 5. **Always ask:** "Is this ad about housing, credit, employment, politics, gambling or financial products?" Write the answer in `special_ad_categories` (`[]` for none). The validator fails without it.
-6. **Write the copy.** Open `references/copy-guide.md`. Up to 5 primary texts, headlines (40 characters or fewer) and descriptions per ad. Use the launch sheet's text if it is there and good.
+6. **Write the copy.** Open `references/copy-guide.md`. Up to 5 primary texts, headlines (40 characters or fewer) and descriptions per ad. Use the launch sheet's text if it is there and good. Name each ad's format (the table in the guide) and say if the account's mix is missing one.
 7. **Write `launch/ad-package.json`.** Copy `templates/ad-package.example.json`, change the campaign and ad set, then fill the ads from `brief.json`. Only ideas with status `approved` go in. This keeps every copy option and sets the button, the 5 address tags and the file paths:
 
    ```bash

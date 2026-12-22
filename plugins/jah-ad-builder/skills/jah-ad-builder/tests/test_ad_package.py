@@ -127,6 +127,14 @@ class TestValidate(Base):
         self.assertEqual(err, [])
         self.assertTrue(any("learning" in w for w in warn))
 
+    def test_if_you_hedge_warns_not_fails(self):
+        self.pkg["ads"][0]["primary_texts"] = ["If you want whiter teeth, book 1 visit for $199."]
+        err, warn = ap.check(self.pkg, self.tmp)
+        self.assertEqual(err, [])
+        self.assertTrue(any("when you" in w for w in warn))
+        self.pkg["ads"][0]["primary_texts"] = ["When you book 1 visit, whiter teeth cost $199."]
+        self.assertFalse(any("when you" in w for w in ap.check(self.pkg, self.tmp)[1]))
+
     def test_package_that_is_not_an_object_fails(self):
         self.assertTrue(ap.check([], None)[0])
 

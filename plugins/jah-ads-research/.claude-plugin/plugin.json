@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-research",
   "version": "1.1.0",
-  "description": "Pull every active ad from each competitor's Facebook Page, rank them by days running and copies, and write research.md with breakdowns and the exact words buyers use. Optional backup source with a spending cap. Has a free no-key way.",
+  "description": "Pull every active ad from each competitor's Facebook Page, rank them by days running and copies, and write research.md with breakdowns and the exact words buyers use. Has a free no-key way.",
   "author": {
     "name": "JAHVIS AI"
   },

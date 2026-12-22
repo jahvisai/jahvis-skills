@@ -2,7 +2,7 @@
 
 Find the ads your client's competitors keep running, and the exact words their buyers use. It pulls every active ad
 from each competitor's Facebook Page, ranks them by days running and copies, and writes `research.md`. If the main source cannot
-finish, an optional backup takes over with a spending cap. It also has a free way that needs no key.
+finish, it saves what it has, says why, and you can resume it or use the free way, which needs no key.
 
 ![Example session: researching competitor ads for a dental office](assets/demo.svg)
 
@@ -69,12 +69,6 @@ SCRAPECREATORS_API_KEY=
 ```
 
   Check `.gitignore` lists `.env`. Never paste the key in chat.
-- **Backup (optional):** an [Apify](https://apify.com/) account. It runs only when ScrapeCreators cannot finish: no credits, a refused key, 3 failed tries, 3 empty pages in a row, 0 ads, or too many ads with missing dates or content. The Apify actor was listed at $0.75 per 1,000 ads [1], and one run can never cost more than $0.25. Apify's free plan includes $5 of use a month [2]. Copy your API token from your Apify account into the same `.env`:
-
-```
-APIFY_API_TOKEN=
-```
-
 - **Free way:** a Facebook or Instagram login is not needed. You open the [Meta Ad Library](https://www.facebook.com/ads/library/) in your browser.
 
 ## How to use it
@@ -106,8 +100,7 @@ Run the tests: `cd ~/.claude/skills/jah-ads-research && python3 -m unittest disc
 Edit `SKILL.md` and `scripts/adlib.py` in your copy:
 
 - **Page cap:** `DEFAULT_MAX_PAGES = 5` in `adlib.py`, or pass `--max-pages`.
-- **Backup spending cap:** `BACKUP_MAX_USD = 0.25`, for one run. One run covers one competitor. `--no-backup` switches it off.
-- **When the backup starts:** `MAX_EMPTY_PAGES = 3` and `MAX_BAD_SHARE = 0.2`.
+- **When a pull stops short:** `MAX_EMPTY_PAGES = 3` and `MAX_BAD_SHARE = 0.2`.
 - **Credit reserve:** `DEFAULT_RESERVE = 20`. The pull never takes the balance below this.
 - **Country and status:** `--country US`, `--status ACTIVE` (or `INACTIVE`, `ALL`).
 - **Number of breakdowns and buyer quotes:** `MIN_BREAKDOWNS`, `MAX_BREAKDOWNS`, `MIN_BUYER_QUOTES` in `check_research.py`.
@@ -119,8 +112,7 @@ Edit `SKILL.md` and `scripts/adlib.py` in your copy:
 - **`SCRAPECREATORS_API_KEY was not found`:** add the line to the client's `.env`, or use the free way.
 - **`ScrapeCreators refused the key (401)`:** the key is wrong or revoked. Copy a fresh one from your ScrapeCreators dashboard into `.env`.
 - **`out of credits (402)`:** buy credits, or note that a key can have its own limit. Progress is saved. Run the same pull again to resume.
-- **`PARTIAL RESULT` (exit code 3):** the ads it got are saved, but some are missing. Read the NOTE line. Raise `--max-pages`, add credits or add the backup token, then run `plan` and `pull` again.
-- **`No APIFY_API_TOKEN in .env`:** you have no backup. That is fine. Add the token only if you want one.
+- **`PARTIAL RESULT` (exit code 3):** the ads it got are saved, but some are missing. Read the NOTE line. Raise `--max-pages` or add credits, then run `plan` and `pull` again.
 - **`CONFIRM STEP`:** that is the safety stop. Run `plan`, then pass the number it prints to `--confirm`.
 - **0 ads for a competitor:** check the page ID and the country. A page can have no active ads in that country.
 - **`ranked line ... says N days but ads-raw.json gives M`:** fix the number in `research.md` to match the data.
@@ -128,11 +120,6 @@ Edit `SKILL.md` and `scripts/adlib.py` in your copy:
 ## Learn it step by step
 
 This skill has a full video lesson in the [JAHVIS AI community](https://www.skool.com/jahvis-ai), course "Meta Ads $ystems".
-
-## Sources
-
-1. [The Apify actor and its price](https://apify.com/curious_coder/facebook-ads-library-scraper)
-2. [Apify pricing](https://apify.com/pricing)
 
 ## License
 

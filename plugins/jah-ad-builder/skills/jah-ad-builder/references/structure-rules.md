@@ -22,6 +22,13 @@ Example: a result costs $45, so the ad set needs $45 x 50 / 7 = about $321 a day
 
 With one ad set, put the budget on the ad set. Meta's campaign budget only helps when there are 2 or more ad sets to share it.
 
+## Flag these in the decision
+
+- Placements: lead ads and most small budgets do best on Feeds, Stories and Reels only. Say so if Audience Network or automatic placements are on and there is no reason for them.
+- Minimum age: ad sets for a product for adults say 18 plus only when that is the real audience. Write down why.
+- Dynamic creative: leave it off until you have winners to learn from.
+- Low price offers with upsells: if every upsell page fires a Purchase, the numbers in Ads Manager are wrong. Fire it once, on the first order.
+
 ## Audience
 
 Start broad: location and age only, with Meta's automatic audience on. Narrow only when you have a reason you can write down.
