@@ -730,7 +730,9 @@ class TestFlow(Tmp):
         import layouts
         for s in styles.values():
             self.assertTrue(s["why"] and s["layout"] in layouts.LAYOUTS and s["needs"] and s["rules"], s["id"])
-            self.assertTrue((HERE.parents[1] / s["example"]).exists(), s["example"])
+            plugin = HERE.parents[1]  # example pictures ship with the plugin, not the installed skill folder
+            if (plugin / ".claude-plugin").is_dir():
+                self.assertTrue((plugin / s["example"]).exists(), s["example"])
         md = (HERE / "references" / "styles.md").read_text()
         for s in styles.values():
             self.assertIn(s["name"], md)
