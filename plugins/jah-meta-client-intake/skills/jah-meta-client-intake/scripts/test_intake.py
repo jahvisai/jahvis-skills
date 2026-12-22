@@ -18,8 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import intake  # noqa: E402
 
-PLUGIN = Path(__file__).resolve().parents[3]
-EXAMPLE = PLUGIN / "examples" / "bright-smile"
+SKILL = Path(__file__).resolve().parents[1]  # the installed skill folder; tests need nothing outside it
+EXAMPLE = SKILL / "examples" / "bright-smile"
 
 
 def run(*args):
@@ -159,7 +159,7 @@ class BuildForm(Base):
         self.assertNotIn("\u2028", re.search(r'id="form-data">(.*?)</script>', page, re.S).group(1))
 
     def test_the_page_only_writes_client_text_with_textContent(self):
-        page = (PLUGIN / "skills/jah-meta-client-intake/templates/form.html").read_text()
+        page = (SKILL / "templates/form.html").read_text()
         self.assertNotRegex(page, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(")
 
     def test_server_spec_holds_the_required_list_and_known_items(self):
@@ -209,7 +209,7 @@ class BuildForm(Base):
     def test_the_built_server_code_loads_and_the_node_tests_pass(self):
         run("build-form", self.dir)
         form = self.dir / "intake" / "form"
-        shutil.copytree(PLUGIN / "skills/jah-meta-client-intake/templates/test", form / "test")
+        shutil.copytree(SKILL / "templates/test", form / "test")
         done = subprocess.run(["node", "--test"], cwd=form, capture_output=True, text=True)
         # the node tests use the sample spec, so here we only prove the BUILT spec and handler load together
         probe = subprocess.run(["node", "-e", "import('./api/submit.js').then(m=>{if(typeof m.makeHandler!=='function')process.exit(3)})"],
@@ -218,7 +218,7 @@ class BuildForm(Base):
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_node_tests_in_the_template_pass(self):
-        done = subprocess.run(["node", "--test"], cwd=PLUGIN / "skills/jah-meta-client-intake/templates", capture_output=True, text=True)
+        done = subprocess.run(["node", "--test"], cwd=SKILL / "templates", capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout[-800:])
 
 
