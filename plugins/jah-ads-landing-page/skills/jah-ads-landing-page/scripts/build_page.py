@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """jah-ads-landing-page: build one landing page, its thank-you pages and the lead function from a template.
 
-  python3 scripts/build_page.py build  --client <folder> --idea <idea id> [--template quote --style a] [--page landing/page.json]
+  python3 scripts/build_page.py build  --folder <ads folder> --idea <idea id> [--template quote --style a] [--page landing/page.json]
   python3 scripts/build_page.py sample --template quote --style a --out <folder>       (the library samples: made-up business)
-  python3 scripts/build_page.py init   --client <folder> --template quote --style a    (copy a sample page.json to edit)
+  python3 scripts/build_page.py init   --folder <ads folder> --template quote --style a    (copy a sample page.json to edit)
   python3 scripts/build_page.py check  --out <folder>
-  python3 scripts/build_page.py choose --client <folder> --idea <idea id> [--json]   (picks the template, style and Meta event)
-  python3 scripts/build_page.py brief  --client <folder> --audience ... --feeling calm --signature-kind promise --signature-text ... --real price,photo
-  python3 scripts/build_page.py look   --client <folder>                              (warns when a page looks machine-made)
+  python3 scripts/build_page.py choose --folder <ads folder> --idea <idea id> [--business-type TEXT] [--json]   (template, style, Meta event)
+  python3 scripts/build_page.py brief  --folder <ads folder> --audience ... --feeling calm --signature-kind promise --signature-text ... --real price,photo
+  python3 scripts/build_page.py look   --folder <ads folder>                              (warns when a page looks machine-made)
 
-Reads client.json, brief.json and landing/page.json. Standard library only. Prints STOP: and exits 1 when something is wrong.
+The ads folder is for your own business, a student project or a client. --client <folder> still works.
+Reads advertiser.json (or an old client.json), brief.json and landing/page.json, in a flat folder or a staged one
+(brief in 2-creative/<dated batch>/, the page in 2-creative/<dated batch>/landing/). Standard library only.
+Prints STOP: and exits 1 when something is wrong.
 """
 from __future__ import annotations
 
@@ -26,6 +29,8 @@ sys.path.insert(0, str(HERE))
 import components as C  # noqa: E402
 import brand as B  # noqa: E402
 import ai_look as AL  # noqa: E402
+import ads_folder as AF  # noqa: E402
+import advertiser  # noqa: E402
 from components import attr, e  # noqa: E402
 
 SKILL = HERE.parent
@@ -105,7 +110,7 @@ PIXEL = ("<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.
 # ---------------------------------------------------------------- images
 
 class Images:
-    """Finds photos (library or the client's own), copies the ones used and makes <img> tags with sizes."""
+    """Finds photos (library or the advertiser's own), copies the ones used and makes <img> tags with sizes."""
 
     def __init__(self, out: Path, client: Path | None, base: str, sample: bool, notes: list):
         self.out, self.client, self.base, self.sample, self.notes = out, client, base, sample, notes
@@ -147,10 +152,10 @@ class Images:
             return f'<img src="{src}" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}"{style} {loading}>'
         if im.get("file"):
             if not self.client:
-                raise Fail("image.file needs a client folder")
+                raise Fail("image.file needs an ads folder")
             src = self.client / im["file"]
             if not src.exists():
-                raise Fail(f"image file '{im['file']}' is not in the client folder")
+                raise Fail(f"image file '{im['file']}' is not in the ads folder")
             if src.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                 raise Fail(f"photos must be JPG, PNG or WebP, not {src.suffix}")
             kb = src.stat().st_size / 1024
@@ -163,7 +168,7 @@ class Images:
             if eager and self.first is None:
                 self.first = (f"/assets/{src.name}", sizes)
             return f'<img src="/assets/{src.name}"{size} alt="{alt}"{style} {loading}>'
-        raise Fail("an image needs 'name' (library photo) or 'file' (a photo in the client folder)")
+        raise Fail("an image needs 'name' (library photo) or 'file' (a photo in the ads folder)")
 
 
 # ---------------------------------------------------------------- the Meta event
@@ -527,7 +532,7 @@ def check_page(page: dict, tpl: dict, tokens: dict, sample: bool) -> list:
 def read_design(path: Path):
     """The short design brief: who it is for, one feeling, one signature idea, what must be real. Returns (brief, problems)."""
     if not path.exists():
-        return None, [f"no design brief at {path.name}. Run: python3 scripts/build_page.py brief --client <folder> --audience \"...\" --feeling calm --signature-kind promise --signature-text \"...\" --real price,address"]
+        return None, [f"no design brief at {path.name}. Run: python3 scripts/build_page.py brief --folder <ads folder> --audience \"...\" --feeling calm --signature-kind promise --signature-text \"...\" --real price,address"]
     try:
         b = json.loads(path.read_text())
     except json.JSONDecodeError as ex:
@@ -582,9 +587,9 @@ def check_real(page: dict, cj: dict, brief: dict) -> list:
         if not qs or any(not q.get("source") for q in qs):
             bad.append("the brief says reviews must be real: add a proof.band with reviews that each have a source")
     if "address" in real and not brand.get("address"):
-        bad.append("the brief says the address must be real: add brand.address (or address in client.json)")
+        bad.append("the brief says the address must be real: add brand.address (or address in advertiser.json)")
     if "phone" in real and not brand.get("phone"):
-        bad.append("the brief says the phone must be real: add brand.phone (or phone in client.json)")
+        bad.append("the brief says the phone must be real: add brand.phone (or phone in advertiser.json)")
     return bad
 
 
@@ -648,18 +653,42 @@ def write_site(out: Path, page: dict, tpl: dict, tokens: dict, images: Images, p
     return ids
 
 
+def open_ads(a, required=True):
+    """(ws, facts) for --folder (or the old --client). A plain-words STOP when the facts file is missing."""
+    try:
+        return AF.open_folder(Path(a.client).resolve(), required=required)
+    except advertiser.AdvertiserError as ex:
+        raise Fail(str(ex)) from ex
+
+
+def brand_fonts(tpl: dict, cj: dict, notes: list) -> dict:
+    """brand.design.fonts go first in the font list; the template's own font stays as the fallback."""
+    fonts, problems = B.read_fonts(cj)
+    notes += problems
+    if not fonts:
+        return tpl
+    out = dict(tpl)
+    if fonts.get("headline"):
+        out["font_head"] = f'"{fonts["headline"]}",{tpl["font_head"]}'
+    if fonts.get("body"):
+        out["font_body"] = f'"{fonts["body"]}",{tpl["font_body"]}'
+    notes.append(f"brand fonts (advertiser.json brand.design): {', '.join(f'{k} {v}' for k, v in fonts.items())}. "
+                 "Add the font files to the page's fonts folder (or host them), or visitors see the template font")
+    return out
+
+
 def cmd_build(a):
-    client = Path(a.client).resolve()
-    cj = read_json(client / "client.json", "client.json")
-    bj = read_json(client / "brief.json", "brief.json")
+    ws, cj = open_ads(a)
+    client = ws.ads
+    bj = read_json(ws.file("brief.json"), "brief.json")
     idea = next((i for i in bj.get("ideas", []) if i.get("id") == a.idea), None)
     if not idea:
         raise Fail(f"idea '{a.idea}' is not in brief.json")
     if idea.get("status") != "approved":
         raise Fail(f"idea '{a.idea}' is '{idea.get('status')}', not approved. Approve it first")
-    out = Path(a.out).resolve() if a.out else client / "landing"
+    out = Path(a.out).resolve() if a.out else ws.dir("landing")
     page_path = Path(a.page).resolve() if a.page else out / "page.json"
-    page = read_json(page_path, "page.json (run: build_page.py init --client ... --template ... first)")
+    page = read_json(page_path, "page.json (run: build_page.py init --folder ... --template ... first)")
     if a.template:
         page["template"] = a.template
     if a.style:
@@ -671,6 +700,7 @@ def cmd_build(a):
             brand[k_page] = cj[k_client]
     tpl, tokens = load_template(page["template"], page["style"])
     notes: list = []
+    tpl = brand_fonts(tpl, cj, notes)
     brand_colors, brand_where, brand_problems = (None, "", [])
     if page.get("use_brand_colors", True) is not False:
         brand_colors, brand_where, brand_problems = B.read_brand(client, cj)
@@ -699,7 +729,7 @@ def cmd_build(a):
         bad.append(f"the page headline does not repeat the ad's promise ({score:.0%} of its words; need {MATCH_MIN:.0%}). Ad: \"{promise}\" Page: \"{hero.get('headline', '')}\"")
     if bad:
         raise Fail("\n  - ".join(["the page cannot be built:"] + bad))
-    pixel_id = a.pixel_id or env_value(client / ".env", "META_PIXEL_ID")
+    pixel_id = a.pixel_id or env_value(AF.env_file(ws), "META_PIXEL_ID")
     if pixel_id and not re.fullmatch(r"\d{10,20}", pixel_id):
         raise Fail("META_PIXEL_ID must be only digits (10 to 20)")
     if not pixel_id:
@@ -718,7 +748,7 @@ def cmd_build(a):
     print(f"headline match with the ad: {score:.0%}")
     ev = event_config(tpl, page, page.get("flow"))
     print(f"Meta event: {ev['name']}" + (" (browser only: a click to checkout, never a sale)" if ev.get("browser_only") else "") + (" with a value the server checks" if ("amount_field" in ev or "value" in ev) else ""))
-    kp = read_json(client / "kpis.json", "kpis.json", required=False) or {}
+    kp = read_json(ws.file("kpis.json"), "kpis.json", required=False) or {}
     if kp.get("goal_event") and kp["goal_event"] != ev["name"]:
         notes.append(f"kpis.json goal_event is {kp['goal_event']} but this page reports {ev['name']}: set the campaign to optimize for {ev['name']}")
     if tpl["id"] == "donate":
@@ -753,12 +783,11 @@ NEEDS_PROOF = ("tiles", "team", "comparison", "calculator", "pricing", "funds", 
 
 
 def cmd_init(a):
-    client = Path(a.client).resolve()
+    ws, cj = open_ads(a, required=False)
     src = LIB / "page-json" / f"{a.template}.json"
     page = read_json(src, f"sample page {src.name}")
     page["style"] = a.style
     page["sample"] = False
-    cj = read_json(client / "client.json", "client.json", required=False) or {}
     filled = []                                   # facts we already have go in now, so no sample fact can stay behind
     for key in ("name", "phone", "address"):
         if cj.get(key):
@@ -767,7 +796,7 @@ def cmd_init(a):
     if "checkout_url" in page and cj.get("checkout_url"):
         page["checkout_url"] = cj["checkout_url"]
         filled.append("checkout_url")
-    out = client / "landing"
+    out = ws.dir("landing")
     out.mkdir(parents=True, exist_ok=True)
     dst = out / "page.json"
     if dst.exists() and not a.force:
@@ -778,28 +807,27 @@ def cmd_init(a):
         bp.write_text(json.dumps({"audience": "", "feeling": "", "signature": {"kind": "", "text": ""}, "must_be_real": []}, indent=2) + "\n")
     print(f"OK: wrote {dst}. Rewrite every sample line (copy, photos, reviews, phone) for the real business, fill in {bp.name} (or run the brief command), then run build.")
     if filled:
-        print("filled in from client.json: " + ", ".join(filled))
+        print(f"filled in from {cj.get('_source') or 'advertiser.json'}: " + ", ".join(filled))
     proof = [s["c"] for s in page["sections"] if s.get("c", "").startswith("proof.") or s.get("c") in NEEDS_PROOF]
     if proof:
-        print("sample sections with made-up numbers, reviews or people: " + ", ".join(dict.fromkeys(proof)) + ". Delete each one unless the client gave you the real facts and where they come from")
+        print("sample sections with made-up numbers, reviews or people: " + ", ".join(dict.fromkeys(proof)) + ". Delete each one unless you have the real facts (from you or your client) and where they come from")
 
 
 def cmd_choose(a):
     import choose as CH
-    client = Path(a.client).resolve()
-    for f in ("client.json", "brief.json"):
-        if not (client / f).exists():
-            raise Fail(f"{f} not found in {client}")
-    r = CH.choose(client, a.idea)
+    ws, _ = open_ads(a)
+    if not ws.file("brief.json").exists():
+        raise Fail(f"brief.json not found at {ws.file('brief.json')}. Make the brief first (the brief skill)")
+    r = CH.choose(ws.ads, a.idea, getattr(a, "business_type", "") or "")
     print(json.dumps(r, indent=2, ensure_ascii=False) if a.json else CH.render_text(r))
     if r["decision"] == "stop":
         return 1
 
 
 def cmd_look(a):
-    client = Path(a.client).resolve()
-    page = read_json(Path(a.page).resolve() if a.page else client / "landing" / "page.json", "page.json")
-    cj = read_json(client / "client.json", "client.json", required=False) or {}
+    ws, cj = open_ads(a, required=False)
+    client = ws.ads
+    page = read_json(Path(a.page).resolve() if a.page else ws.dir("landing") / "page.json", "page.json")
     tpl, tokens = load_template(page["template"], page.get("style", "a"))
     colors = B.read_brand(client, cj)[0] if page.get("use_brand_colors", True) is not False else None
     if colors:
@@ -811,8 +839,8 @@ def cmd_look(a):
 
 
 def cmd_brief(a):
-    client = Path(a.client).resolve()
-    d = client / "landing"
+    ws, _ = open_ads(a, required=False)
+    d = ws.dir("landing")
     d.mkdir(parents=True, exist_ok=True)
     path = d / "design-brief.json"
     old = read_json(path, path.name) if path.exists() else {}
@@ -842,7 +870,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--client", required=True)
+    b.add_argument("--folder", "--client", dest="client", required=True)
     b.add_argument("--idea", required=True)
     b.add_argument("--out")
     b.add_argument("--page")
@@ -857,21 +885,22 @@ def main(argv=None):
     s.add_argument("--out", required=True)
     s.add_argument("--base", default="../../")
     i = sub.add_parser("init")
-    i.add_argument("--client", required=True)
+    i.add_argument("--folder", "--client", dest="client", required=True)
     i.add_argument("--template", required=True)
     i.add_argument("--style", default="a")
     i.add_argument("--force", action="store_true")
     c = sub.add_parser("check")
     c.add_argument("--out", required=True)
     ch = sub.add_parser("choose")
-    ch.add_argument("--client", required=True)
+    ch.add_argument("--folder", "--client", dest="client", required=True)
     ch.add_argument("--idea", required=True)
+    ch.add_argument("--business-type", help="what the person typed when asked what kind of business this is")
     ch.add_argument("--json", action="store_true")
     lk = sub.add_parser("look")
-    lk.add_argument("--client", required=True)
+    lk.add_argument("--folder", "--client", dest="client", required=True)
     lk.add_argument("--page")
     br = sub.add_parser("brief")
-    br.add_argument("--client", required=True)
+    br.add_argument("--folder", "--client", dest="client", required=True)
     br.add_argument("--audience")
     br.add_argument("--feeling", choices=sorted(FEELINGS))
     br.add_argument("--signature-kind", choices=["promise", "number", "quote"])

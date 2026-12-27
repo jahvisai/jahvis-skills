@@ -63,8 +63,8 @@ class Choose(unittest.TestCase):
     def test_same_files_give_the_same_answer(self):
         self.assertEqual(CH.choose(EXAMPLE, "saturday-open"), CH.choose(EXAMPLE, "saturday-open"))
 
-    def test_roofer_who_wants_a_price_gets_quote(self):
-        r = self.pick("Roofing", "roofing", "instant roof price", "Free roof estimate")
+    def test_plumber_who_wants_a_price_gets_quote(self):
+        r = self.pick("Northside Plumbing", "plumbing", "instant repair price", "Free repair estimate")
         self.assertEqual((r["template"], r["event"]["name"]), ("quote", "Lead"))
 
     def test_nonprofit_gets_donate_with_a_value_and_an_honest_note(self):
@@ -117,7 +117,7 @@ class Choose(unittest.TestCase):
         self.assertEqual(CH.choose(client(self.tmp.name, "B", "gym", "x"), "nope")["decision"], "stop")
 
     def test_missing_facts_are_listed_never_invented(self):
-        r = self.pick("Bare", "roofing", "instant roof price", "", extra={"privacy_url": "", "phone": ""})
+        r = self.pick("Bare", "plumbing", "instant repair price", "", extra={"privacy_url": "", "phone": ""})
         text = " ".join(r["missing"])
         for must in ("privacy", "phone", "photo", "price"):
             self.assertIn(must, text.lower())

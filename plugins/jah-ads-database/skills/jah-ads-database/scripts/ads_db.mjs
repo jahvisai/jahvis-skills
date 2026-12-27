@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// jah-ads-database: one Postgres database that keeps the history of every ads client.
+// jah-ads-database: one Postgres database that keeps the ads history of one business or many (your own, or clients).
 //
 //   node ads_db.mjs init
-//   node ads_db.mjs sync --client ../clients/bright-smile
-//   node ads_db.mjs validate --client ../clients/bright-smile
-//   node ads_db.mjs bundle --client ../clients/bright-smile --out out/
-//   node ads_db.mjs pull-days --client ../clients/bright-smile --days 28
-//   node ads_db.mjs leads --client ../clients/bright-smile --csv leads.csv
+//   node ads_db.mjs sync --folder ../ads/bright-smile
+//   node ads_db.mjs validate --folder ../ads/bright-smile
+//   node ads_db.mjs bundle --folder ../ads/bright-smile --out out/
+//   node ads_db.mjs pull-days --folder ../ads/bright-smile --days 28
+//   node ads_db.mjs leads --folder ../ads/bright-smile --csv leads.csv
 //   node ads_db.mjs query --question cost_per_result_by_week
 //   node ads_db.mjs query --sql "select client_key, count(*) from ad_days group by 1"
-//   node ads_db.mjs export --client bright-smile
+//   node ads_db.mjs export --key bright-smile
 //   node ads_db.mjs delete-client bright-smile --confirm bright-smile
 //
-// The client folder stays the working copy the other skills use. This database only keeps the history.
+// The ads folder (advertiser.json, or an old client.json) stays the working copy the other skills use. This database only keeps the history.
 // It works with any Postgres (Neon, Supabase, a local one): it reads DATABASE_URL from the environment,
-// then .env.local, then .env (this folder, the client folder, --env-dir, or ~/ads-database). Nothing here prints a key, a password or the database address.
+// then .env.local, then .env (this folder, the ads folder, --env-dir, or ~/ads-database). Nothing here prints a key, a password or the database address.
 // Exit codes: 0 done, 1 refused or failed (nothing was written), 2 bad usage or missing setup.
 import { parseArgs } from 'node:util';
 import fs from 'node:fs';
@@ -22,6 +22,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { locate, load as loadAdvertiser, fileOf } from './advertiser.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_GRAPH_VERSION = 'v25.0'; // a setting: change it here, or set META_API_VERSION in the client's .env
@@ -269,8 +270,7 @@ async function cmdInit() {
 // ---------------------------------------------------------------------------------------------------------
 // sync: client folder files -> tables
 // ---------------------------------------------------------------------------------------------------------
-function readJsonFile(dir, rel, problems) {
-  const file = path.join(dir, rel);
+function readJsonFile(dir, rel, problems, file = path.join(dir, rel)) {
   if (!fs.existsSync(file)) return { state: 'missing' };
   try { return { state: 'ok', data: JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) }; } catch (e) {
     problems.push(`${rel} is not valid JSON (${e.message.slice(0, 80)})`);
@@ -312,46 +312,66 @@ export function parseChangeLog(text) {
   return { rows: rows.filter((r) => { const k = r.changed_on + r.change_text; if (seen.has(k)) return false; seen.add(k); return true; }), skipped };
 }
 
-// Reads and checks the client folder. No database, no network. Returns everything sync, validate and bundle need.
-function readClientFolder(o) {
-  if (!o.client) throw new Fail('Give the client folder: sync --client <folder>', 2);
-  const dir = path.resolve(o.client);
-  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Fail(`${o.client} is not a folder.`, 2);
-  const problems = [], noData = [], notes = [];
-  const J = (rel) => { const r = readJsonFile(dir, rel, problems); if (r.state === 'missing') noData.push(rel); return r; };
+const NO_FACTS = 'No advertiser.json (or old client.json) in that folder, so there is no key to file the rows under. '
+  + 'Make one with the jah-meta-client-intake skill (it sets up your own business too), or pass --key <key>.';
 
-  const cj = J('client.json');
-  const client = cj.state === 'ok' && isObj(cj.data) ? cj.data : null;
-  if (cj.state === 'ok' && !client) problems.push('client.json must be a JSON object');
-  const key = client?.client_key || o['client-key'];
-  if (cj.state === 'missing' && !o['client-key']) {
-    throw new Fail('No client.json in that folder, so there is no client_key to file the rows under. Run the intake skill first, or pass --client-key <key>.');
+// The advertiser's ads folder and facts: advertiser.json first, then an old client.json. Works for your own business or a
+// client, in a staged folder (1-research, 2-creative, 3-launches, 4-reports) or an old flat one.
+// Returns { ws, dir, facts, factsKind, key, given, problems }. The key is `key` or `client_key`, or --key / --client-key.
+export function readFacts(o, usage) {
+  const folder = o.folder || o.client;
+  if (!folder) throw new Fail(usage, 2);
+  const start = path.resolve(folder);
+  if (!fs.existsSync(start) || !fs.statSync(start).isDirectory()) throw new Fail(`${folder} is not a folder.`, 2);
+  const ws = locate(start);
+  const problems = [];
+  let facts = null;
+  if (ws.factsFile) {
+    const r = readJsonFile(ws.ads, ws.factsKind, problems, ws.factsFile);
+    if (r.state === 'ok' && !isObj(r.data)) problems.push(`${ws.factsKind} must be a JSON object`);
+    if (r.state === 'ok' && isObj(r.data)) facts = loadAdvertiser(ws);
   }
+  const given = o.key || o['client-key'];
+  // An old client.json keeps its old rule: the key is client_key. advertiser.json may use key, client_key or its name.
+  const fromFile = !facts ? '' : ws.factsKind === 'client.json' ? (facts.client_key && String(facts.client_key)) || '' : facts.key;
+  return { ws, dir: ws.ads, facts, factsKind: ws.factsKind, key: fromFile || given, given, problems };
+}
+
+// Reads and checks the advertiser's folder. No database, no network. Returns everything sync, validate and bundle need.
+function readClientFolder(o) {
+  const { ws, dir, facts, factsKind, key, given, problems } = readFacts(o, 'Give the ads folder: sync --folder <folder> (or --client <folder>)');
+  const noData = [], notes = [];
+  const rel = (name) => path.relative(dir, fileOf(ws, name)).split(path.sep).join('/');
+  const J = (name) => { const r = readJsonFile(dir, rel(name), problems, fileOf(ws, name)); if (r.state === 'missing') noData.push(name); return r; };
+
+  const client = facts;
+  if (!factsKind && !given) throw new Fail(NO_FACTS);
   if (!key || !KEY_RE.test(String(key))) {
-    problems.push(`client_key "${key ?? ''}" must be 1 to 64 characters: lowercase letters, numbers, dot, dash or underscore`);
+    problems.push(`key "${key ?? ''}" (key or client_key in ${factsKind || 'advertiser.json'}) must be 1 to 64 characters: lowercase letters, numbers, dot, dash or underscore`);
   }
 
   const kpis = J('kpis.json'), audit = J('reference/numbers.json'), brief = J('brief.json'), sheet = J('launch-sheet.json');
   const pkg = J('launch/ad-package.json'), proof = J('tracking/proof.json');
-  const ranked = readJsonFile(dir, 'research/ranked.json', problems);
-  const raw = readJsonFile(dir, 'research/ads-raw.json', problems);
+  const ranked = readJsonFile(dir, rel('research/ranked.json'), problems, fileOf(ws, 'research/ranked.json'));
+  const raw = readJsonFile(dir, rel('research/ads-raw.json'), problems, fileOf(ws, 'research/ads-raw.json'));
   if (ranked.state === 'missing' && raw.state === 'missing') noData.push('research/ads-raw.json or research/ranked.json');
 
   const reportFiles = [];
-  const reportsDir = path.join(dir, 'reports');
+  const reportsDir = fileOf(ws, 'reports/');
   if (fs.existsSync(reportsDir)) {
     for (const d of fs.readdirSync(reportsDir).sort()) {
-      if (fs.existsSync(path.join(reportsDir, d, 'numbers.json'))) reportFiles.push(`reports/${d}/numbers.json`);
+      const f = path.join(reportsDir, d, 'numbers.json');
+      if (fs.existsSync(f)) reportFiles.push(path.relative(dir, f).split(path.sep).join('/'));
     }
   }
-  const reports = reportFiles.map((rel) => ({ rel, ...readJsonFile(dir, rel, problems) }));
+  const reports = reportFiles.map((r) => ({ rel: r, ...readJsonFile(dir, r, problems) }));
   if (!reportFiles.length) noData.push('reports/*/numbers.json');
 
   const decFiles = [];
-  const decDir = path.join(dir, 'decisions');
+  const decDir = fileOf(ws, 'decisions');
   if (fs.existsSync(decDir)) for (const f of fs.readdirSync(decDir).sort()) if (/^\d{4}-\d{2}-\d{2}\.md$/.test(f)) decFiles.push(f);
   if (!decFiles.length) noData.push('decisions/*.md');
-  const clFile = path.join(dir, 'change-log.md');
+  const clFile = fileOf(ws, 'change-log.md');
   const changeLog = fs.existsSync(clFile) ? parseChangeLog(fs.readFileSync(clFile, 'utf8')) : null;
   if (!changeLog) noData.push('change-log.md');
 
@@ -363,7 +383,7 @@ function readClientFolder(o) {
   const rowsOf = (res, wanted) => {
     if (res.state !== 'ok') return null;
     if (isObj(res.data) && res.data.client_key && res.data.client_key !== key) {
-      notes.push(`${wanted}: skipped, it is for client "${res.data.client_key}" and this folder is "${key}"`);
+      notes.push(`${wanted}: skipped, it is for "${res.data.client_key}" and this folder is "${key}"`);
       return null;
     }
     return res.data;
@@ -373,7 +393,7 @@ function readClientFolder(o) {
   const c = client || {};
   const budget = isObj(c.budget) ? c.budget : {};
   const econ = isObj(c.economics) ? c.economics : {};
-  const profile = client ? { ...c, budget: { ...budget, approver: undefined }, open_items: undefined } : null;
+  const profile = client ? { ...c, budget: { ...budget, approver: undefined }, open_items: undefined, _source: undefined } : null;
   const auditData = rowsOf(audit, 'reference/numbers.json');
   P.clients = [{
     client_key: key, name: txt(c.name, 300), website: txt(c.website, 500), goal_result: txt(c.goal?.result, 300),
@@ -502,7 +522,7 @@ function readClientFolder(o) {
   P.change_log = changeLog ? changeLog.rows : [];
   if (changeLog?.skipped) notes.push(`change-log.md: ${changeLog.skipped} line(s) did not start with a date and were not saved`);
 
-  return { dir, key, P, k, kpiValues, noData, notes };
+  return { dir, key, factsKind, layout: ws.layout, P, k, kpiValues, noData, notes };
 }
 
 // The row counts, in the order the tables are shown everywhere.
@@ -519,12 +539,12 @@ function folderLines(F) {
 // validate: read and check the folder, write nothing, touch no network and no database.
 async function cmdValidate(o) {
   const F = readClientFolder(o);
-  say(`Checked client "${F.key}" in ${path.basename(F.dir)}. Nothing was written and nothing was sent.`);
+  say(`Checked "${F.key}" (${F.factsKind || 'no facts file, --key given'}) in ${path.basename(F.dir)}. Nothing was written and nothing was sent.`);
   let rows = 0;
   for (const [t, n] of folderLines(F)) { say(`  ${t}: ${n} row(s) ready`); if (t !== 'clients') rows += n; }
   if (F.noData.length) say(`No data (file not found): ${F.noData.join(', ')}`);
   for (const n of F.notes) say(`Note: ${n}`);
-  if (!rows) throw new Fail('0 rows found besides client.json. A check that read nothing is not a pass: add the files from the other skills first.');
+  if (!rows) throw new Fail('0 rows found besides advertiser.json (or client.json). A check that read nothing is not a pass: add the files from the other skills first.');
   say('The folder is valid.');
 }
 
@@ -610,7 +630,7 @@ async function cmdSync(o) {
       return { before, after, kpiNote };
     });
 
-    say(`Synced client "${key}" from ${path.basename(dir)}.`);
+    say(`Synced "${key}" from ${path.basename(dir)}.`);
     const lines = folderLines({ P, kpiValues }).map((l) => (l[0] === 'kpi_targets' ? [l[0], l[1], result.kpiNote] : l));
     let added = 0;
     for (const [t, read, note] of lines) {
@@ -704,21 +724,20 @@ function makeMeta(env) {
 const INSIGHT_FIELDS = 'campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,spend,impressions,reach,inline_link_clicks,actions,date_start,date_stop';
 
 async function cmdPullDays(o) {
-  if (!o.client) throw new Fail('Give the client folder: pull-days --client <folder> --days 28', 2);
-  const dir = path.resolve(o.client);
+  const F = readFacts(o, 'Give the ads folder: pull-days --folder <folder> --days 28');
+  const dir = F.dir;
   const days = Number(o.days ?? 28);
   if (!Number.isInteger(days) || days < 1 || days > 90) throw new Fail('--days must be a whole number from 1 to 90.', 2);
-  const env = { ...parseEnvFile(path.join(dir, '.env')) };
+  const env = { ...parseEnvFile(path.join(F.ws.start, '.env')), ...parseEnvFile(path.join(dir, '.env')) };
   for (const k of ['META_ACCESS_TOKEN', 'META_AD_ACCOUNT_ID', 'META_APP_SECRET', 'META_API_VERSION']) if (!env[k] && process.env[k]) env[k] = process.env[k];
   hide(env.META_ACCESS_TOKEN); hide(env.META_APP_SECRET);
   if (!env.META_ACCESS_TOKEN || !env.META_AD_ACCOUNT_ID) {
-    throw new Fail('META_ACCESS_TOKEN and META_AD_ACCOUNT_ID must both be set in the client .env file (names only shown, never values).', 2);
+    throw new Fail('META_ACCESS_TOKEN and META_AD_ACCOUNT_ID must both be set in the ads folder .env file (names only shown, never values).', 2);
   }
-  const cj = readJsonFile(dir, 'client.json', []);
-  const kp = readJsonFile(dir, 'kpis.json', []);
-  const key = cj.data?.client_key || o['client-key'];
-  if (!key || !KEY_RE.test(String(key))) throw new Fail('No valid client_key: add client.json to the folder or pass --client-key.', 2);
-  const goalText = o['goal-event'] || kp.data?.goal_event || cj.data?.goal?.result;
+  const kp = readJsonFile(dir, 'kpis.json', [], fileOf(F.ws, 'kpis.json'));
+  const key = F.key;
+  if (!key || !KEY_RE.test(String(key))) throw new Fail(`No valid key: ${NO_FACTS}`, 2);
+  const goalText = o['goal-event'] || kp.data?.goal_event || F.facts?.goal?.result;
   const action = goalAction(goalText);
   if (!action) throw new Fail('No goal event. Set goal_event in kpis.json (for example "lead"), or pass --goal-event lead. Results are counted by one event only.', 2);
   const act = env.META_AD_ACCOUNT_ID.startsWith('act_') ? env.META_AD_ACCOUNT_ID : `act_${env.META_AD_ACCOUNT_ID}`;
@@ -764,7 +783,7 @@ async function cmdPullDays(o) {
   const db = await connect([dir]);
   try {
     const exists = await db.query('SELECT 1 FROM clients WHERE client_key = $1', [key]);
-    if (!exists.rows.length) throw new Fail(`Client "${key}" is not in the database yet. Run sync --client ${o.client} first.`);
+    if (!exists.rows.length) throw new Fail(`"${key}" is not in the database yet. Run sync --folder ${o.folder || o.client} first.`);
     const out = await inTransaction(db, async () => {
       const del = await db.query('DELETE FROM ad_days WHERE client_key = $1 AND day BETWEEN $2 AND $3', [key, since, until]);
       await upsert(db, 'ad_days', [['client_key'], ['ad_id'], ['day'], ['ad_name'], ['adset_id'], ['adset_name'], ['campaign_id'], ['campaign_name'],
@@ -877,17 +896,17 @@ export function readLeadsCsv(csvText) {
 }
 
 async function cmdLeads(o) {
-  if (!o.client || !o.csv) throw new Fail('Use: leads --client <folder> --csv <file>', 2);
-  const dir = path.resolve(o.client);
-  const cj = readJsonFile(dir, 'client.json', []);
-  const key = cj.data?.client_key || o['client-key'];
-  if (!key || !KEY_RE.test(String(key))) throw new Fail('No valid client_key: add client.json to the folder or pass --client-key.', 2);
+  if (!o.csv) throw new Fail('Use: leads --folder <folder> --csv <file>', 2);
+  const F = readFacts(o, 'Use: leads --folder <folder> --csv <file>');
+  const dir = F.dir;
+  const key = F.key;
+  if (!key || !KEY_RE.test(String(key))) throw new Fail(`No valid key: ${NO_FACTS}`, 2);
   if (!fs.existsSync(o.csv)) throw new Fail(`${o.csv} was not found.`, 2);
   const parsed = readLeadsCsv(fs.readFileSync(o.csv, 'utf8'));
   const db = await connect([dir]);
   try {
     const exists = await db.query('SELECT 1 FROM clients WHERE client_key = $1', [key]);
-    if (!exists.rows.length) throw new Fail(`Client "${key}" is not in the database yet. Run sync --client ${o.client} first.`);
+    if (!exists.rows.length) throw new Fail(`"${key}" is not in the database yet. Run sync --folder ${o.folder || o.client} first.`);
     const before = await count(db, 'leads', key);
     await inTransaction(db, () => upsert(db, 'leads', [['client_key'], ['record_id'], ['lead_date'], ['campaign'], ['ad_set'], ['ad_name'],
       ['click_id'], ['fbc'], ['fbp'], ['status'], ['sale_amount']], ['client_key', 'record_id'], parsed.rows.map((r) => ({ client_key: key, ...r }))));
@@ -986,8 +1005,8 @@ async function cmdQuery(o) {
 // export and delete-client
 // ---------------------------------------------------------------------------------------------------------
 async function cmdExport(o) {
-  const key = o.client;
-  if (!key || !KEY_RE.test(key)) throw new Fail('Use: export --client <client key> (the key, for example bright-smile, not a folder).', 2);
+  const key = o.client || o.key;
+  if (!key || !KEY_RE.test(key)) throw new Fail('Use: export --key <key> (or --client <key>): the key, for example bright-smile, not a folder.', 2);
   const db = await connect();
   try {
     const exists = await db.query('SELECT 1 FROM clients WHERE client_key = $1', [key]);
@@ -1039,17 +1058,18 @@ const HELP = `jah-ads-database: one Postgres database that keeps the history of 
 
 Commands (run: node scripts/ads_db.mjs <command> [options]):
   init                                     make the tables (safe to run twice)
-  sync --client DIR                        save the client folder's files (client.json, kpis.json, reports, ...). Safe to run twice.
-  validate --client DIR                    check the folder's files and count the rows. No database, no network.
-  bundle --client DIR [--out DIR]          write the same rows as <key>-bundle.json and one <key>-<table>.csv each. No database.
-  pull-days --client DIR [--days 28]       read Meta (GET only): one row per ad per day. Re-pulled days are replaced.
-  leads --client DIR --csv FILE            save a lead's record id, date, ad tags, click id, status and sale amount. No names, emails or phones.
+  sync --folder DIR                        save the ads folder's files (advertiser.json or client.json, kpis.json, reports, ...). Safe to run twice.
+  validate --folder DIR                    check the folder's files and count the rows. No database, no network.
+  bundle --folder DIR [--out DIR]          write the same rows as <key>-bundle.json and one <key>-<table>.csv each. No database.
+  pull-days --folder DIR [--days 28]       read Meta (GET only): one row per ad per day. Re-pulled days are replaced.
+  leads --folder DIR --csv FILE            save a lead's record id, date, ad tags, click id, status and sale amount. No names, emails or phones.
   query --sql "select ..."                 read only: one statement, up to --limit rows (default 200, max 1000). Also --format json or csv.
   query --question NAME                    run a ready question from templates/questions.sql (--list-questions shows them)
-  export --client KEY [--out DIR]          one CSV file per table for one client
-  delete-client KEY --confirm KEY          delete every row for one client
+  export --key KEY [--out DIR]             one CSV file per table for one advertiser
+  delete-client KEY --confirm KEY          delete every row for one advertiser
 
-Setup: DATABASE_URL in the environment, or in .env.local or .env in this folder, the client folder, --env-dir DIR or ~/ads-database. Meta keys (META_ACCESS_TOKEN, META_AD_ACCOUNT_ID) in the client's .env.
+Setup: DATABASE_URL in the environment, or in .env.local or .env in this folder, the ads folder, --env-dir DIR or ~/ads-database. Meta keys (META_ACCESS_TOKEN, META_AD_ACCOUNT_ID) in the ads folder's .env.
+The ads folder: advertiser.json first, then an old client.json; a flat or a staged (1-research ... 4-reports) folder. --client DIR still works.
 Nothing prints a key or the database address. Exit: 0 done, 1 refused or failed (nothing written), 2 bad usage or missing setup.
 `;
 
@@ -1061,7 +1081,7 @@ export async function main(argv) {
     parsed = parseArgs({
       args: argv.slice(1), allowPositionals: true,
       options: {
-        client: { type: 'string' }, 'client-key': { type: 'string' }, days: { type: 'string' }, csv: { type: 'string' }, sql: { type: 'string' },
+        client: { type: 'string' }, folder: { type: 'string' }, 'client-key': { type: 'string' }, key: { type: 'string' }, days: { type: 'string' }, csv: { type: 'string' }, sql: { type: 'string' },
         question: { type: 'string' }, 'list-questions': { type: 'boolean' }, limit: { type: 'string' }, format: { type: 'string' },
         out: { type: 'string' }, 'env-dir': { type: 'string' }, confirm: { type: 'string' }, 'goal-event': { type: 'string' }, help: { type: 'boolean' },
       },

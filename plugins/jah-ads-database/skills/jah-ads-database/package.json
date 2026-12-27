@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "One Postgres database for the history of every ads client.",
+  "description": "One Postgres database for the ads history of one business or many.",
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test"

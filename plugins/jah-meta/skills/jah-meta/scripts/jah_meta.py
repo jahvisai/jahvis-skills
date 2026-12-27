@@ -4,7 +4,7 @@
   jah-meta check                          is everything set up?
   jah-meta campaign list                  full list, as JSON
   jah-meta insights get --date-preset last_7d
-  jah-meta --client acme ad list          pick a client by name (see below)
+  jah-meta --client acme ad list          pick a named ad account (see below)
   jah-meta --account act_123 ad list      pick an ad account by number
   jah-meta campaign create --name "Test" --objective OUTCOME_LEADS     (made PAUSED)
 
@@ -13,11 +13,11 @@ Runs straight away: reading, dry runs, PAUSED drafts, pausing, renaming.
 Needs a person's yes each time: turning on, budgets, bids, schedules, swaps, deletes
 and anything this tool does not recognize.
 
-Settings come from .env (names match the course): META_ACCESS_TOKEN is the key, META_AD_ACCOUNT_ID (starts act_)
+Settings come from .env: META_ACCESS_TOKEN is the key, META_AD_ACCOUNT_ID (starts act_)
 is the default ad account.
-Several clients: ACME_META_AD_ACCOUNT_ID=act_123 makes `--client acme` work.
-ACME_META_ACCESS_TOKEN gives that client its own key; without it the shared META_ACCESS_TOKEN is used.
-Once any client is named, every command must say which one.
+Several ad accounts (your own businesses or clients): ACME_META_AD_ACCOUNT_ID=act_123 makes `--client acme` work.
+ACME_META_ACCESS_TOKEN gives that account its own key; without it the shared META_ACCESS_TOKEN is used.
+Once any account is named, every command must say which one.
 """
 import json
 import os
@@ -367,7 +367,7 @@ def main(argv):
     if client:
         if client not in clients(env):
             raise Stop("I can't read .env from here. Run this again outside the sandbox." if blocked else
-                       f"No client called {client.lower()}. Known: {', '.join(c.lower() for c in clients(env)) or 'none'}.")
+                       f"No ad account named {client.lower()} in .env. Known: {', '.join(c.lower() for c in clients(env)) or 'none'}.")
         wanted = clients(env)[client]
     token = find_token(env, blocked, client)
     account = None if (resource, action) == ("adaccount", "list") else pick_account(cli, token, wanted, env)

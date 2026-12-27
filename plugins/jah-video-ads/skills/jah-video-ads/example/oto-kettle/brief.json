@@ -10,9 +10,7 @@
       "hook": "Is your pour-over too fast?",
       "main_point": "A gooseneck spout gives you a thin steady stream.",
       "learns_from": {
-        "competitor": "made up",
-        "ad_archive_id": "",
-        "link": ""
+        "pick": "slow-pour-closeup"
       },
       "rule": "",
       "rule_source": "",

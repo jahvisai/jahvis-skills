@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "own",
+  "key": "northside-plumbing",
+  "name": "Northside Plumbing",
+  "business_type": "plumbing",
+  "goal": {
+    "result": "get repair price requests"
+  },
+  "offer": {
+    "what": "Free repair price in one minute",
+    "proof": [
+      "Family owned since 2009"
+    ]
+  },
+  "privacy_url": "https://northside-plumbing.example/privacy",
+  "phone": "(555) 010-0142",
+  "brand": {
+    "colors": [
+      "#1f5fa8",
+      "#222222"
+    ]
+  }
+}

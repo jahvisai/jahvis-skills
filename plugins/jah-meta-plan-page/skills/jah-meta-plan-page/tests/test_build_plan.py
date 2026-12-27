@@ -91,6 +91,16 @@ class TestBuild(Base):
         (self.client / "research.md").write_text("# Research\n\nOne " + chr(8212) + " two.\n")
         self.assertEqual(self.run_build(), 1)
 
+    def test_idea_that_names_a_pick_shows_who_it_learned_from(self):
+        (self.client / "research").mkdir(exist_ok=True)
+        (self.client / "research" / "picked.md").write_text(
+            "# Picked ads\n\n## pick-1\n- ad_id: 900\n- advertiser: Pick Maker Co\n- link: https://example.com/ad/900\n- why: long runner\n")
+        self.edit("brief.json", lambda d: d["ideas"][0].update(learns_from={"pick": "pick-1"}))
+        self.assertEqual(self.run_build(), 0)
+        data = (self.tmp / "out" / "api" / "_plan-data.js").read_text()
+        self.assertIn("Learned from", data)
+        self.assertIn("Pick Maker Co", data)
+
     def test_bad_idea_id_fails(self):
         self.edit("brief.json", lambda d: d["ideas"][0].update(id="Bad Id"))
         self.assertEqual(self.run_build(), 1)
@@ -110,6 +120,87 @@ class TestBuild(Base):
     def test_missing_config_fails_with_exit_1(self):
         (self.client / "plan.config.json").unlink()
         self.assertEqual(self.run_build(), 1)
+
+
+import advertiser  # noqa: E402
+
+OWN = {"schema": 1, "type": "own", "name": "Evening Writers Club",
+       "offer": {"what": "A monthly writing membership", "price": "$29 a month", "reason_to_act": "", "proof": ["148 members (counted 2026-01-05)"]},
+       "goal": {"result": "sales"}, "economics": {"max_cost_per_result": 45},
+       "open_items": [{"question": "Pick the photo for the first ad", "owner": "you"}]}
+
+
+class TestOwnMode(unittest.TestCase):
+    """Your own business: one local plan.md, no website, no votes, never refused for a missing input."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.own = self.tmp / "own"
+        self.own.mkdir()
+        (self.own / "advertiser.json").write_text(json.dumps(OWN))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def build(self):
+        return build_plan.main(["--client", str(self.own), "--out", str(self.tmp / "out")])
+
+    def test_own_mode_writes_plan_md_and_builds_no_site_with_kpis_and_audit_missing(self):
+        self.assertEqual(self.build(), 0)  # no kpis.json, no audit, no research, no brief, no plan.config.json
+        self.assertFalse((self.tmp / "out").exists())
+        self.assertFalse((self.own / "plan" / "site").exists())
+        text = (self.own / "plan" / "plan.md").read_text()
+        for want in ("Evening Writers Club", "A monthly writing membership", "$29 a month", "148 members", "none, and none is invented",
+                     "Most you can pay for 1 result: $45", "Not made yet: the account audit", "Not made yet: the targets", "Pick the photo for the first ad"):
+            self.assertIn(want, text)
+        for never in ("Approve", "Yes / Change it / No", "PLAN_PASSWORD", chr(8212)):
+            self.assertNotIn(never, text)
+
+    def test_own_mode_in_a_staged_folder_shows_picked_ads_and_ideas(self):
+        for d in ("1-research", "2-creative/2026-01-10-first"):
+            (self.own / d).mkdir(parents=True)
+        ws = advertiser.locate(self.own)
+        ws.picked_file.write_text(advertiser.PICKED_HEAD + "\n" + advertiser.format_pick(
+            {"id": "p1", "advertiser": "Example Novel Lab", "format": "image", "days_running": 90, "why": "Plain words, a real member"}))
+        ws.file("brief.json").write_text(json.dumps({"ideas": [{"id": "i01", "name": "First draft in 90 days", "status": "proposed", "learns_from": {"pick": "p1"}}]}))
+        ws.file("kpis.json").write_text("{broken")
+        self.assertEqual(self.build(), 0)
+        f = ws.file("plan/plan.md")
+        self.assertIn("2026-01-10-first", str(f))
+        text = f.read_text()
+        self.assertIn("Example Novel Lab", text)
+        self.assertIn("First draft in 90 days: proposed", text)
+        self.assertIn("learns from p1", text)
+        self.assertIn("not valid JSON", text)
+
+    def test_client_mode_still_refuses_without_its_inputs(self):
+        c = self.tmp / "client"
+        shutil.copytree(EXAMPLE, c)
+        (c / "kpis.json").unlink()
+        for f in (c / "reference").glob("audit-*.md"):
+            f.unlink()
+        self.assertEqual(build_plan.main(["--client", str(c), "--out", str(self.tmp / "out")]), 1)
+        self.assertFalse((self.tmp / "out").exists())
+        self.assertFalse((c / "plan" / "plan.md").exists())
+
+    def test_client_advertiser_json_builds_the_site(self):
+        c = self.tmp / "client"
+        shutil.copytree(EXAMPLE, c)
+        d = json.loads((c / "client.json").read_text())
+        d["type"] = "client"
+        (c / "advertiser.json").write_text(json.dumps(d))
+        (c / "client.json").unlink()
+        self.assertEqual(build_plan.main(["--client", str(c), "--out", str(self.tmp / "out")]), 0)
+        self.assertTrue((self.tmp / "out" / "api" / "_plan-data.js").exists())
+
+    def test_picked_ads_show_on_the_client_research_section(self):
+        c = self.tmp / "client"
+        shutil.copytree(EXAMPLE, c)
+        (c / "research").mkdir()
+        (c / "research" / "picked.md").write_text(advertiser.PICKED_HEAD + "\n" + advertiser.format_pick(
+            {"id": "p1", "advertiser": "Example Clinic", "format": "image", "why": "PICK-MARKER clear offer"}))
+        self.assertEqual(build_plan.main(["--client", str(c), "--out", str(self.tmp / "out")]), 0)
+        self.assertIn("PICK-MARKER", (self.tmp / "out" / "api" / "_plan-data.js").read_text())
 
 
 class TestExport(Base):

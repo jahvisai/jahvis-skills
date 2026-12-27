@@ -24,7 +24,7 @@
    "picture": "a close detail that proves one true fact",
    "spoken": "one real fact said plainly",
    "on_screen": "that fact as a number or short phrase",
-   "check": "The fact is in client.json."
+   "check": "The fact is in advertiser.json (or an old client.json)."
   },
   {
    "id": "curiosity",

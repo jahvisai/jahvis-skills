@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Weekly ad decisions from files you already have. Offline: it never calls Meta and changes nothing.
 
-  python3 optimize.py --client .                 # write decisions/YYYY-MM-DD.md
-  python3 optimize.py --client . --check         # fail if the newest decisions file still has [[WRITE: ...]] gaps
+  python3 optimize.py --folder .                 # write decisions/YYYY-MM-DD.md (--client . works the same)
+  python3 optimize.py --folder . --check         # fail if the newest decisions file still has [[WRITE: ...]] gaps
 
-Reads: reports/*/numbers.json (made by the weekly report skill), kpis.json, change-log.md, client.json (optional).
+Works for your own business or a client. Reads: reports/*/numbers.json (made by the weekly report skill), kpis.json,
+change-log.md, advertiser.json (or an old client.json, optional), rules.md (optional, "Price in ideas: no").
+In a staged folder the reports are in 4-reports/ and kpis.json is in 1-research/: the shared advertiser.py finds them.
+When the goal is sales and the reports hold purchase value, return on ad spend (ROAS) is shown beside cost per result.
 Writes: decisions/YYYY-MM-DD.md. Each ad becomes keep, fix, stop or too early, with the number behind the call, what
 broke (price to be seen, link clicks, page opening, form, follow-up) and the LEVEL to change: the ad, the ad set, a new
 campaign, the page or form, the follow-up, or nothing.
@@ -22,8 +25,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ad_rules  # noqa: E402
+import advertiser  # noqa: E402
 
-NO = "no data"
+NO = "not returned"  # a number Meta did not send is never shown as 0
 GAP = "[[WRITE:"
 BROKE_PCT = 25             # our rule: a step "broke" when it made results this much dearer than before
 MIN_IMPRESSIONS = 1000     # a price per 1,000 views needs at least this many views on both sides
@@ -57,7 +61,7 @@ def load_json(p: Path):
 def all_reports(client: Path):
     """Every saved weekly report, newest first."""
     out = []
-    for f in sorted((client / "reports").glob("*/numbers.json")):
+    for f in sorted(advertiser.locate(client).dir("reports").glob("*/numbers.json")):
         d = load_json(f)
         if d and d.get("week") and "ads" in d:
             out.append(d)
@@ -72,7 +76,7 @@ def load_reports(client: Path, keep: int):
 
 
 def load_kpis(client: Path):
-    k = load_json(client / "kpis.json")
+    k = load_json(advertiser.locate(client).file("kpis.json"))
     if not k:
         return None, "kpis.json is missing or not valid JSON."
     if not k.get("goal_event"):
@@ -83,7 +87,8 @@ def load_kpis(client: Path):
     if why:
         return None, why
     cfg = {**rules, "rules": rules, "goal": k["goal_event"], "target": float(k["target_cost_per_result"]), "max": float(k["max_cost_per_result"]),
-           "max_customer": k.get("max_cost_per_customer"), "max_qualified": k.get("max_cost_per_qualified_lead"), "sources": sources}
+           "max_customer": k.get("max_cost_per_customer"), "max_qualified": k.get("max_cost_per_qualified_lead"), "sources": sources,
+           "break_even_roas": k.get("break_even_roas")}
     for key in ("scale_step_pct", "scale_every_days"):  # no default: a wrong guess here spends money
         cfg[key] = (k.get("rules") or {}).get(key)
     return cfg, None
@@ -121,7 +126,7 @@ def money(v, cur="USD"):
     return NO if v is None else ("$%s" % "{:,.2f}".format(v) if cur == "USD" else "{:,.2f} {}".format(v, cur))
 
 
-COUNTS = ("spend", "impressions", "link_clicks", "landing_page_views", "results")
+COUNTS = ("spend", "impressions", "link_clicks", "landing_page_views", "results", "purchase_value")
 
 
 def add_up(rows):
@@ -316,8 +321,8 @@ def ad_level(call, a, set_call, d_ad, worn):
 
 
 def after_the_lead(reports, cfg):
-    """(level, reason) from the client's own list: were the leads real buyers, and did they become customers?"""
-    recs = [(r.get("client_records") or {}, r["meta"].get("spend") or 0) for r in reports]
+    """(level, reason) from the advertiser's own list: were the leads real buyers, and did they become customers?"""
+    recs = [(r.get("client_records") or r.get("records") or {}, r["meta"].get("spend") or 0) for r in reports]
     cust = [(c["customers"], c.get("count") or 0, sp) for c, sp in recs if c.get("customers") is not None]
     qual = [(c["qualified"], c.get("count") or 0, sp) for c, sp in recs if c.get("qualified") is not None]
     if not cust and not qual:
@@ -328,14 +333,57 @@ def after_the_lead(reports, cfg):
         cost = sp / n if n else None
         said.append("%d of %d leads were real buyers (%s each)" % (n, leads, money(cost)))
         if cfg["max_qualified"] and leads >= cfg["keep_min_results"] and (sp if cost is None else cost) > cfg["max_qualified"]:
-            return "page", "%s. The most this client can pay is %s. Add one sorting question to the form, and say in the ad who it is for" % (said[0], money(cfg["max_qualified"]))
+            return "page", "%s. The most you can pay is %s. Add one sorting question to the form, and say in the ad who it is for" % (said[0], money(cfg["max_qualified"]))
     if cust:
         n, leads, sp = (sum(x) for x in zip(*cust))
         cost = sp / n if n else None
         said.append("%d of %d leads became customers (%s each)" % (n, leads, money(cost)))
         if cfg["max_customer"] and leads >= cfg["scale_min_results"] and (cost is None or cost > cfg["max_customer"]):
-            return "follow-up", "%s. The most this client can pay is %s. Check how fast each lead gets a call, and how many tries. Sales can come weeks later, so ask the client first" % ("; ".join(said), money(cfg["max_customer"]))
+            return "follow-up", "%s. The most you can pay is %s. Check how fast each lead gets a call, and how many tries. Sales can come weeks later, so check with whoever handles the leads first" % ("; ".join(said), money(cfg["max_customer"]))
     return "none", "; ".join(said) + ". No problem found here yet"
+
+
+def roas_of(value, spend):
+    return round(value / spend, 2) if value is not None and spend else None
+
+
+def roas_view(reports, cfg, ads):
+    """Return on ad spend (sales value / ad spend) for a sales goal, judged beside cost per result. None for other goals."""
+    if cfg["goal"] != "sale":
+        return None
+    values = [r["meta"].get("purchase_value") for r in reports]
+    seen = [v for v in values if v is not None]
+    be = cfg.get("break_even_roas")
+    if not seen:
+        return {"total": None, "break_even": be, "ads": {}, "lines": [
+            "Purchase value is missing from the reports, so return on ad spend cannot be read. The calls use cost per result only. "
+            "Send value and currency with each Purchase event (the tracking check tests it), then run the weekly report again."]}
+    spend = sum((r["meta"].get("spend") or 0) for r, v in zip(reports, values) if v is not None)
+    total = roas_of(sum(seen), spend)
+    lines = ["Return on ad spend (ROAS: sales value divided by ad spend) over %d report(s): %s." % (len(seen), NO if total is None else "%g" % total)]
+    if len(seen) < len(values):
+        lines.append("%d report(s) had no purchase value and are left out of ROAS." % (len(values) - len(seen)))
+    if be and total is not None:
+        lines.append("Break-even ROAS from kpis.json is %g: %s." % (be, "above it, the ads pay for themselves" if total >= be else
+                                                                  "under it, the sales do not yet pay for the ads, whatever the cost per result says"))
+    elif total is not None:
+        lines.append("kpis.json has no break_even_roas, so ROAS is shown but not judged. Run the KPI skill again to add it.")
+    per_ad = {i: roas_of(a["total"].get("purchase_value"), a["spend"]) for i, a in ads.items()}
+    return {"total": total, "break_even": be, "ads": per_ad, "lines": lines}
+
+
+def roas_note(r, i):
+    """The ROAS words for one ad, or ''."""
+    v = r.get("roas")
+    if not v:
+        return ""
+    x = v["ads"].get(i)
+    if x is None:
+        return " ROAS: %s." % NO
+    be = v["break_even"]
+    if be and x < be:
+        return " ROAS %g, under the break-even of %g: the sales do not pay for this ad yet." % (x, be)
+    return " ROAS %g%s." % (x, " (break-even %g)" % be if be else "")
 
 
 def budget_moves(set_groups, cfg, today, monthly, set_calls):
@@ -415,7 +463,8 @@ def build(client: Path, today: date | None = None, keep_weeks: int | None = None
     newest_ids = {a["ad_id"] for a in latest["ads"]}
     inactive = [i for i, a in ads.items() if i not in newest_ids or a["newest"].get("status") not in ("ACTIVE", None)]
     ads = {i: a for i, a in ads.items() if i not in inactive}  # paused ads and ads that did not run last week get no call
-    changes, odd = parse_changes(client / "change-log.md")
+    ws = advertiser.locate(client)
+    changes, odd = parse_changes(ws.file("change-log.md"))
     for i, s in set_groups.items():
         s["last_edit"] = latest_day(last_change(changes, EDIT_WORDS + LAUNCH_WORDS, i, s["ad_set"]), day_of(s["newest"].get("last_significant_edit")))
     for a in ads.values():
@@ -445,18 +494,25 @@ def build(client: Path, today: date | None = None, keep_weeks: int | None = None
     if other_goal:
         set_calls = {i: ("campaign", "it was built to get %s and kpis.json now asks for %s. Build a new campaign for the new goal, and do not change the old one" % (made_for, cfg["goal"]), s[2])
                      for i, s in set_calls.items()}
-    info = load_json(client / "client.json") or {}
+    try:
+        info = advertiser.load(ws, required=False)
+    except advertiser.AdvertiserError:
+        info = {}
     monthly = (info.get("budget") or {}).get("monthly")
+    dflt = advertiser.defaults(ws, info or None)
     moves, holds = ([], []) if other_goal else budget_moves(set_groups, cfg, today, monthly, set_calls)
     batch = max([d for d, text in changes if any(w in text for w in BATCH_WORDS)], default=None)
     batch_until = batch + timedelta(days=BATCH_DAYS) if batch and (today - batch).days < BATCH_DAYS else None
-    prior_files = sorted((client / "decisions").glob("*.md"), reverse=True) if (client / "decisions").exists() else []
+    dec = ws.dir("decisions")
+    prior_files = sorted(dec.glob("*.md"), reverse=True) if dec.exists() else []
     prior_files = [f for f in prior_files if f.stem != today.isoformat()]
     base, variables = pick_ideas(ads, calls, prior_files)
     cur = latest["account"].get("currency") or "USD"
     return 0, None, dict(inactive=len(inactive), cfg=cfg, today=today, reports=same, skipped=skipped, ads=ads, calls=calls, moves=moves, holds=holds,
                          base=base, variables=variables, odd=odd, changes=len(changes), cur=cur, latest=latest,
-                         sets=set_groups, set_calls=set_calls, levels=levels, batch_until=batch_until, after=after_the_lead(same, cfg))
+                         sets=set_groups, set_calls=set_calls, levels=levels, batch_until=batch_until, after=after_the_lead(same, cfg),
+                         roas=roas_view(same, cfg, ads), price_ok=bool(dflt.get("price_in_ideas", True)), defaults_used=dflt["_used"],
+                         approver=advertiser.approver(info) if info.get("_source") else "you")
 
 
 def to_markdown(r: dict) -> str:
@@ -475,6 +531,8 @@ def to_markdown(r: dict) -> str:
         money(me["spend"], cur), NO if me["results"] is None else "%g" % me["results"], money(me["cost_per_result"], cur), me["verdict"])]
     if me.get("tracking_warning"):
         L += ["- Warning: %s" % me["tracking_warning"]]
+    if r.get("roas"):
+        L += ["- %s" % x for x in r["roas"]["lines"]]
     L += ["", "## Ad calls", "", "Each call uses the numbers added up over the reports above. **Too early** means wait: the ad is under its stop line, "
           "or too new to judge. **Change** names the level to work on.", ""]
     if not all(x.get("daily") for a in r["ads"].values() for _, x in a["rows"]):
@@ -483,7 +541,7 @@ def to_markdown(r: dict) -> str:
         rows = [(i, v) for i, v in r["calls"].items() if v[0] == c]
         L += ["### %s (%d)" % (c.capitalize(), len(rows)), ""]
         for i, v in rows:
-            L += ["- **%s** (ad set %s): %s." % (r["ads"][i]["ad"], r["ads"][i]["ad_set"], v[1])]
+            L += ["- **%s** (ad set %s): %s.%s" % (r["ads"][i]["ad"], r["ads"][i]["ad_set"], v[1], roas_note(r, i))]
             level, why_level = r["levels"][i]
             if level != "none":
                 L += ["  - Change: **%s**. Why: %s." % (LEVELS[level], why_level)]
@@ -522,15 +580,17 @@ def to_markdown(r: dict) -> str:
     else:
         L += ["Add both on the same day, as this week's one batch. Meta lists a new ad in an ad set as an edit that restarts learning [3], "
               "so 2 ads together cost one restart and 2 ads on 2 days cost two. If a budget goes up this week, do it the same day.", ""]
+    L += ["Price in ideas: %s. Rules used: %s." % ("allowed" if r.get("price_ok", True) else "not allowed", r.get("defaults_used", "the skill defaults")), ""]
     for n, (var, what) in enumerate(r["variables"], 1):
         L += ["%d. Changes only: %s (%s)" % (n, var, what),
-              "   - New version: %s new %s, 12 words or fewer, plain words, no price unless the client allows it]]" % (GAP, var),
+              "   - New version: %s new %s, 12 words or fewer, plain words, %s]]" % (
+                  GAP, var, "the price may be shown" if r.get("price_ok", True) else "no price (rules.md says no price in ideas)"),
               "   - Same as the base: everything else.",
               "   - Why this test: %s why this one change could help, from research.md or brief.md]]" % GAP, ""]
     pauses = [(i, v) for i, v in r["calls"].items() if v[0] == "stop"]
     L += ["## Commands for you to approve", "",
-          "Nothing below has been run. Each change asks for your click in the jah-meta pop-up. Pausing runs straight away, "
-          "so check each line first.", ""]
+          "Nothing below has been run. Who approves: %s. Each change asks for a click in the jah-meta pop-up. Pausing runs straight away, "
+          "so check each line first." % (r.get("approver") or "you"), ""]
     if r["moves"] or pauses:
         L += ["```"]
         L += ["jah-meta ad update %s --status PAUSED" % i for i, _ in pauses]
@@ -556,7 +616,7 @@ def to_markdown(r: dict) -> str:
               money(ad_rules.stop_line(cfg["target"], 0, cfg["rules"]), cur), money(cfg["stop_per_result_multiple"] * cfg["target"], cur),
               money(ad_rules.stop_line(cfg["target"], 2, cfg["rules"]), cur)),
           "- **Ours, built in:** wait %d days after an edit before judging; one batch of new ads a week; a step broke at %d%% "
-          "worse; a raise stays inside the monthly budget in client.json when one is set." % (EDIT_WAIT_DAYS, BROKE_PCT), "",
+          "worse; a raise stays inside budget.monthly in advertiser.json (or an old client.json) when one is set." % (EDIT_WAIT_DAYS, BROKE_PCT), "",
           "Sources: [1] https://www.facebook.com/business/help/112167992830700 [2] https://www.facebook.com/business/help/269269737396981 "
           "[3] https://www.facebook.com/business/help/316478108955072", "",
           "## What this cannot see", "",
@@ -568,14 +628,14 @@ def to_markdown(r: dict) -> str:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
     p.add_argument("--today", help="date to decide on, YYYY-MM-DD (default: today in the account's time zone)")
     p.add_argument("--weeks", type=int, help="how many weeks back to add up (default: scale_window_days in kpis.json, 28 days)")
     p.add_argument("--check", action="store_true", help="fail if the newest decisions file still has [[WRITE: ...]] gaps")
     a = p.parse_args(argv)
     client = Path(a.client)
     if a.check:
-        files = sorted((client / "decisions").glob("*.md"), reverse=True)
+        files = sorted(advertiser.locate(client).dir("decisions").glob("*.md"), reverse=True)
         if not files:
             print("No decisions file found.", file=sys.stderr)
             return 1
@@ -592,8 +652,7 @@ def main(argv=None) -> int:
         print(why, file=sys.stderr)
         print("No decisions file was written.", file=sys.stderr)
         return code
-    out = client / "decisions"
-    out.mkdir(exist_ok=True)
+    out = advertiser.locate(client).dir("decisions", create=True)
     path = out / ("%s.md" % r["today"].isoformat())
     path.write_text(to_markdown(r), encoding="utf-8")
     n = {c: sum(1 for v in r["calls"].values() if v[0] == c) for c in ("keep", "fix", "stop", "too early")}
@@ -601,6 +660,9 @@ def main(argv=None) -> int:
         print("%s: %s" % (r["sets"][i]["ad_set"], LEVELS[level]))
     print("Wrote %s: %s, %d budget move(s). Ideas still need their words: Claude fills the [[WRITE: ...]] gaps." % (
         path.name, n, len(r["moves"])))
+    print("Price in ideas: %s (%s)." % ("allowed" if r["price_ok"] else "not allowed", r["defaults_used"]))
+    if r["roas"]:
+        print(" ".join(r["roas"]["lines"]))
     return 0
 
 

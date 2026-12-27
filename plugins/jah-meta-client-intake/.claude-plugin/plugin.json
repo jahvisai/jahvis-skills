@@ -1,7 +1,7 @@
 {
   "name": "jah-meta-client-intake",
   "version": "1.1.0",
-  "description": "Collect everything you need from a new Meta ads client with one form: they approve what you know, answer what is missing, and share the 4 assets in Meta. You get client.json back.",
+  "description": "Set up any advertiser for Meta ads: your own business in 5 questions and a read of your brand files, or a client with one form, a shared folder and the access requests.",
   "author": {
     "name": "JAHVIS AI"
   },
@@ -10,9 +10,9 @@
   "license": "MIT",
   "keywords": [
     "meta-ads",
+    "advertiser-setup",
     "client-intake",
     "onboarding",
-    "form",
-    "agency"
+    "own-business"
   ]
 }

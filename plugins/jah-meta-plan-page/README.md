@@ -4,6 +4,9 @@ Build the private web app where your client reads the ads plan, answers your que
 each ad, and approves. It is built from your client folder and goes live on Vercel. The password is checked on the
 server, so the plan text is never in the public page.
 
+This is a **client** step. For your own business there is no website and no votes: the same script writes one local
+plan file, `plan/plan.md` (see "Own business" under How to use it).
+
 ![Example session: building a plan page](assets/demo.svg)
 
 ![The plan page, Creatives section](assets/plan-page.png)
@@ -19,6 +22,7 @@ server, so the plan text is never in the public page.
 - One **Approve** button that records the typed name and the date.
 - `plan/answers.json` and an updated `status` on each idea in `brief.json`, after the client answers.
 - Optional: a short notice to your own email or Slack when the client answers.
+- For your own business instead: one local file, `plan/plan.md`, with the offer, the targets, the picked ads, the ideas and their status, and what is still open.
 
 See the full sample: [examples/sample-output.md](examples/sample-output.md).
 
@@ -27,7 +31,8 @@ See the full sample: [examples/sample-output.md](examples/sample-output.md).
 - You have an audit, KPI targets, research and ad ideas for a client and need their yes before you spend.
 - You want answers in one place instead of an email thread.
 
-Skip it when the client has not seen the offer yet: fix the offer first.
+Skip it when the client has not seen the offer yet: fix the offer first. Skip the website for your own business: you
+approve your own ads, so the script writes `plan/plan.md` instead.
 
 ## Where to install it
 
@@ -62,7 +67,7 @@ Run it with `/jah-meta-plan-page:jah-meta-plan-page`. Plugin files are replaced 
 You need:
 
 - [Claude Code](https://code.claude.com/docs/en/overview), Python 3.9 or newer, and Node 18 or newer.
-- A client folder with these files: `client.json`, `reference/audit-YYYY-MM-DD.md`, `kpis.json`, `research.md`, `brief.json`. The other skills in the course make them.
+- A client folder with these files: `advertiser.json` (or an old `client.json`), `reference/audit-YYYY-MM-DD.md`, `kpis.json`, `research.md`, `brief.json`. The other ads skills make them (`jah-meta-client-intake` makes the facts file). A folder with the stage folders (`1-research/`, `2-creative/`) is read too: each file is found in its stage.
 - `plan.config.json` in the client folder. Copy `templates/plan.config.json` and set `title` and `accent`.
 - A [Vercel](https://vercel.com) account. Vercel's terms allow the free Hobby plan for personal or non-commercial use only, so client work needs a paid plan [1].
 - Optional notice: a Slack incoming webhook [4], or a [Resend](https://resend.com) account for email.
@@ -83,6 +88,18 @@ You need:
 
 The exact commands are in `SKILL.md`, "Put it live on Vercel" [2][3].
 
+### Own business
+
+When `advertiser.json` says `type: own`, the same command writes one local file and nothing else:
+
+```bash
+python3 scripts/build_plan.py --client my-business
+```
+
+It writes `plan/plan.md` (in a staged folder, inside the newest `2-creative/<dated batch>/plan/`): the offer, the
+targets, the picked ads, the ideas with their status, and what is still open. A missing input (no KPIs yet, no audit)
+is listed as "not made yet" and never stops it. No website, no votes, no password, no deploy, no plan.config.json.
+
 Other prompts: `Build an offline demo of the plan page.` (1 file, no password, red banner). `Turn on the Slack notice for this client's plan.`
 
 ### The notice (optional)
@@ -102,7 +119,7 @@ Edit your copy of the skill:
 
 - **Your branding:** `plan.config.json` in each client folder: `title`, `accent`, `ink`, `logo`. Any color works: the page darkens or lightens it where text needs it.
 - **Names in the answer bar:** `people` in `plan.config.json`, such as `["Dr. Lee"]`. Leave it empty and the client types a name.
-- **Where a question sits:** add `"section": "funnel"` to an item in `open_items` in `client.json`.
+- **Where a question sits:** add `"section": "funnel"` to an item in `open_items` in the facts file.
 - **When an ad set gets more money:** `scale_min_results` in the `rules` of `kpis.json` (30 results in the last 28 days).
 - **Funnel steps:** `funnel_steps` in `plan.config.json`, a list of plain sentences.
 - **The 30/60/90 text:** `phases` in `plan.config.json`: a list of `{"days": "...", "do": ["..."]}`.
@@ -114,6 +131,7 @@ Edit your copy of the skill:
 | Problem | Fix |
 |---|---|
 | `PLAN NOT BUILT` | Read the list. Each line names the file and the missing key. Fix that file and run again. |
+| It wrote `plan.md` and no site | The facts file says `type: own`. The website is a client step. Set `type` to `client` only if a client approves this plan. |
 | The Weekly report shows an old week, or is missing | Run the weekly report so it writes `reports/latest.json`, build again, deploy again. |
 | `this page reads ads-report/1` | The report file comes from another version. Update both skills and run the report again. |
 | "Wrong password" for the right password | `PLAN_PASSWORD` is not set on the host, or you set it after deploying. Deploy again. |

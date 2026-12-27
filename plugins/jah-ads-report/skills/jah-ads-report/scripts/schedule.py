@@ -9,7 +9,7 @@
 The day and time come from delivery.json when you saved them there, else Monday 07:00 on this computer's clock.
 The job runs weekly.py: it makes the report, then deliver.py follows your saved choice (draft first, or send).
 Mac: launchd, a file in ~/Library/LaunchAgents. If the Mac is asleep at the set time, it runs when the Mac wakes.
-Windows: Task Scheduler, through schtasks, plus a small run-weekly-report.cmd in the client folder.
+Windows: Task Scheduler, through schtasks, plus a small run-weekly-report.cmd in the ads folder.
 Linux: one line in your crontab. Cron skips the run if the computer is off or asleep.
 Exit codes: 0 ok, 1 the system command failed, 2 bad arguments.
 """
@@ -26,6 +26,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import folders  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 MARK = "# jah-ads-report:"
 DAYS = ("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")  # launchd and cron both count from 0
@@ -33,7 +36,7 @@ CMD_FILE = "run-weekly-report.cmd"
 
 
 def label_for(client: Path) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", client.name.lower()).strip("-") or "client"
+    slug = re.sub(r"[^a-z0-9]+", "-", client.name.lower()).strip("-") or "ads"
     return "com.jahvis.ads-report.%s-%s" % (slug, hashlib.sha1(str(client).encode()).hexdigest()[:6])
 
 
@@ -153,7 +156,7 @@ def do_remove(system, client, runner=run, plist_dir=None):
 def saved(client: Path) -> dict:
     """Day and time from delivery.json, when the person chose them."""
     try:
-        d = json.loads((client / "delivery.json").read_text(encoding="utf-8"))
+        d = json.loads(folders.place(client, "delivery.json").read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -161,7 +164,7 @@ def saved(client: Path) -> dict:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
     p.add_argument("--time", help="24 hour HH:MM (default: delivery.json, else 07:00)")
     p.add_argument("--day", choices=DAYS, help="day of the week (default: delivery.json, else monday)")
     p.add_argument("--install", action="store_true", help="add the job")

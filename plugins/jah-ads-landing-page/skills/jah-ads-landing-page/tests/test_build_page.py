@@ -221,10 +221,10 @@ class Library(unittest.TestCase):
             for s in "ab":
                 self.assertTrue((HERE / "library" / "samples" / f"{t}-{s}" / "index.html").exists())
 
-    def test_fonts_and_photos_exist_and_the_plugin_is_small(self):
+    def test_fonts_and_photos_exist_and_the_skill_is_small(self):
         for f in (HERE / "library" / "fonts").glob("*.woff2"):
             self.assertGreater(f.stat().st_size, 1000)
-        total = sum(p.stat().st_size for p in HERE.parent.parent.rglob("*") if p.is_file())
+        total = sum(p.stat().st_size for p in HERE.rglob("*") if p.is_file())  # this skill folder only, wherever it is copied
         self.assertLess(total, 12 * 1024 * 1024)
 
 

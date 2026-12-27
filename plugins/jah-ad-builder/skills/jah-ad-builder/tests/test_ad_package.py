@@ -2,6 +2,7 @@ import copy
 import json
 import re
 import shlex
+from shlex import quote as q
 import shutil
 import subprocess
 import sys
@@ -84,6 +85,20 @@ class TestValidate(Base):
         (self.tmp / EXAMPLE["ads"][0]["files"]["4x5"]).unlink()
         self.assertTrue(any("file not found" in e for e in self.errs()))
 
+    def test_a_preview_picture_is_refused_whatever_it_is_named(self):
+        import struct
+        import zlib
+
+        def chunk(kind, body):
+            return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+        head = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+        f = self.tmp / EXAMPLE["ads"][0]["files"]["4x5"]
+        for note in (b"preview\0PREVIEW, STAND-IN", b"preview\0"):                 # the mark counts even with no words after it
+            f.write_bytes(head + chunk(b"tEXt", note) + chunk(b"IEND", b""))
+            self.assertTrue(any("is a preview picture" in e for e in self.errs()), note)
+        f.write_bytes(head + chunk(b"tEXt", b"ai-disclosure\0made with AI") + chunk(b"IEND", b""))
+        self.assertEqual(self.errs(), [])
+
     def test_budget_in_two_places_fails(self):
         self.pkg["campaign"]["daily_budget_cents"] = 5000
         self.assertTrue(any("one place" in e for e in self.errs()))
@@ -114,7 +129,7 @@ class TestValidate(Base):
     def test_missing_ids_fail_and_env_fills_them(self):
         del self.pkg["ids"]
         self.assertTrue(any("ids.page_id" in e for e in self.errs()))
-        (self.tmp / ".env").write_text("META_PAGE_ID=111\nMETA_PIXEL_ID=222\nMETA_ACCESS_TOKEN=secret-should-never-be-read\n")
+        (self.tmp / ".env").write_text("META_AD_ACCOUNT_ID=act_300000000000003\nMETA_PAGE_ID=111\nMETA_PIXEL_ID=222\nMETA_ACCESS_TOKEN=secret-should-never-be-read\n")
         self.assertEqual(self.errs(), [])
         steps, _ = ap.build_steps(self.pkg, self.tmp)
         text = json.dumps(steps)
@@ -142,7 +157,7 @@ class TestValidate(Base):
 class TestCommands(Base):
     def test_every_create_has_exactly_one_status_paused(self):
         steps, _ = self.steps()
-        creates = [shlex.split(s["command"]) for s in steps if shlex.split(s["command"])[2] == "create"]
+        creates = [shlex.split(s["command"]) for s in steps if shlex.split(s["command"])[4] == "create"]
         self.assertEqual(len(creates), 1 + 1 + 2 * len(EXAMPLE["ads"]))
         for words in creates:
             self.assertEqual([w for w in words if w == "--status"], ["--status"])
@@ -152,7 +167,7 @@ class TestCommands(Base):
     def test_no_command_can_turn_anything_on_or_delete(self):
         steps, _ = self.steps()
         for s in steps:
-            self.assertNotIn(shlex.split(s["command"])[2], ("update", "delete"))
+            self.assertNotIn(shlex.split(s["command"])[4], ("update", "delete"))
 
     def test_nasty_names_stay_one_argument_and_stay_paused(self):
         for bad in NASTY:
@@ -165,7 +180,7 @@ class TestCommands(Base):
             steps, _ = self.steps(pkg)
             for s in steps:
                 words = shlex.split(s["command"])
-                if words[2] == "create":
+                if words[4] == "create":
                     self.assertEqual(words.count("--status"), 1, bad)
                     self.assertEqual(words[words.index("--status") + 1], "PAUSED", bad)
                     self.assertNotIn("ACTIVE", words)
@@ -240,7 +255,9 @@ class TestAgainstRealCliHelp(Base):
         for s in steps:
             if s["level"] == "check":
                 continue
-            for flag in re.findall(r"(?<=\s)--[a-z][a-z-]+", s["command"]):
+            words = shlex.split(s["command"])
+            self.assertEqual(words[:2], ["jah-meta", "--account"])  # jah-meta's own account flag, read before the resource
+            for flag in re.findall(r"(?<=\s)--[a-z][a-z-]+", " ".join(q(w) for w in words[3:])):
                 self.assertIn(flag, helps[level_of[s["level"]]], f"{flag} not in meta ads {s['level']} create --help")
                 checked += 1
         self.assertGreater(checked, 30)

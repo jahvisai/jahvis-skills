@@ -38,6 +38,7 @@
       "hook": "New patient exam, X-rays and a cleaning for $99",
       "main_point": "A clear price before you come in.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"
@@ -118,6 +119,7 @@
       "hook": "A dentist visit that fits your week",
       "main_point": "Open Saturday 8 to 2, plus two evenings.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"
@@ -165,6 +167,7 @@
       "hook": "Picking a new dentist? Check for these 4",
       "main_point": "Four things worth checking before you choose.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"
@@ -212,6 +215,7 @@
       "hook": "The usual visit vs ours",
       "main_point": "Price first, hours that fit, a real reply.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"
@@ -270,6 +274,7 @@
       "hook": "They told me the price first",
       "main_point": "A real review, with the rating next to it.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"
@@ -317,6 +322,7 @@
       "hook": "Work all week? We are open Saturday.",
       "main_point": "Saturday 8 to 2, plus two evenings.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"
@@ -351,6 +357,7 @@
       "hook": "Whiter teeth in one visit",
       "main_point": "Not ready yet.",
       "learns_from": {
+        "pick": "office-photo-offer",
         "competitor": "Example competitor",
         "ad_archive_id": "000000000000000",
         "link": "https://www.facebook.com/ads/library/?id=000000000000000"

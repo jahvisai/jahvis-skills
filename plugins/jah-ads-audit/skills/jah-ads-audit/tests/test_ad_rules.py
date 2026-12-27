@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # in shared/ the rule file sits next to this test
 import ad_rules as R  # noqa: E402
 
 T = 20
@@ -19,6 +20,16 @@ class JudgeTests(unittest.TestCase):
     def test_stop_line_with_no_results(self):
         self.assertEqual(call(100, 0), "stop")
         self.assertEqual(call(99, 0), "wait")
+
+    def test_no_result_at_twice_the_target_is_a_wait_that_says_watch_it(self):
+        call_, why = R.judge(45, 0, T, RULES)
+        self.assertEqual(call_, "wait")
+        self.assertIn("Watch it: over 2 x target with no result yet", why)
+        self.assertNotIn("Watch it", R.judge(39, 0, T, RULES)[1])          # under 2 x target
+        self.assertNotIn("Watch it", R.judge(45, 1, T, RULES)[1])          # it has a result
+        looser = R.load_rules({"rules": {"watch_multiple": 4}})[0]
+        self.assertNotIn("Watch it", R.judge(45, 0, T, looser)[1])         # the advertiser's own number wins
+        self.assertEqual(R.load_rules({})[1]["watch_multiple"], R.DEFAULT_SOURCE)
 
     def test_stop_line_moves_up_with_each_result(self):
         self.assertEqual(R.stop_line(T, 3, RULES), 190)

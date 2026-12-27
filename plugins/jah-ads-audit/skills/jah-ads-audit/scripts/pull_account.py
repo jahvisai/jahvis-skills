@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Read a Meta ad account. GET requests only: this script cannot change anything in Meta.
 
-  python3 pull_account.py --client .                 # reads ./.env, prints what it can read
-  python3 pull_account.py --client . --out raw/      # also saves each read as a JSON file in raw/
+  python3 pull_account.py --folder .                 # reads .env, prints what it can read (--client . works the same)
+  python3 pull_account.py --folder . --out raw/      # also saves each read as a JSON file in raw/
 
-Needs META_ACCESS_TOKEN and META_AD_ACCOUNT_ID in the client's .env file (keys are never printed).
+Needs META_ACCESS_TOKEN and META_AD_ACCOUNT_ID in a .env file (the folder you pass, the ads folder or the work folder
+above it) or in the environment. Keys are never printed.
 Exit codes: 0 all core reads worked, 1 a core read failed, 2 missing key or bad arguments.
 """
 from __future__ import annotations
@@ -15,6 +16,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import advertiser  # noqa: E402
+import breakdowns  # noqa: E402
 import metaapi as m  # noqa: E402
 
 CORE = ("account", "campaigns", "adsets", "ads", "ins_30d_ad")
@@ -50,6 +53,7 @@ def pull(api: m.MetaReadOnly, act: str, today, days: int = 30) -> dict:
                   "window": [m.day(today, days), m.day(today, 1)],
                   "last7": [m.day(today, 7), m.day(today, 1)], "last14": [m.day(today, 14), m.day(today, 1)], "prev14": [m.day(today, 28), m.day(today, 15)]},
     }
+    raw.update(breakdowns.pull(api, act, rng(days, 1)))  # spend by country and by placement; a failed read is "not returned"
     pixel_events = {}
     for p in m.rows(raw["pixels"])[:3]:
         pixel_events[p["id"]] = api.get(p["id"] + "/stats", aggregation="event",
@@ -79,6 +83,15 @@ def _epoch(today, back):
     return d.timestamp()
 
 
+def env_folder(folder) -> Path:
+    """The first of: the folder given, the ads folder, the work folder above it, that holds a .env. Else the folder given."""
+    ws = advertiser.locate(folder)
+    for d in (ws.start, ws.ads, ws.root):
+        if (d / ".env").is_file():
+            return d
+    return Path(folder)
+
+
 def connect(client: Path):
     env = m.read_env(client)
     token, acct = env.get("META_ACCESS_TOKEN"), env.get("META_AD_ACCOUNT_ID")
@@ -105,11 +118,11 @@ def pull_for_client(client: Path, days: int = 30):
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder holding .env (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the ads folder (default: this folder)")
     p.add_argument("--out", help="save each read as a JSON file in this folder")
     p.add_argument("--days", type=int, default=30, help="days of delivery to read (default 30)")
     a = p.parse_args(argv)
-    raw = pull_for_client(Path(a.client), a.days)
+    raw = pull_for_client(env_folder(a.client), a.days)
     if raw is None:
         return 2
     bad = [k for k in CORE if m.failed(raw[k])]

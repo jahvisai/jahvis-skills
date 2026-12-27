@@ -18,7 +18,7 @@ Make the body once (everything after the hook). Then make 3 to 5 hooks for the s
 |---|---|---|---|---|
 | problem | The moment the problem happens, no faces | The question the buyer says out loud | The problem in 5 words or fewer | The problem is real and from research.md |
 | promise | The result in use | What the buyer gets | The promise in 5 words or fewer | The promise is in the brief and true |
-| proof | A close detail that proves one fact | One real fact, plainly | That fact | The fact is in client.json |
+| proof | A close detail that proves one fact | One real fact, plainly | That fact | The fact is in advertiser.json (or an old client.json) |
 | curiosity | Something unexpected about the product | The gap: "most people do not know..." | A short teaser | The body answers it |
 | contrast | The usual way, then ours | The usual way and why it fails | "Usual way" against "our way" | Never name or insult a competitor |
 

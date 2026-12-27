@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-optimizer",
   "version": "1.1.0",
-  "description": "Sort every ad into keep, fix, stop or too early, find which step broke, and name what to change: the ad, the ad set, the campaign, the page, the follow-up or nothing. Changes nothing itself.",
+  "description": "Weekly Meta ads decisions for any advertiser: keep, fix, stop or too early, which step broke and what to change, with ROAS beside cost per result on a sales goal. Changes nothing itself.",
   "author": {
     "name": "JAHVIS AI"
   },

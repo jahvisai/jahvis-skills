@@ -152,7 +152,7 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(hold, [])
 
     def test_holds_with_a_reason(self):
-        cases = [(sets(spend=1000), "above the target"), (sets(results=29, spend=500), "needs 30 in 28 days"), (sets(results=None), "no data"),
+        cases = [(sets(spend=1000), "above the target"), (sets(results=29, spend=500), "needs 30 in 28 days"), (sets(results=None), "not returned"),
                  (sets(learning_status="LEARNING"), "still learning"), (sets(daily_budget=None), "not set on this ad set")]
         for s, word in cases:
             mv, hold = self.moves(s)
@@ -381,7 +381,7 @@ class ProofAndBatchTests(unittest.TestCase):
     def test_tiers(self):
         cfg = dict(o.ad_rules.DEFAULTS)
         self.assertEqual([o.tier(n, cfg) for n in (None, 19, 20, 29, 30)],
-                         ["no data", "not enough to keep or scale", "enough to keep, not enough to scale",
+                         ["not returned", "not enough to keep or scale", "enough to keep, not enough to scale",
                           "enough to keep, not enough to scale", "enough to scale"])
 
     def test_one_batch_of_new_ads_a_week(self):

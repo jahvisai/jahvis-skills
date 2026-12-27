@@ -1,12 +1,18 @@
 {
   "name": "jah-meta-plan-page",
   "version": "1.1.0",
-  "description": "Build a private, password-protected ads plan app for a client from your client folder and put it live on Vercel: 9 sections, ad pictures, question cards, Yes / Change it / No on every ad, and one Approve button.",
+  "description": "Build the private, password-protected plan page a client reads and approves (ad pictures, questions, Yes / Change it / No, one Approve button). For your own business it writes one local plan file instead.",
   "author": {
     "name": "JAHVIS AI"
   },
   "homepage": "https://www.skool.com/jahvis-ai",
   "repository": "https://github.com/jahvisai/jahvis-skills",
   "license": "MIT",
-  "keywords": ["meta-ads", "client-approval", "plan-page", "ads", "agency"]
+  "keywords": [
+    "meta-ads",
+    "client-approval",
+    "plan-page",
+    "ads",
+    "agency"
+  ]
 }

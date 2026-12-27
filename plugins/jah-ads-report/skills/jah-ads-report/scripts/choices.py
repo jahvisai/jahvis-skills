@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Save where the weekly report goes and how it looks, in delivery.json. Sends nothing.
 
-  python3 choices.py --client . --show                       # what is saved now
-  python3 choices.py --client . --reader client --to file --format pdf --day monday --time 07:00
-  python3 choices.py --client . --reader client --to email,slack --format pdf \\
+  python3 choices.py --folder . --show                       # what is saved now (--client . works the same)
+  python3 choices.py --folder . --to file --format pdf --day monday --time 07:00   # your own business: the reader is you
+  python3 choices.py --folder . --reader client --to email,slack --format pdf \\
       --email-to owner@example.com --email-from reports@example.com --slack-channel C0123456789
 
 --to takes any mix of: file, email, slack, plan_page, portal. A file is always written, whatever you pick.
@@ -22,6 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import folders  # noqa: E402
 import render  # noqa: E402
 
 PLACES = ("file", "email", "slack", "plan_page", "portal")
@@ -86,6 +87,13 @@ def summary(d):
             "Sending: %s" % ("automatic, turned on %s" % d["auto_send_turned_on"] if d["send_mode"] == "auto" else "draft first, you send it")]
 
 
+def default_reader(folder) -> str:
+    """me on your own business (advertiser.json type own), client for a client or an old client.json folder."""
+    if not Path(folder).is_dir():
+        return "client"
+    return "me" if folders.is_own(folder) else "client"
+
+
 def build(a, today):
     places = []
     for kind in dict.fromkeys(x.strip() for x in a.to.split(",") if x.strip()):
@@ -104,9 +112,10 @@ def build(a, today):
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
     p.add_argument("--show", action="store_true", help="print the saved choices and stop")
-    p.add_argument("--reader", choices=READERS, default="client", help="who reads it")
+    p.add_argument("--reader", choices=READERS, default=None,
+                   help="who reads it: me, client or team. Default: me on your own business, client otherwise")
     p.add_argument("--to", default="file", help="where it goes: file,email,slack,plan_page,portal (any mix)")
     p.add_argument("--format", choices=FORMATS, default="pdf", help="which file")
     p.add_argument("--day", default="monday", help="day of the week it runs")
@@ -118,11 +127,13 @@ def main(argv=None) -> int:
     p.add_argument("--portal-url-env", default="REPORT_PORTAL_URL", help="name of the .env line with the portal address")
     p.add_argument("--portal-key-env", default="REPORT_PORTAL_KEY", help="name of the .env line with the portal key")
     p.add_argument("--accent", default=render.ACCENT, help="brand color for the page, like #1f4b3f")
-    p.add_argument("--logo", help="logo image inside the client folder, under 400 KB, for example brand/logo.png")
+    p.add_argument("--logo", help="logo image inside the ads folder, under 400 KB, for example brand/logo.png")
     p.add_argument("--detail", choices=["simple", "full"], default="simple", help="simple is one page. full adds every ad")
     a = p.parse_args(argv)
-    client = Path(a.client)
-    path = client / "delivery.json"
+    client = folders.ads(a.client) if Path(a.client).is_dir() else Path(a.client)
+    path = folders.place(client, "delivery.json") if client.is_dir() else client / "delivery.json"
+    if a.reader is None:
+        a.reader = default_reader(client)
     if a.show:
         if not path.exists():
             print("No choices saved yet. The report is only written as files.")
@@ -140,7 +151,7 @@ def main(argv=None) -> int:
     d = build(a, date.today())
     bad = problems(d)
     if a.logo and not render.logo_tag(d["look"], client):
-        bad.append("the logo was not found, or it is over 400 KB, or it is not inside the client folder")
+        bad.append("the logo was not found, or it is over 400 KB, or it is not inside the ads folder")
     if bad:
         print("Nothing was saved. Fix this first:\n- " + "\n- ".join(bad), file=sys.stderr)
         return 2

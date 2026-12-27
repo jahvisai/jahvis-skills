@@ -92,6 +92,24 @@ class TestKey(Dir):
         self.assertEqual(code, 0, out)
         self.assertNotIn(SECRET, out)
 
+    def test_env_in_the_work_folder_above_the_ads_folder_is_found_like_the_audit_does(self):
+        work = self.d / "work"
+        ads = work / "marketing" / "ads"
+        (ads / "1-research").mkdir(parents=True)
+        (ads / "advertiser.json").write_text(json.dumps({"schema": 1, "type": "own", "name": "Night Shift Writers"}))
+        (work / ".env").write_text(f"SCRAPECREATORS_API_KEY={SECRET}\n")
+        for start in (ads, ads / "1-research", work):                               # wherever the skill is pointed, the one .env is found
+            with self.subTest(start=start.name):
+                code, out = run(["balance", "--dir", str(start)], key=False)
+                self.assertEqual(code, 0, out)
+                self.assertNotIn(SECRET, out)
+
+    def test_a_missing_key_says_every_place_it_looked(self):
+        code, out = run(["balance", "--dir", str(self.d)], key=False)
+        self.assertEqual(code, 1)
+        self.assertIn("looked in:", out)
+        self.assertIn(str(self.d / ".env"), out)
+
     def test_key_goes_in_header_not_address(self):
         seen = {}
 
@@ -255,6 +273,110 @@ class TestManual(Dir):
         run(["paste-sheet", "--dir", str(self.d)])
         self.assertEqual(run(["paste-sheet", "--dir", str(self.d)])[0], 1)
 
+    def partial_pull(self):
+        code, out = run(["pull", "--dir", str(self.d), "--max-pages", "1", "--confirm", "1", "--today", TODAY], Fake())
+        self.assertEqual(code, adlib.PARTIAL, out)
+        self.assertEqual(len(self.raw()["ads"]), 3)
+        return self.raw()
+
+    def test_a_paste_sheet_adds_to_a_partial_paid_pull_and_never_replaces_it(self):
+        paid = self.partial_pull()
+        state = (self.d / "research" / ".pull-state.json").read_text()
+        self.sheet([self.row(), self.row(ad_library_id="11", primary_text="Same ad as the pull"),      # 11 is already in the pull
+                    self.row(advertiser="Other Clinic", page_id="", ad_library_id="", primary_text="A second advertiser")])
+        code, out = run(["import-manual", "--dir", str(self.d), "--today", TODAY])
+        self.assertEqual(code, 0, out)
+        raw = self.raw()
+        ids = [x["ad_archive_id"] for x in raw["ads"]]
+        self.assertEqual(ids[:3], [x["ad_archive_id"] for x in paid["ads"]])        # every pulled ad is still there, unchanged
+        self.assertEqual(raw["ads"][:3], paid["ads"])
+        self.assertEqual(len(ids), 5)                                               # 3 pulled + 2 new pasted, the repeat is not added twice
+        self.assertEqual(len(set(ids)), 5)
+        self.assertIn("Kept 3 ads from the earlier pull and added 2 pasted ads", out)
+        self.assertIn("1 pasted rows were already in the pull", out)
+        self.assertEqual(raw["source"], "manual+scrapecreators")
+        rival = next(c for c in raw["competitors"] if c["name"] == "Rival Dental")
+        self.assertIs(rival["complete"], False)                                     # pasted ads do not turn a partial pull into a full one
+        self.assertTrue(rival["why_not_complete"])
+        self.assertEqual(rival["ads_saved"], 4)
+        self.assertEqual((self.d / "research" / ".pull-state.json").read_text(), state)   # the saved place to resume from is untouched
+
+    def test_the_pull_resumes_after_a_paste_and_keeps_the_pasted_ads(self):
+        self.partial_pull()
+        self.sheet([self.row(), self.row(advertiser="Other Clinic", page_id="", ad_library_id="", primary_text="A second advertiser")])
+        self.assertEqual(run(["import-manual", "--dir", str(self.d), "--today", TODAY])[0], 0)
+        fake = Fake()
+        code, out = run(["pull", "--dir", str(self.d), "--max-pages", "3", "--confirm", "2", "--today", TODAY], fake)
+        self.assertEqual(code, 0, out)
+        cursors = [p.get("cursor") for path, p in fake.log if "company/ads" in path]
+        self.assertEqual(cursors, ["c2", "c3"])                                     # it went on from page 2, it did not start again
+        raw = self.raw()
+        self.assertEqual(len(raw["ads"]), 11)                                       # 9 pulled + 2 pasted
+        self.assertEqual(sum(1 for x in raw["ads"] if x["source"] == "manual"), 2)
+        self.assertIn("Other Clinic", [c["name"] for c in raw["competitors"]])
+
+    def test_a_paid_pull_that_found_nothing_is_not_made_complete_by_a_pasted_ad(self):
+        class Empty(Fake):
+            def __call__(self, path, key, params=None):
+                got = super().__call__(path, key, params)
+                if "company/ads" in path:
+                    got.update({"results": [], "searchResultsCount": 0, "cursor": None})
+                return got
+        self.sheet([self.row()])                                                    # page_id 111, the same competitor
+        self.assertEqual(run(["import-manual", "--dir", str(self.d), "--today", TODAY])[0], 0)
+        code, out = run(["pull", "--dir", str(self.d), "--max-pages", "1", "--confirm", "1", "--today", TODAY], Empty())
+        self.assertEqual(code, adlib.PARTIAL, out)
+        self.assertIn("found 0 ads", out)
+        rival = next(c for c in self.raw()["competitors"] if c["name"] == "Rival Dental")
+        self.assertIs(rival["complete"], False)
+        self.assertEqual(len(self.raw()["ads"]), 1)                                 # the pasted ad is still there
+
+    def test_a_pasted_ad_that_the_paid_pull_also_returns_does_not_hide_what_the_pull_found(self):
+        self.sheet([self.row(ad_library_id="10", primary_text="Pasted copy of ad 10"), self.row(ad_library_id="11"), self.row(ad_library_id="12")])
+        self.assertEqual(run(["import-manual", "--dir", str(self.d), "--today", TODAY])[0], 0)     # the 3 ads page 1 will return, pasted first
+        code, out = run(["pull", "--dir", str(self.d), "--max-pages", "5", "--confirm", "5", "--today", TODAY], Fake())
+        self.assertEqual(code, 0, out)                                              # a full pull is reported as full
+        raw = self.raw()
+        rival = next(c for c in raw["competitors"] if c["name"] == "Rival Dental")
+        self.assertIs(rival["complete"], True)
+        self.assertEqual(len(raw["ads"]), 9)
+        self.assertEqual({x["source"] for x in raw["ads"]}, {"scrapecreators"})     # the pulled copies replaced the pasted ones
+        self.assertNotIn("found 0 ads", out)
+
+    def test_a_new_sheet_adds_to_ads_pasted_before_and_bad_rows_lose_nothing(self):
+        self.partial_pull()
+        self.sheet([self.row(), self.row(ad_library_id="", primary_text="Second pasted ad")])
+        self.assertEqual(run(["import-manual", "--dir", str(self.d), "--today", TODAY])[0], 0)
+        (self.d / "research" / "manual-ads.csv").unlink()                           # a fresh sheet for another competitor, with one bad row
+        self.sheet([self.row(advertiser="Other Clinic", page_id="", ad_library_id="777", primary_text="Third pasted ad"),
+                    self.row(ad_library_id="888", start_date="last week")])
+        code, out = run(["import-manual", "--dir", str(self.d), "--today", TODAY])
+        self.assertEqual(code, 1, out)                                              # the bad row is named
+        self.assertIn("PROBLEM", out)
+        self.assertIn("2 ads pasted earlier are kept", out)
+        ids = {x["ad_archive_id"] for x in self.raw()["ads"] if x["source"] == "manual"}
+        self.assertEqual(len(ids), 3)                                               # 2 from the first sheet + 1 good row from the second
+        self.assertIn("999", ids)
+        self.assertEqual(sum(1 for x in self.raw()["ads"] if x["source"] != "manual"), 3)
+        code, out = run(["import-manual", "--dir", str(self.d), "--today", TODAY, "--drop-old-pasted"])
+        self.assertEqual({x["ad_archive_id"] for x in self.raw()["ads"] if x["source"] == "manual"}, {"777"})   # dropping is asked for by name
+        self.assertEqual(sum(1 for x in self.raw()["ads"] if x["source"] != "manual"), 3)
+
+    def test_a_second_paste_redoes_the_pasted_rows_without_doubling_them(self):
+        self.partial_pull()
+        self.sheet([self.row()])
+        for _ in range(2):
+            self.assertEqual(run(["import-manual", "--dir", str(self.d), "--today", TODAY])[0], 0)
+        self.assertEqual(len(self.raw()["ads"]), 4)
+
+    def test_replace_starts_over_with_only_the_pasted_ads_and_forgets_the_saved_place(self):
+        self.partial_pull()
+        self.sheet([self.row()])
+        code, out = run(["import-manual", "--dir", str(self.d), "--today", TODAY, "--replace"])
+        self.assertEqual(code, 0, out)
+        self.assertEqual([x["source"] for x in self.raw()["ads"]], ["manual"])
+        self.assertFalse((self.d / "research" / ".pull-state.json").exists())
+
     def test_import_then_rank(self):
         self.sheet([self.row(), self.row(ad_library_id="", primary_text="Other text")])
         code, out = run(["import-manual", "--dir", str(self.d), "--today", TODAY])
@@ -279,7 +401,13 @@ GOOD = """# Competitor ad research: Bright Smile Dental
 
 ## Ranked ads
 
+### Image ads
+
 1. Rival Dental | static | 110 days | 5 copies | ID 3 | "Fix your smile" | https://www.facebook.com/ads/library?id=3 [VERIFIED]
+
+### Video ads
+
+- none found in this pull [VERIFIED]
 
 ## Breakdowns
 

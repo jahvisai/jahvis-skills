@@ -35,9 +35,9 @@ To join a fix to one the script found, copy its `where` from `measured.json`, fo
 
 **only_needed (4).** For each question ask "do they need this to call back?" Take 1 point off for each one they do not.
 
-**claims_backed (4).** Health, money and legal promises. "Cures", "guaranteed income" or "you will win" with no proof is a hard fail. Read `rules` in `client.json` too. You are not a lawyer: for a regulated business, say "ask your lawyer".
+**claims_backed (4).** Health, money and legal promises. "Cures", "guaranteed income" or "you will win" with no proof is a hard fail. Read the advertiser's `rules.md` and `rules` in `advertiser.json` (or an old `client.json`) too. You are not a lawyer: for a regulated business, say "ask your lawyer".
 
-**honest_urgency (3).** Compare dates and "spots left" with `client.json`. If you cannot tell, take points off, do not call it a hard fail, and add a question for the owner to `could_not_check`.
+**honest_urgency (3).** Compare dates and "spots left" with `advertiser.json` (or an old `client.json`). If you cannot tell, take points off, do not call it a hard fail, and add a question for the owner to `could_not_check`.
 
 ## The last 2 lists
 
@@ -62,7 +62,7 @@ To join a fix to one the script found, copy its `where` from `measured.json`, fo
 
 ## Offer type changes two rules
 
-Set it with `--offer-type`, `offer_type` in `ad.json`, or `offer.type` in `client.json`. Default `lead`. `measured.json` holds `offer_type`, `max_fields` and `price_rule`. The points never change (field_count 3, clear_price 4); only what counts as full points.
+Set it with `--offer-type`, `offer_type` in `ad.json`, or `offer.type` in `advertiser.json` (or an old `client.json`). Default `lead`. `measured.json` holds `offer_type`, `max_fields` and `price_rule`. The points never change (field_count 3, clear_price 4); only what counts as full points.
 
 | Type | Most fields before points come off | clear_price means |
 |---|---|---|

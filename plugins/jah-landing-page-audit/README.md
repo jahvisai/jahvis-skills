@@ -8,7 +8,7 @@ Check a landing page before you pay for clicks. It scores the page out of 100 an
 
 ![The report for the business owner: the score, the pass mark and the first 3 fixes](assets/report.png)
 
-- `report.html`: 1 page for the business owner. It has the score, the first 3 fixes, a phone picture with numbers on it, and each fix as "Now" and "Change to". It uses the brand colors from `client.json`.
+- `report.html`: 1 page for the business owner. It has the score, the first 3 fixes, a phone picture with numbers on it, and each fix as "Now" and "Change to". It uses the brand colors from `advertiser.json` (or an old `client.json`).
 - `audit.md` and `audit.json`: the same audit for Claude, with the score, the hard fails, at most 7 fixes (the line now, the new line, where, effort), 3 headline options, and what could not be checked.
 - 4 screenshots: phone and desktop, first screen and full page.
 - `test-results.md`, `test-results.json` and a `report.html` of their own: 12 form checks marked pass, fail or not tested, every path through the form, and how to delete the test leads.
@@ -29,8 +29,8 @@ This skill checks the page and the form. To prove that Meta ties a lead to the r
 
 | Level | Folder | Use it when |
 |---|---|---|
-| **Global (recommended)** | `~/.claude/skills/jah-landing-page-audit/` | You check pages for several clients. |
-| Project | `<your-project>/.claude/skills/jah-landing-page-audit/` | One project holds all clients. Commit the folder. |
+| **Global (recommended)** | `~/.claude/skills/jah-landing-page-audit/` | You check pages for more than one business. |
+| Project | `<your-project>/.claude/skills/jah-landing-page-audit/` | One project holds your ads folders. Commit the folder. |
 
 ## Install
 
@@ -57,7 +57,7 @@ You need:
 
 - Node 22 or newer. Check with `node --version`.
 - Google Chrome. If it is in an unusual place, set `CHROME_PATH` to its file.
-- For the form test: the page's site in `client.json`, as `"owned_pages": ["https://offer.example.com"]`. Only list a page you own, or whose owner said yes.
+- For the form test: the page's site in `advertiser.json` (or an old `client.json`), as `"owned_pages": ["https://offer.example.com"]`. Only list a page you own, or whose owner said yes.
 
 There is no npm install, no key and no account.
 
@@ -91,7 +91,7 @@ Edit your copy of the skill:
 - **How Claude judges:** `references/judging.md`.
 - **Voice of the new words:** `references/better-words.md`.
 - **Test lead name and ad tags:** `NAME` and `TAGS` in `scripts/formtest.mjs`.
-- **Look of the report:** `CSS` in `scripts/report.mjs`. The colors come from `"brand": {"colors": ["#0b3b46", "#ffc83d"]}` in `client.json`, and the logo from `brand/logo.png` in the client folder.
+- **Look of the report:** `CSS` in `scripts/report.mjs`. The colors come from `"brand": {"colors": ["#0b3b46", "#ffc83d"]}` in `advertiser.json` (or an old `client.json`), and the logo from `brand/logo.png` in the ads folder.
 - **Weekly check:** the prompt in `references/weekly-walk.md`.
 
 ## Troubleshooting
@@ -102,7 +102,8 @@ Edit your copy of the skill:
 | `Node 22 or newer is needed` | Update Node from nodejs.org. |
 | The page does not load, but it opens for you | The site blocks tools. Save the page from your browser and use `--page`. |
 | `No form fields were found` | The form is in a box from another site. Audit that form's own address. |
-| `REFUSED` | Add the page to `owned_pages` in `client.json`, if it is yours. |
+| `REFUSED` | Add the page to `owned_pages` in `advertiser.json` (or an old `client.json`), if it is yours. |
+| `No advertiser.json (or old client.json)` | Make one with the `jah-meta-client-intake` skill (it sets up your own business too), or leave out `--folder`. |
 | `judged.json is not ready` | Claude used a quote or a number that is not on the page. Ask it to fix `judged.json`. |
 | A run takes many minutes | The computer went to sleep. Keep it awake and run it again. |
 | The speed score changes between runs | Close other heavy apps and run it again. |

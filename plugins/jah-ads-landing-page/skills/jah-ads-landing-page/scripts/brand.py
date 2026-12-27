@@ -1,10 +1,12 @@
-"""Client brand colors -> a full, readable color set for a page. Standard library only.
+"""The advertiser's brand colors -> a full, readable color set for a page. Standard library only.
 
 Where the colors come from (first one found wins):
-  1. <client>/brand/brand.json   {"colors": {"primary": "#0f6e7a", "accent": "#ffb703", "ink": "#12303a", "bg": "#eef7f8"}}
-  2. <client>/client.json        {"brand": {"colors": ["#0f6e7a", "#ffb703"]}}   first = primary, second = accent
-                                 or {"brand": {"colors": {"primary": ..., "accent": ..., "ink": ..., "bg": ...}}}
-Only primary is needed. Colors are #rgb or #rrggbb.
+  1. advertiser.json brand.design   the full design rules: {"mode": "dark", "palette": {"primary", "accent", "text",
+                                    "background", ...}, "fonts": {"headline", "body"}}
+  2. <ads folder>/brand/brand.json  {"colors": {"primary": "#0f6e7a", "accent": "#ffb703", "ink": "#12303a", "bg": "#eef7f8"}}
+  3. brand.colors in advertiser.json (or an old client.json): ["#0f6e7a", "#ffb703"] first = primary, second = accent,
+                                    or {"primary": ..., "accent": ..., "ink": ..., "bg": ...}
+Only primary is needed. Colors are #rgb or #rrggbb. Fonts by job come from brand.design.fonts (read_fonts).
 
 The page keeps the light or dark mode of the chosen style. Every pair of colors that carries text must reach 4.5:1.
 When a brand color cannot, its lightness is moved (hue stays) and the change is written in the notes.
@@ -14,7 +16,11 @@ from __future__ import annotations
 import colorsys
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import advertiser  # noqa: E402
 
 HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 TEXT = 4.5      # normal text
@@ -93,17 +99,52 @@ def fit(fg, bgs, need):
     return "#000000" if avg > 0.4 else "#ffffff"
 
 
+FONT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _-]{0,60}$")
+
+
+def _design(cj: dict) -> dict:
+    d = (cj.get("brand") or {}).get("design") if isinstance(cj.get("brand"), dict) else None
+    return d if isinstance(d, dict) else {}
+
+
+def read_fonts(cj: dict):
+    """Fonts by job from brand.design.fonts: ({"headline": ..., "body": ...}, problems). Only plain font names are kept."""
+    fonts = _design(cj).get("fonts")
+    out, problems = {}, []
+    if isinstance(fonts, dict):
+        for job in ("headline", "body"):
+            v = str(fonts.get(job) or "").strip()
+            if not v:
+                continue
+            if FONT_NAME.match(v):
+                out[job] = v
+            else:
+                problems.append(f"brand.design.fonts.{job} '{v}' is not a plain font name, so it was skipped")
+    return out, problems
+
+
 def read_brand(client: Path, cj: dict):
-    """Returns ({primary, accent?, ink?, bg?}, where, problems) or (None, "", [])."""
+    """Returns ({primary, accent?, ink?, bg?, mode?}, where, problems) or (None, "", [])."""
     problems = []
     cands = []
-    bj = client / "brand" / "brand.json"
-    if bj.exists():
+    design = _design(cj)
+    pal = design.get("palette") if isinstance(design.get("palette"), dict) else {}
+    if pal:
+        cands.append(("advertiser.json brand.design", {"primary": pal.get("primary") or pal.get("brand"), "accent": pal.get("accent"),
+                                                       "ink": pal.get("text") or pal.get("ink"), "bg": pal.get("background") or pal.get("bg")}))
+    mode = design.get("mode") if design.get("mode") in ("light", "dark") else None
+    try:
+        bj = advertiser.locate(client).file("brand/brand.json") if client else None
+    except advertiser.AdvertiserError:
+        bj = None
+    if bj is None or not bj.exists():
+        bj = Path(client) / "brand" / "brand.json" if client else None
+    if bj is not None and bj.exists():
         try:
             cands.append(("brand/brand.json", json.loads(bj.read_text()).get("colors")))
         except (json.JSONDecodeError, AttributeError):
             problems.append("brand/brand.json is not valid JSON, so it was skipped")
-    cands.append(("client.json brand.colors", (cj.get("brand") or {}).get("colors")))
+    cands.append((f"{cj.get('_source') or 'client.json'} brand.colors", (cj.get("brand") or {}).get("colors")))
     for where, c in cands:
         if isinstance(c, list):
             c = {k: v for k, v in zip(("primary", "accent"), c)}
@@ -119,6 +160,8 @@ def read_brand(client: Path, cj: dict):
             else:
                 problems.append(f"{where} {k} '{c[k]}' is not a #rrggbb color, so it was skipped")
         if out.get("primary"):
+            if mode and where.endswith("brand.design"):
+                out["mode"] = mode
             return out, where, problems
     return None, "", problems
 
@@ -126,7 +169,12 @@ def read_brand(client: Path, cj: dict):
 def derive(base: dict, brand: dict):
     """base = the style's tokens. Returns (new tokens, notes). Only keys that exist in base are replaced."""
     notes = []
-    mode_dark = is_dark(brand["bg"]) if brand.get("bg") else is_dark(base["bg"])
+    if brand.get("bg"):
+        mode_dark = is_dark(brand["bg"])
+    elif brand.get("mode") in ("light", "dark"):
+        mode_dark = brand["mode"] == "dark"  # brand.design says light or dark: it beats the style's own mode
+    else:
+        mode_dark = is_dark(base["bg"])
     p = brand["primary"]
     h, _, s = hls(p)
     gray = s < 0.08

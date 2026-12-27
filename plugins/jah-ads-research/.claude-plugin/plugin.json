@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-research",
-  "version": "1.1.0",
-  "description": "Pull every active ad from each competitor's Facebook Page, rank them by days running and copies, and write research.md with breakdowns and the exact words buyers use. Has a free no-key way.",
+  "version": "1.2.0",
+  "description": "Find the Meta ads your competitors keep running, rank image and video ads apart, build a picture board of the winners and pick the ones you want yours to be like. Has a free no-key way.",
   "author": {
     "name": "JAHVIS AI"
   },

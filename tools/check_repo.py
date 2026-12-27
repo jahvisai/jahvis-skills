@@ -9,6 +9,9 @@ Each plugins/<name>/ must have:
   examples/sample-output.md    a real-shaped sample of what the skill produces
   assets/demo.svg              current (tools/render_demo.py --all --check)
 No file may hold a personal path, an email address, an API key shape or a long dash.
+The ad skills' shared files must equal shared/ (tools/sync_shared.py --check), and no ad skill may hold
+one business's story outside examples/ (tools/leak_check.py). An own-business run must reach a finished brief
+with no client step (tools/own_run_check.py).
 
 Usage:
   python3 tools/check_repo.py          # check, exit 1 on any failure
@@ -176,6 +179,21 @@ def main(argv: list[str]) -> int:
                            capture_output=True, text=True)
     if stale.returncode != 0:
         print(stale.stdout.strip())
+    # The ad skills share code (shared/). Each skill carries its own copy, and the copies must equal the source.
+    shared = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_shared.py"), "--check"], capture_output=True, text=True)
+    if shared.returncode != 0:
+        print(shared.stdout.strip())
+        failed += 1
+    # No general ad skill may carry one business's story (names, a niche's lessons) outside examples/.
+    leak = subprocess.run([sys.executable, str(ROOT / "tools" / "leak_check.py")], capture_output=True, text=True)
+    if leak.returncode != 0:
+        print(leak.stdout.strip())
+        failed += 1
+    # Your own business, in an empty folder, reaches a finished brief with no client step (no network, $0).
+    own = subprocess.run([sys.executable, str(ROOT / "tools" / "own_run_check.py")], capture_output=True, text=True)
+    if own.returncode != 0:
+        print((own.stdout + own.stderr).strip()[-1500:])
+        failed += 1
     mp_path = ROOT / ".claude-plugin" / "marketplace.json"
     marketplace = {
         "name": "jahvis-skills",

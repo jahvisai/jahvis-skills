@@ -9,7 +9,7 @@ Goal: one folder with 4 subfolders, shared with the named people only. Never use
 3. Go back up, select the main folder and click **Share**. [2]
 4. Type the email address of each person who should have access: the client contact and you. Pick the role **Editor** for the client (so they can add files) and **Editor** for you. Leave the notification box ticked. Click **Send**. [2]
 5. Open **Share** again. Under **General access**, check that it says **Restricted** ("Only people who have been given access can open the file"). If it says anything else, change it to Restricted and click **Done**. [2]
-6. Click **Copy link** and put that link in `client.json` as `drive_folder`.
+6. Click **Copy link** and put that link in `advertiser.json` as `drive_folder` (an old folder may still use `client.json`, which works too).
 
 How to check: open the link in a private browser window where you are not signed in. You should be asked to sign in or request access. If the folder opens, it is public. Fix step 5.
 

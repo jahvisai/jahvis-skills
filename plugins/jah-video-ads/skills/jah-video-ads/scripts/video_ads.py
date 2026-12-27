@@ -5,7 +5,7 @@ Path: choose -> plan -> cost -> stills (made from your reference photos, checked
 (in code, or an AI clip from an approved still) -> voice -> captions -> render 9x16, 4x5, 1x1 -> checks -> launch row.
 
 Commands:
-  choose    --idea ID [--client DIR]          pick the ad type, tool and price for this offer. Spends nothing
+  choose    --idea ID [--folder DIR]          pick the ad type from the picked video winner, the tool and the price. Spends nothing
   plan      <brief.json> --idea ID [--format F] [--length 6|15|30] [--hooks N]   start video.json
   validate  <video.json>                      honesty, length and approval rules, before anything is built
   cost      <video.json> [--tier ...]         estimate every paid step. Writes estimate.json. Spends nothing
@@ -19,7 +19,8 @@ Commands:
   render    <video.json>                      render, mix sound, check. 9x16, 4x5, 1x1, one folder per hook
   check     <video.mp4> --plan qc-plan.json   the checks on one file
   sheet     <video.mp4>                       a contact sheet of frames across the whole video, to open and judge
-  launch    <video.json> --client DIR         add launch-sheet.json rows (approved: false)
+  launch    <video.json> --folder DIR         add launch-sheet.json rows (approved: false)
+  finished  start | approve | verify          use a finished video you already have: frames, transcript, checksum. No spend
 
 Standard library only. Needs ffmpeg and ffprobe, and Node for HyperFrames (npx hyperframes).
 Exit code 0 means every check passed. A check that looked at nothing is reported as skipped, never as passed.
@@ -41,7 +42,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import advertiser  # noqa: E402
 import choose  # noqa: E402
+import finished  # noqa: E402
+import policy  # noqa: E402
 import routes  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -360,14 +364,19 @@ def all_text(v: dict) -> list[str]:
     return t
 
 
+def fact_files(client: Path) -> list[Path]:
+    """The files that say what is true: advertiser.json (or an old client.json) and brief.json, wherever the layout keeps them."""
+    ws = advertiser.locate(client)
+    out = [ws.facts_file] if ws.facts_file else []
+    for b in (ws.file("brief.json"), client / "brief.json"):
+        if b.exists() and b not in out:
+            out.append(b)
+    return out
+
+
 def source_text(client: Path) -> str:
-    """Everything the client has said is true: client.json and brief.json, as one lowercase string."""
-    blob = ""
-    for n in ("client.json", "brief.json"):
-        p = client / n
-        if p.exists():
-            blob += " " + p.read_text()
-    return blob.lower()
+    """Everything the advertiser has said is true: advertiser.json (or an old client.json) and brief.json, as one lowercase string."""
+    return " ".join(p.read_text() for p in fact_files(client)).lower()
 
 
 # ---------- validate ----------
@@ -387,12 +396,11 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
     ctas = 0
     reg = ai_media(root)
     facts = [str(f).lower() for f in (v.get("facts") or [])]
-    cj = root / "client.json"
-    if cj.exists():
-        try:
-            facts += [str(f).lower() for f in json.loads(cj.read_text()).get("product_facts", [])]
-        except json.JSONDecodeError:
-            errs.append("client.json is not valid JSON")
+    folder = client or root
+    try:
+        facts += [str(f).lower() for f in advertiser.load(advertiser.locate(folder), required=False).get("product_facts") or []]
+    except advertiser.AdvertiserError as e:
+        errs.append(str(e))
     for n, s in enumerate(scenes, 1):
         tag = f"scene {n} ({s.get('id', '?')})"
         kind = s.get("kind", "photo")
@@ -455,19 +463,19 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
         if s.get("ai") and str(s.get("ai_label", "")).strip() and not AI_WORD.search(str(s["ai_label"])):
             errs.append(f"{tag}: ai_label '{s['ai_label']}' must say AI in plain words (for example '{AI_LABEL_DEFAULT}' or 'AI presenter'). The label cannot be turned off")
         if s.get("ai") and shows == "result":
-            errs.append(f"{tag}: AI cannot show a result. A result must be real (client footage with permission), never generated")
+            errs.append(f"{tag}: AI cannot show a result. A result must be real (the advertiser's own footage, with permission), never generated")
         if s.get("ai") and shows == "product":
             claim = str(s.get("claim", "")).strip().lower()
             if not claim:
                 errs.append(f"{tag}: shows the product, so say what the product is shown doing in 'claim'. It must be one of the product facts")
             elif not any(claim in f or f in claim for f in facts):
-                errs.append(f"{tag}: claim '{claim}' is not in the product facts (video.json facts or client.json product_facts). A product may only be shown doing what it really does")
+                errs.append(f"{tag}: claim '{claim}' is not in the product facts (video.json facts or product_facts in advertiser.json or an old client.json). A product may only be shown doing what it really does")
         if shows == "product" and not s.get("ai") and not media and not s.get("cutout"):
             errs.append(f"{tag}: shows the product, so it needs a real photo, an approved still made from a reference, or a cut-out of the real photo")
         if shows == "result" and not s.get("ai"):
             proof = s.get("result_proof")
             if not proof or not (root / proof).exists():
-                errs.append(f"{tag}: a result needs result_proof, a real file from the client (their own photo or clip, with permission)")
+                errs.append(f"{tag}: a result needs result_proof, a real file from the advertiser (their own photo or clip, with permission)")
             if v.get("category", "").lower() in BANNED_RESULT_CATEGORIES:
                 errs.append(f"{tag}: before and after is not allowed for category '{v['category']}'. Read Meta's live Health and Wellness policy")
         if kind == "testimonial":
@@ -476,6 +484,10 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
                     errs.append(f"{tag}: testimonial needs {k}. No quote without a real person and proof")
             if s.get("proof") and not (root / s["proof"]).exists():
                 errs.append(f"{tag}: proof file {s['proof']} not found (a screenshot or message from the customer)")
+            elif all(str(s.get(k, "")).strip() for k in ("quote", "name", "proof")):
+                qp = quote_problem(str(s["quote"]), str(s["name"]), root / s["proof"], folder)
+                if qp:
+                    errs.append(f"{tag}: {qp}")
             if s.get("ai"):
                 errs.append(f"{tag}: an AI scene cannot be a testimonial. A testimonial is a real person's real words")
         if kind == "cta":
@@ -492,8 +504,7 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
             errs.append("presenter.role must be 'business-presenter': an AI presenter speaks for the business, never as a customer")
         if not str(pres.get("label", "")).strip():
             errs.append("presenter.label is needed (for example 'AI presenter'): the label stays on screen")
-        if pres.get("likeness") in ("owner", "staff", "real") and not (pres.get("permission") and (root / pres["permission"]).exists()):
-            errs.append("a real person as presenter needs their written permission file (presenter.permission). No file, no video")
+        errs += policy.presenter_problems(pres, root, folder, str(v.get("format") or ""))
         if pres.get("likeness") == "customer":
             errs.append("a presenter cannot be a customer")
         for _, w in variants(v):
@@ -504,6 +515,15 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
         errs += presenter_problems(v, root, reg)
     if v.get("format") == "ugc-presenter" and not pres:
         errs.append("format ugc-presenter needs a 'presenter' block (role, label, likeness)")
+    for s in scenes:          # a real person by name: listed in people, or a written permission file (the old way)
+        if s.get("person"):
+            p = policy.person_problem(folder, str(s["person"]), str(s.get("permission") or ""), root, "a real person", "written permission file (permission)",
+                                      ai=bool(s.get("ai")))
+            if p:
+                errs.append(f"scene {s.get('id')}: {p}")
+    if v.get("format") == "founder-talk" and any(s.get("ai") and s.get("shows") == "person" and not s.get("person") for s in scenes):
+        errs.append("format founder-talk shows the real founder or team. An AI person scene must name a person listed in people "
+                    "(an AI photoshoot made from their reference photos). An invented person cannot stand in for the founder")
     if v.get("format") == "real-customer":
         cu = v.get("customer") or {}
         if not str(cu.get("name", "")).strip() or not (cu.get("permission") and (root / cu["permission"]).exists()):
@@ -561,18 +581,62 @@ def validate(v: dict, root: Path, client: Path | None = None) -> list[str]:
     for k in ("music",):
         if v.get(k) and not (root / v[k]).exists():
             errs.append(f"{k} file {v[k]} not found")
-    # prompts for minors
+    # children: this advertiser's choice in rules.md, off by default
     for s in scenes:
         for k in ("still_prompt", "motion_prompt"):
-            if s.get(k) and routes.REFUSED_WORDS.search(s[k]):
-                errs.append(f"scene {s.get('id')}: {k} shows a child or minor. This skill does not make that")
-    errs += claim_problems(v, client or root)
+            p = policy.child_problem(s.get(k) or "", folder)
+            if p:
+                errs.append(f"scene {s.get('id')}: {k} {p}")
+    errs += claim_problems(v, folder)
     for hid, w in variants(v):
         for s in w["scenes"]:
             if s.get("title") and caption_text(s) and same_words(str(s["title"]).replace("*", ""), caption_text(s)):
                 errs.append(f"scene {s.get('id')}{' (hook ' + hid + ')' if hid else ''}: the headline and the caption say nearly the same thing. Each must add something")
     errs += overlap_problems(v)
     return errs
+
+
+TEXT_PROOF_EXT = {".txt", ".md", ".json", ".csv", ".html", ".htm", ".eml", ".srt", ".vtt"}
+
+
+def folded(text: str) -> str:
+    """Case and spacing do not count when a quote is compared with its proof. Every other character does."""
+    return " ".join(str(text).casefold().split())
+
+
+def proof_text(path: Path) -> str:
+    """The proof file as text, or '' when it is a picture, a video or anything else that cannot be read as words."""
+    if path.suffix.lower() not in TEXT_PROOF_EXT:
+        return ""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def proof_records(proof: Path, folder: Path) -> list[str]:
+    """The places a quote may be bound to its customer: each paragraph of a text proof file (text between blank lines), and each
+    offer.proof line in advertiser.json (or an old client.json). Each is one record, folded for case and spacing."""
+    recs = [folded(x) for x in re.split(r"\n\s*\n", proof_text(proof))]
+    try:
+        recs += [folded(x) for x in (advertiser.load(advertiser.locate(folder), required=False).get("offer") or {}).get("proof") or []]
+    except advertiser.AdvertiserError:
+        pass
+    return [r for r in recs if r]
+
+
+def quote_problem(quote: str, name: str, proof: Path, folder: Path) -> str:
+    """'' when the quote is found word for word AND the customer's name as whole words, both in the SAME record:
+    one paragraph of the text proof file, or one offer.proof line. "Ann" never matches "Joanne", and one customer's
+    words never borrow another customer's name from elsewhere in the file."""
+    q, n = folded(quote).strip("\"'\u201c\u201d "), folded(name)
+    name_rx = re.compile(r"(?<!\w)" + re.escape(n) + r"(?!\w)") if n else None
+    if q and name_rx and any(q in rec and name_rx.search(rec) for rec in proof_records(proof, folder)):
+        return ""
+    kind = "a text file" if proof_text(proof) else "not text (a picture or a video), so the words cannot be checked in it"
+    return (f"the quote is not found word for word together with the name '{name}' (in the same paragraph of its proof file, or in "
+            f"one offer.proof line in advertiser.json or an old client.json). {proof.name} is {kind}. Paste the customer's real words "
+            "and their name together, as one paragraph of a text proof file or as one offer.proof line. No real words, no testimonial")
 
 
 def sha(path: Path) -> str:
@@ -611,9 +675,19 @@ def presenter_problems(v: dict, root: Path, reg: dict) -> list[str]:
     return errs
 
 
-def script_warnings(v: dict) -> list[str]:
-    """Not errors: signs that the script is a list of features or has no reason to care. A person decides."""
+def script_warnings(v: dict, d: dict | None = None) -> list[str]:
+    """Not errors: signs that the script is a list of features or has no reason to care. A person decides.
+    The headline length and hype-word notes use this advertiser's defaults (advertiser.defaults: rules.md beats ad_defaults.json)."""
+    d = d or advertiser.defaults()
     out = []
+    for h in (v.get("ad") or {}).get("headlines") or []:
+        if len(str(h)) > d["headline_max_chars"]:
+            out.append(f"headline '{h}' is {len(str(h))} characters. Most placements cut it after {d['headline_max_chars']}")
+    if not d.get("hype_words_allowed"):
+        words = " ".join([*all_text(v), *[str(x) for x in (v.get("ad") or {}).get("primary_texts") or []]]).lower()
+        hype = sorted({w for w in d.get("hype_words") or [] if re.search(r"\b" + re.escape(w) + r"\b", words)})
+        if hype:
+            out.append("hype words: " + ", ".join(hype) + ". Say what it does instead (or allow them in rules.md: '- Hype words allowed: yes')")
     for hid, w in variants(v):
         lines = [(s, str(s.get("spoken") or "").strip()) for s in w["scenes"] if s.get("kind") != "cta"]
         lines = [(s, x) for s, x in lines if x and not PLACEHOLDER.search(x)]
@@ -630,9 +704,9 @@ def script_warnings(v: dict) -> list[str]:
 
 
 def claim_problems(v: dict, client: Path) -> list[str]:
-    """Every price, percent and number on screen must be in client.json or brief.json (or video.json allowed_facts)."""
+    """Every price, percent and number on screen must be in advertiser.json (or an old client.json) or brief.json (or video.json allowed_facts)."""
     src = source_text(client) + " " + " ".join(str(x).lower() for x in v.get("allowed_facts", []))
-    if not (client / "client.json").exists() and not (client / "brief.json").exists() and not v.get("allowed_facts"):
+    if not fact_files(client) and not v.get("allowed_facts"):
         return []   # no source to compare: validate says so in its summary
     errs = []
     seen = set()
@@ -647,14 +721,14 @@ def claim_problems(v: dict, client: Path) -> list[str]:
             if re.match(r"^\d\.\s", t) and core == t[0]:     # "1. step" list numbers
                 continue
             if core not in src.replace(",", ""):
-                errs.append(f"the number '{num}' on screen or in the script is not in client.json or brief.json. Add it there if it is true, or remove it")
+                errs.append(f"the number '{num}' on screen or in the script is not in advertiser.json (or an old client.json) or brief.json. Add it there if it is true, or remove it")
     return errs
 
 
 def claim_source_state(v: dict, client: Path) -> str:
-    if not (client / "client.json").exists() and not (client / "brief.json").exists() and not v.get("allowed_facts"):
-        return "SKIPPED the number check: no client.json or brief.json next to video.json"
-    return "numbers on screen were compared with client.json and brief.json"
+    if not fact_files(client) and not v.get("allowed_facts"):
+        return "SKIPPED the number check: no advertiser.json (or old client.json) or brief.json found"
+    return "numbers on screen were compared with advertiser.json (or the old client.json) and brief.json"
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:%(W)dpx;height:%(H)dpx;overflow:hidden;background:#000;font-family:%(font)s}
@@ -930,7 +1004,10 @@ def cmd_validate(a) -> int:
         return 1
     print("video.json passed: honesty rules, approvals, hooks, captions and length.")
     print(" ", claim_source_state(v, vp.parent))
-    for w in script_warnings(v):
+    ws = advertiser.locate(vp.parent)
+    d = advertiser.defaults(ws, advertiser.load(ws, required=False))
+    print("  Defaults used:", d["_used"])
+    for w in script_warnings(v, d):
         print("  LOOK AT THIS:", w)
     return 0
 
@@ -1286,7 +1363,11 @@ def cmd_launch(a) -> int:
     vp = Path(a.video).resolve()
     v = load(vp)
     client = Path(a.client).resolve()
-    cj = load(client / "client.json")
+    ws = advertiser.locate(client)
+    try:
+        cj = advertiser.load(ws)
+    except advertiser.AdvertiserError as e:
+        raise Fail(str(e))
     key = cj.get("client_key") or re.sub(r"[^a-z0-9]+", "-", cj.get("name", "client").lower()).strip("-")
     campaign = a.campaign or f"{key}-{(cj.get('goal') or {}).get('result', 'leads')}".lower().replace(" ", "-")
     ad = v.get("ad", {})
@@ -1294,8 +1375,8 @@ def cmd_launch(a) -> int:
         raise Fail("video.json ad.primary_texts is empty")
     url = a.url or cj.get("website", "")
     if not url:
-        raise Fail("no link: client.json has no website")
-    sp = client / "launch-sheet.json"
+        raise Fail("no link: advertiser.json (or an old client.json) has no website. Add it or pass --url")
+    sp = ws.file("launch-sheet.json", create_parent=True)
     sheet = json.loads(sp.read_text()) if sp.exists() else []
     mark_ai(v, client)
     vlist = variants(v)
@@ -1305,16 +1386,21 @@ def cmd_launch(a) -> int:
         folder = folder_name(v, hid)
         files = {}
         for size in SIZES:
-            f = client / "creative" / folder / f"{size}.mp4"
+            f = vp.parent / "creative" / folder / f"{size}.mp4"
             if not f.exists():
-                raise Fail(f"{f.relative_to(client)} is missing. Render first.")
+                f = client / "creative" / folder / f"{size}.mp4"
+            if not f.exists():
+                raise Fail(f"creative/{folder}/{size}.mp4 is missing. Render first.")
             qf = f.parent / f"qc-{size}.json"
             if not qf.exists():
                 raise Fail(f"no check result for {folder} {size}. Run render (it checks) first.")
             q = json.loads(qf.read_text())
             if any(c["status"] == "fail" for c in q["checks"]):
                 raise Fail(f"{folder} {size} failed its checks. Fix it before it goes on the launch sheet.")
-            files[size] = f"creative/{folder}/{size}.mp4"
+            try:
+                files[size] = f.relative_to(ws.ads).as_posix()
+            except ValueError:
+                files[size] = str(f)
         files["video"] = files["4x5"]  # the ad-builder skill sends one main video: the feed cut. The 9x16 is set per placement
         name = f"{v['idea']} | video | {hid or 'v1'}"
         row = {"ad_name": name, "idea": v["idea"], "format": "video", "files": files, "primary_texts": ad.get("primary_texts", []),
@@ -1378,7 +1464,12 @@ def cmd_plan(a) -> int:
     if not (idea.get("hook") and idea.get("main_point")):
         raise Fail("the idea needs a hook and a main_point")
     client = Path(a.client).resolve()
-    cj = json.loads((client / "client.json").read_text()) if (client / "client.json").exists() else {}
+    ws = advertiser.locate(client)
+    try:
+        pick = policy.learned_pick(ws, idea)        # the type and the look come from a picked video winner, never from a table alone
+        cj = advertiser.load(ws, required=False)
+    except (policy.PickError, advertiser.AdvertiserError) as e:
+        raise Fail(str(e))
     offer = cj.get("offer") or {}
     vals = {"hook_spoken": idea["hook"], "hook_on_screen": cp.get("on_image_line", ""), "benefit": idea["main_point"],
             "offer": " ".join(x for x in [offer.get("what", ""), price_words(offer)] if x),
@@ -1436,7 +1527,7 @@ def cmd_plan(a) -> int:
         hooks.append(h)
     brand = cj.get("brand") or {}
     cols = brand.get("colors") or []
-    v = {"idea": idea["id"], "format": a.format, "length": a.length,
+    v = {"idea": idea["id"], "format": a.format, "length": a.length, "learns_from": {"pick": pick["id"], "look": pick.get("look", ""), "why": pick.get("why", "")},
          "brand": {"primary": cols[0] if cols else "#1f3a5f", "accent": cols[1] if len(cols) > 1 else "#f2a900", "ink": "#101820", "font": (brand.get("fonts") or ["Montserrat"])[0]},
          "logo": "", "facts": list(cj.get("product_facts") or []) or [FILL_NOTE % "one true thing about what you sell or do, in plain words"], "voice": {"kind": "none"},
          "scenes": scenes, "hooks": hooks,
@@ -1445,13 +1536,21 @@ def cmd_plan(a) -> int:
         v["presenter"] = {"role": "business-presenter", "label": "AI presenter", "likeness": "synthetic", "talking": True, "clips": {}}
     if a.format == "real-customer":
         v["customer"] = {"name": "", "permission": ""}
-    out = Path(a.out)
+    out = Path(a.out) if a.out else (ws.file("video/video.json", create_parent=True) if ws.layout == "staged" else Path("video.json"))
     if out.exists() and not a.force:
         raise Fail(f"{out} exists. Use --force to replace it.")
     out.write_text(json.dumps(v, indent=2) + "\n")
     need = len(stills_to_make(v, client))
     own = sum(1 for b in beats if b["media"] in ("real_clip", "real"))
     print(f"wrote {out}: {a.format}, {a.length}s, {len(scenes)} scenes ({', '.join(str(s['duration']) for s in scenes)}), {len(hooks)} hook(s).")
+    print(f"Learns from the picked ad '{pick['id']}'" + (f" ({pick['advertiser']})" if pick.get("advertiser") else "") + (f": {pick['look']}" if pick.get("look") else "")
+          + ". Copy its structure in words only, never its picture, words, logo or claims.")
+    found = policy.photos(ws)
+    print(f"Reference photos: {len(found)} in {policy.photos_label(ws)}")
+    r = advertiser.rules(ws, cj)
+    if r["lines"]:
+        print("This advertiser's rules (" + r["source"] + "): " + " | ".join(r["lines"]))
+    print("Defaults used:", advertiser.defaults(ws, cj)["_used"])
     print(f"Next: fill every <<fill: ...>> marker, {f'put your own {own} clip(s) or photo(s) in media, ' if own else ''}make {need} still(s) from the reference photos, run cost, then validate. Placeholders block validate on purpose.")
     return 0
 
@@ -1716,10 +1815,11 @@ def cmd_still(a) -> int:
     c = Path(a.client).resolve()
     env = Path(a.env) if a.env else c / ".env"
     if a.action == "add":
-        it = routes.register_still(c, a.id, a.file, a.ref or [], a.prompt or "", a.route, a.person_ref, a.permission or "")
+        it = routes.register_still(c, a.id, a.file, a.ref or [], a.prompt or "", a.route, a.person_ref, a.permission or "", a.person)
         print(f"registered still '{a.id}', attempt {it['attempt']} of {routes.settings()['redo_limit']['still']}. Next: still check")
     elif a.action == "make":
-        return routes.make_still(c, a.id, a.route, a.ref or [], a.prompt or "", a.aspect, a.yes, a.cap, a.price, env, a.person_ref, a.permission or "")
+        return routes.make_still(c, a.id, a.route, a.ref or [], a.prompt or "", a.aspect, a.yes, a.cap, a.price, env, a.person_ref, a.permission or "",
+                                 a.person, a.send_photo_ok)
     elif a.action == "check":
         out = routes.likeness_sheet(c, a.id)
         print(f"wrote {out}: the reference photos on the left, the new still on the right.")
@@ -1758,8 +1858,9 @@ def cmd_presenter(a) -> int:
     pres = v.get("presenter")
     if not pres:
         raise Fail("this video has no presenter block")
-    if pres.get("likeness") in ("owner", "staff", "real") and not (pres.get("permission") and (root / pres["permission"]).exists()):
-        raise Fail("a real person as presenter needs their written permission file (presenter.permission). No file, no video")
+    who = policy.presenter_problems(pres, root, root, str(v.get("format") or ""))
+    if who:
+        raise Fail(who[0])
     todo = [(h, w) for h, w in variants(v) if (not a.hook or h == a.hook) and presenter_span(w)]
     if not todo:
         raise Fail("no scene has the presenter on screen" + (f" in hook '{a.hook}'" if a.hook else ""))
@@ -1810,7 +1911,7 @@ def main(argv=None) -> int:
 
     def money(sp):
         sp.add_argument("--yes", action="store_true", help="say yes to the price shown")
-        sp.add_argument("--cap", type=float, help="spend cap in dollars for this client")
+        sp.add_argument("--cap", type=float, help="spend cap in dollars for this work folder")
         sp.add_argument("--price", type=float, help="unit price, only when the route has no confirmed price")
         sp.add_argument("--env", help="path of the .env file (default: .env next to video.json or in --client)")
 
@@ -1820,9 +1921,9 @@ def main(argv=None) -> int:
     sp.add_argument("--format", default="product-demo")
     sp.add_argument("--length", type=int, default=15)
     sp.add_argument("--hooks", type=int, default=3)
-    sp.add_argument("--client", default=".")
+    sp.add_argument("--client", "--folder", dest="client", default=".", help="the advertiser or video work folder")
     sp.add_argument("--set", action="append", help="fill a plan word, for example --set problem='...'")
-    sp.add_argument("--out", default="video.json")
+    sp.add_argument("--out", help="where to write the plan (default video.json here; in a staged folder 2-creative/<batch>/video/video.json)")
     sp.add_argument("--force", action="store_true")
     sp = sub.add_parser("new", help="same as plan with the defaults")
     sp.add_argument("brief")
@@ -1847,7 +1948,7 @@ def main(argv=None) -> int:
             sp.add_argument("--require-audio", action="store_true")
     sp = sub.add_parser("launch")
     sp.add_argument("video")
-    sp.add_argument("--client", default=".")
+    sp.add_argument("--client", "--folder", dest="client", default=".", help="the advertiser or video work folder")
     sp.add_argument("--campaign")
     sp.add_argument("--adset", default="ADSET-TBD", help="utm_term: the ad set name. The ad-builder skill fills it when it picks the ad set")
     sp.add_argument("--url")
@@ -1875,7 +1976,7 @@ def main(argv=None) -> int:
     sp.add_argument("--threshold", default="165", help="how white the background is (0 to 255)")
     sp = sub.add_parser("still")
     sp.add_argument("action", choices=["add", "make", "check", "approve", "reject", "list"])
-    sp.add_argument("--client", default=".")
+    sp.add_argument("--client", "--folder", dest="client", default=".", help="the advertiser or video work folder")
     sp.add_argument("--id")
     sp.add_argument("--file")
     sp.add_argument("--ref", action="append")
@@ -1883,7 +1984,9 @@ def main(argv=None) -> int:
     sp.add_argument("--route", default="still", help="still (default paid), still_backup, still_alt, still_free (Codex, you run it)")
     sp.add_argument("--aspect", default="9:16")
     sp.add_argument("--person-ref", action="store_true", help="a reference shows a real person")
-    sp.add_argument("--permission", help="that person's written permission file")
+    sp.add_argument("--person", default="", help="the real person in the reference, as named in advertiser.json people")
+    sp.add_argument("--permission", help="that person's written permission file (only when they are not listed, or rules.md asks for one)")
+    sp.add_argument("--send-photo-ok", action="store_true", help="that person said yes, once, to their photo going to the image service")
     sp.add_argument("--by")
     sp.add_argument("--all-pass", action="store_true")
     sp.add_argument("--passed")
@@ -1893,7 +1996,7 @@ def main(argv=None) -> int:
     sp = sub.add_parser("clip")
     sp.add_argument("action", choices=["make", "add", "approve"])
     sp.add_argument("--by", help="the person who watched the clip (approve)")
-    sp.add_argument("--client", default=".")
+    sp.add_argument("--client", "--folder", dest="client", default=".", help="the advertiser or video work folder")
     sp.add_argument("--route", default="clip", help="clip_draft, clip, clip_ref, clip_final or clip_backup")
     sp.add_argument("--still")
     sp.add_argument("--prompt")
@@ -1912,21 +2015,23 @@ def main(argv=None) -> int:
     money(sp)
     sp = sub.add_parser("choose", help="pick the ad type, tool and price from the offer, product, industry and audience")
     choose.add_arguments(sp)
+    finished.add_parser(sub)
     sp = sub.add_parser("spend")
     sp.add_argument("action", choices=["show", "cap", "add"])
     sp.add_argument("value", nargs="?")
     sp.add_argument("amount", nargs="?")
     sp.add_argument("--what")
-    sp.add_argument("--client", default=".")
+    sp.add_argument("--client", "--folder", dest="client", default=".", help="the advertiser or video work folder")
     a = ap.parse_args(argv)
     if a.cmd == "new":
         a.format, a.length, a.hooks, a.client, a.set = "product-demo", 15, 3, ".", None
         a.cmd = "plan"
     fn = {"plan": cmd_plan, "validate": cmd_validate, "cost": cmd_cost, "build": cmd_build, "render": cmd_render, "check": cmd_check, "sheet": cmd_sheet,
-          "launch": cmd_launch, "voice": cmd_voice, "cutout": cmd_cutout, "still": cmd_still, "clip": cmd_clip, "presenter": cmd_presenter, "spend": cmd_spend, "choose": choose.cmd_choose}[a.cmd]
+          "launch": cmd_launch, "voice": cmd_voice, "cutout": cmd_cutout, "still": cmd_still, "clip": cmd_clip, "presenter": cmd_presenter, "spend": cmd_spend, "choose": choose.cmd_choose,
+          "finished": finished.cmd_finished}[a.cmd]
     try:
         return fn(a)
-    except (Fail, routes.Stop, choose.Stop, KeyError, ValueError, RuntimeError) as e:
+    except (Fail, routes.Stop, choose.Stop, finished.Stop, advertiser.AdvertiserError, policy.PickError, KeyError, ValueError, RuntimeError) as e:
         print("STOP:", e, file=sys.stderr)
         return 1
     except subprocess.CalledProcessError as e:

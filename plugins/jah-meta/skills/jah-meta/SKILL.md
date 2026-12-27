@@ -17,7 +17,7 @@ Run it outside the sandbox: it needs the internet, the `.env` file and the appro
 
 1. Run `jah-meta check`. Three `OK` lines mean it is ready.
 2. "Not installed": run `uv tool install meta-ads` (or `pip install meta-ads`, Python 3.12 or newer). Mac or Linux only.
-3. "No Meta key found": the person saves a system user token as `META_ACCESS_TOKEN` in their `.env` file, and their ad account as `META_AD_ACCOUNT_ID` (starts with `act_`). Never ask
+3. "No Meta key found": the person saves a system user token as `META_ACCESS_TOKEN` in their `.env` file, and the ad account (theirs, or their client's) as `META_AD_ACCOUNT_ID` (starts with `act_`). Never ask
    them to paste it in chat, and never print it.
 
 ## What runs straight away, and what asks
@@ -55,27 +55,43 @@ jah-meta adset create --help
 
 Every yes and no is saved in `~/.jah-meta/approvals.jsonl`.
 
-## More than one client
+## Drafting finished ads: use the ad builder
 
-Name each one in `.env`, then put `--client <name>` right after `jah-meta`:
+To put finished ads into Meta, route to the `jah-ad-builder` skill. It writes the commands this tool runs, with these guards:
+
+- Same ad account: before every build, budget change and switch-on, the account must match the ad package and `advertiser.json` (or an old `client.json`). A mismatch stops the run.
+- A build record: each built item is saved by its Meta id, and a retry reads it first, so nothing is built twice.
+- Named countries only (never worldwide, never only a list to leave out), and a start time on every ad set.
+- The recorded yes covers exactly "build sheet only" or "build, switched off". Switching ads on is a separate, named yes here.
+- One ad set per angle with 3 to 5 ads, a budget from what the advertiser can afford to lose in a week, and a winner copied by its creative id.
+
+## More than one ad account
+
+One business needs only `META_AD_ACCOUNT_ID`. When you run ads for more than one business (several of your own, or
+clients), name each ad account in `.env`, then put `--client <name>` right after `jah-meta` (the flag name is kept for
+older setups; it picks a named ad account):
 
 ```
 # ACME_META_AD_ACCOUNT_ID: the Acme ad account
 ACME_META_AD_ACCOUNT_ID=act_123
-# ACME_META_ACCESS_TOKEN: optional, a key that can only reach this client
+# ACME_META_ACCESS_TOKEN: optional, a key that can only reach this account
 ACME_META_ACCESS_TOKEN=
 ```
 
-- Once one client is named, every command must say whose ads. Never guess: ask the person.
-- Keep client ads in their own Meta app, apart from any app that runs your own posts, comments and DMs. One app is
-  enough for all clients. Give each client its own system user and key, so a mistake or a leak reaches one client only.
-  Meta allows very few system users until the app has Full Access. Until a client has its own key, the shared `META_ACCESS_TOKEN` is used.
-- `jah-meta check` shows each client's account and which key it uses.
+- Once one account is named, every command must say whose ads. Never guess: ask the person.
+- When you run ads for other people, keep their ads in their own Meta app, apart from any app that runs your own posts,
+  comments and DMs. One app is enough for all of them. Give each its own system user and key, so a mistake or a leak
+  reaches one account only. Meta allows very few system users until the app has Full Access. Until an account has its
+  own key, the shared `META_ACCESS_TOKEN` is used.
+- `jah-meta check` shows each named account and which key it uses.
 
 ## What the lock does not cover
 
-It covers this tool, and `scripts/meta_guard.py` stops Claude from using `meta` directly for changes. Ads Manager, other
-ad tools and custom scripts are outside it. Keep an account spending limit set in Meta too.
+It covers this tool. `scripts/meta_guard.py` is a second net: it reads the text of each Bash command and stops a Meta ad change that
+does not go through `jah-meta`, also when the program, the object or the action is held in a shell variable the words sit in a
+list inside a one-liner, or the change runs inside a `jah-meta` command (in `$( )` or backticks). It cannot see inside a script file, a command hidden as base64 or other code, or a tool other than Bash.
+Ads Manager, other ad tools and custom scripts are outside it too. So never write a Meta change into a script to run later, and keep
+an account spending limit set in Meta.
 
 ## Guard hook
 

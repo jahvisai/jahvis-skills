@@ -14,7 +14,8 @@
     "guarantee": "30-day returns",
     "proof": [
       "4.8 out of 5 from 212 reviews (sample data)",
-      "\"Fits my pack pocket and survived a summer of drops.\" Sample reviewer, verified buyer (sample data)"
+      "\"Fits my pack pocket and survived a summer of drops.\" Sample reviewer, verified buyer (sample data)",
+      "4.8/5 from 212 store reviews, Dec 2026 (sample data)"
     ]
   },
   "budget": {
@@ -41,6 +42,9 @@
   },
   "tools": {},
   "access": {},
+  "people": [
+    {"name": "Sam Example", "role": "founder", "is_owner": true}
+  ],
   "open_items": [],
   "facts": [
     "750 ml, 18/8 stainless steel body (sample fact sheet)",
@@ -48,6 +52,7 @@
     "7.4 cm wide: fits the side pocket of a 30 litre pack (sample fact sheet)",
     "Leak-tested black screw cap (sample fact sheet)",
     "Flat base stands on any table (sample fact sheet)",
-    "Steel does not pass on a plastic taste (sample fact sheet)"
+    "Steel does not pass on a plastic taste (sample fact sheet)",
+    "Matte forest-green finish (sample fact sheet)"
   ]
 }

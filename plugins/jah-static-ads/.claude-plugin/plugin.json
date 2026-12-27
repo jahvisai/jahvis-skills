@@ -1,7 +1,7 @@
 {
   "name": "jah-static-ads",
   "version": "1.1.0",
-  "description": "Make static Meta ad images from your own reference photos: drop photos of the product, place or team in a folder (or give a web address), pick one of 13 ad styles, and the skill makes new scenes around your real product with Codex, Gemini, fal.ai or Higgsfield. Every picture is checked against the real photo, words are drawn by code, 1x1, 4x5 and 9x16 with safe zones, a contact sheet and launch-sheet rows. Refuses fake customers, fake results and faces without permission.",
+  "description": "Make static Meta ad images for any advertiser: start from the competitor ads you picked, then a realistic AI photoshoot from your own references (real people only as themselves), a native post or screen look, or a text card last. Words set by code, brand and claims checked, 1x1, 4x5 and 9x16.",
   "author": {
     "name": "JAHVIS AI"
   },

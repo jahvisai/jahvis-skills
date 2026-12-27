@@ -1,15 +1,17 @@
 # jah-funnel-tracking-qa
 
-The go-live check for Meta ads. It sends you down each way a lead can come in, collects the evidence, and grades it.
-A pass means tracking works. Missing evidence is a fail, and so is testing 0 paths.
+The go-live check for Meta ads, for your own business, a student project or a client. It sends you down each way a
+lead, an order or a join can come in, collects the evidence, and grades it. Lead forms, a store checkout and a join on a
+hosted community platform each have their own checks. A pass means tracking works. Missing evidence is a fail, and so
+is testing 0 paths.
 
 ![Example session: running the tracking check](assets/demo.svg)
 
 ## What it produces
 
-- `tracking/proof.json` and `tracking/proof.md`: PASS or FAIL, 7 checks per path, and what to fix.
+- `tracking/proof.json` and `tracking/proof.md` (in a staged folder, `3-launches/tracking/`): PASS or FAIL, the checks for each path, what to fix, and on a hosted platform what cannot be tracked.
 - Test links with the 3 ad tags and a test click id.
-- The test row copied out of the client's lead list (CSV export or a pasted row).
+- The test row copied out of your records (lead list, order export or member list, as a CSV export or a pasted row).
 - A list of test rows to delete.
 
 See the full sample: [examples/sample-output.md](examples/sample-output.md).
@@ -17,15 +19,15 @@ See the full sample: [examples/sample-output.md](examples/sample-output.md).
 ## When to use it
 
 - Before any ads are turned on.
-- After the page, the form or the pixel changes.
+- After the page, the form, the checkout or the pixel changes.
 - When someone asks "is tracking working?" or "why are leads not tied to an ad?"
 
 ## Where to install it
 
 | Level | Folder | Use it when |
 |---|---|---|
-| **Global (recommended)** | `~/.claude/skills/jah-funnel-tracking-qa/` | You launch ads for several clients. |
-| Project | `<your-project>/.claude/skills/jah-funnel-tracking-qa/` | One project holds all clients. Commit the folder. |
+| **Global (recommended)** | `~/.claude/skills/jah-funnel-tracking-qa/` | You run ads for more than one business. |
+| Project | `<your-project>/.claude/skills/jah-funnel-tracking-qa/` | One project holds all your ads folders. Commit the folder. |
 
 ## Install
 
@@ -51,20 +53,21 @@ Run it with `/jah-funnel-tracking-qa:jah-funnel-tracking-qa`. Plugin files are r
 You need:
 
 - Python 3.9 or newer.
-- A live page and form, the pixel installed, and the Conversions API sending from the server (see lesson 7.1).
-- The client's lead list as a CSV export, or the ability to copy one row. You do not need a key to their CRM.
+- A live page and form (or checkout, or join link), the pixel installed, and the Conversions API sending from the server.
+- `advertiser.json` (or an old `client.json`) in the ads folder. With no `--paths`, the check picks the path from `goal.result` and `offer.billing`: sales or a one-time price gives `checkout`, a join or monthly billing gives `community_join`, a lead first gives `focused_page`.
+- The records as a CSV export, or the ability to copy one row. You do not need a key to any tool.
 - A browser. Do the page steps by hand, or with any browser tool you have.
-- The client's yes to one test lead, and the name of the person who deletes it.
+- A yes to one test lead, order or join (from you, or from your client), and the name of the person who deletes it.
 
 ## How to use it
 
 ```
-/jah-funnel-tracking-qa Run the go-live tracking check for this client. I will send the test lead.
+/jah-funnel-tracking-qa Run the go-live tracking check for my ads. I will send the test lead.
 ```
 
 1. It asks which list, what test name and who deletes the row.
 2. It makes the evidence file and prints the test links.
-3. You open each link, send a test lead named `TEST DELETE ME`, and read the addresses and event ids from Meta's Test events tab.
+3. You open each link, send a test lead or order named `TEST DELETE ME` (or make a test join), and read the addresses and event ids from Meta's Test events tab.
 4. It reads the test row from the CSV export or the row you paste.
 5. It grades the evidence and writes `tracking/proof.md`. Exit 0 means pass.
 
@@ -72,7 +75,7 @@ You need:
 
 Edit your copy of the skill:
 
-- **Paths:** add a path name to `PATHS` in `scripts/qa.py` (for example a phone-call path).
+- **Paths:** add a path name to `PATHS` in `scripts/qa.py` (for example a phone-call path), and how it is picked in `paths_for()`.
 - **Test name:** the text in `SKILL.md`, step "Before the first test lead".
 - **CRM column names:** the `COLS` table in `scripts/qa.py`: add the names your CRM uses for the ad tags.
 - **Checks:** add a line to `grade()` in `scripts/qa.py`, and a test for it.
@@ -83,7 +86,9 @@ Edit your copy of the skill:
 |---|---|
 | `tags reach the form` fails | The landing page does not copy its address tags into the form's address. For a form in an iframe, put the tags in the iframe `src`. |
 | `Meta counts the event once` fails | The page and server events have different event ids. Make both use the same id and the same event name. |
-| The test row is not found | The lead never reached the client's list. Check the form's destination. |
+| The test row is not found | The lead never reached the list. Check the form's destination. |
+| `Purchase carries value and currency` fails | Send `value` and a 3-letter `currency` with every Purchase, from the page and the server. Without them return on ad spend cannot be read. |
+| `joins are counted one way or another` fails | A hosted platform hides its join page. Fire an event on your own welcome page, use the platform's conversion hook if it has one, or name who counts joins by hand each day. |
 | `click id saved with the lead` fails | Add a field to the form for the click id, and fill it from the page address. |
 | `own thank-you page` fails | Give the thank-you page its own address and remove any automatic jump. |
 

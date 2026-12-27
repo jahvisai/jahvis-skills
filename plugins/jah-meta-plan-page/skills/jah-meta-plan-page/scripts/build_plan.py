@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Build a private ads plan page from a client folder.
+"""Build the private ads plan page a client approves, or the plan file for your own business.
 
   build_plan.py --client DIR [--config FILE] [--out DIR] [--review | --offline]
 
-Reads (names are fixed): client.json, reference/audit-YYYY-MM-DD.md (newest), kpis.json, research.md, brief.json,
+Own business (advertiser.json with type own): no website and no votes. It writes one local file, plan/plan.md, from
+whatever exists (the offer, kpis.json, the audit, research, the picked ads, brief.json), lists what is not made yet,
+and never refuses for a missing input. The approval website below is a client step.
+
+Client: reads (names are fixed): advertiser.json (or an old client.json), reference/audit-YYYY-MM-DD.md (newest), kpis.json, research.md, brief.json,
 and when present launch-sheet.json, launch/ad-package.json, the ad files in creative/<idea>/ and reports/latest.json
 (the weekly ads report: it becomes the first section).
 
@@ -27,6 +31,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import advertiser  # noqa: E402
 import kpi_block  # noqa: E402
 import weekly_report  # noqa: E402
 from kpi_block import money  # noqa: E402
@@ -205,8 +210,9 @@ def read_json(path, problems, required=True):
         return None
 
 
-def newest_audit(client):
-    files = sorted((client / "reference").glob("audit-????-??-??.md")) if (client / "reference").is_dir() else []
+def newest_audit(ref_dir):
+    """The newest audit in the reference folder (pass ws.file("reference"))."""
+    files = sorted(ref_dir.glob("audit-????-??-??.md")) if ref_dir.is_dir() else []
     return files[-1] if files else None
 
 
@@ -258,8 +264,9 @@ def nice_date(d):
     return f"{MONTHS[int(m.group(2)) - 1]} {int(m.group(3))}" if m and 1 <= int(m.group(2)) <= 12 else str(d or "")
 
 
-def idea_files(client, idea_id, sheet):
+def idea_files(ws, idea_id, sheet):
     """Finished files for one idea: [(size, path)]. Reads launch-sheet.json, then creative/<idea>/<size>.*"""
+    client = ws.ads
     out, root = {}, client.resolve()
     rows = (sheet if isinstance(sheet, list) else (sheet or {}).get("rows", [])) if sheet else []
     for r in rows:
@@ -270,14 +277,16 @@ def idea_files(client, idea_id, sheet):
                     out.setdefault(size, f)
     for size, _ in SIZES:
         for ext in (".png", ".jpg", ".jpeg", ".webp", ".mp4"):
-            f = client / "creative" / idea_id / f"{size}{ext}"
+            f = ws.file(f"creative/{idea_id}/{size}{ext}")
             if f.is_file():
                 out.setdefault(size, f)
     return [(size, out[size]) for size, _ in SIZES if size in out and out[size].suffix.lower() in IMAGE | VIDEO]
 
 
-def idea_card(i, files, media):
-    """One ad idea as a card. Returns html and markdown. Puts each small enough file in media {name: path}."""
+def idea_card(i, files, media, pick=None):
+    """One ad idea as a card. Returns html and markdown. Puts each small enough file in media {name: path}.
+
+    `pick` is the picked ad the idea learns from, when its learns_from names one in picked.md."""
     cp, title = i.get("copy") or {}, i["name"]
     m = f"### {title}\n"
     shots = ""
@@ -311,23 +320,39 @@ def idea_card(i, files, media):
     if i.get("rule"):
         more += f"<h4>Rule this ad must pass</h4><p>{E(str(i['rule']))}</p>"
         m += f"- Rule this ad must pass: {i['rule']}\n"
-    lf = i.get("learns_from") or {}
-    if lf.get("competitor"):
-        more += f"<h4>Learned from</h4><p>{E(str(lf['competitor']))}" + (f" ({link(lf['link'])})" if lf.get("link") else "") + "</p>"
-        m += f"- Learned from: {lf['competitor']}" + (f" ({lf['link']})" if lf.get("link") else "") + "\n"
+    lf = i.get("learns_from") if isinstance(i.get("learns_from"), dict) else {}
+    pick = pick or {}
+    who, where = lf.get("competitor") or pick.get("advertiser") or lf.get("pick"), lf.get("link") or pick.get("link")
+    if who:
+        more += f"<h4>Learned from</h4><p>{E(str(who))}" + (f" ({link(where)})" if where else "") + "</p>"
+        m += f"- Learned from: {who}" + (f" ({where})" if where else "") + "\n"
     h += f'<details class="more"><summary>See all the words</summary>{more}</details>' if more else ""
     return h, m
 
 
+def read_facts(ws, problems):
+    """The facts through the shared loader: advertiser.json first, then an old client.json."""
+    if not ws.facts_file:
+        problems.append("missing advertiser.json (or an old client.json)")
+        return None
+    try:
+        return advertiser.load(ws)
+    except advertiser.AdvertiserError as e:
+        problems.append(str(e))
+        return None
+
+
 def build_plan(client, cfg):
     problems = []
-    cj = read_json(client / "client.json", problems)
-    kp = read_json(client / "kpis.json", problems)
-    brief = read_json(client / "brief.json", problems)
-    audit = newest_audit(client)
+    ws = advertiser.locate(client)
+    client = ws.ads
+    cj = read_facts(ws, problems)
+    kp = read_json(ws.file("kpis.json"), problems)
+    brief = read_json(ws.file("brief.json"), problems)
+    audit = newest_audit(ws.file("reference"))
     if not audit:
         problems.append("missing reference/audit-YYYY-MM-DD.md")
-    research = client / "research.md"
+    research = ws.file("research.md")
     if not research.exists() or not research.read_text().strip():
         problems.append("missing or empty research.md")
     if kp is not None:
@@ -340,8 +365,8 @@ def build_plan(client, cfg):
             problems.append(f"brief.json idea needs a lowercase id (letters, digits, - and _) and a name: {i.get('id')!r}")
     if problems:
         raise Refused(problems)
-    sheet = read_json(client / "launch-sheet.json", problems, required=False)
-    pkg = read_json(client / "launch" / "ad-package.json", problems, required=False)
+    sheet = read_json(ws.file("launch-sheet.json"), problems, required=False)
+    pkg = read_json(ws.file("launch/ad-package.json"), problems, required=False)
     if problems:
         raise Refused(problems)
 
@@ -377,6 +402,11 @@ def build_plan(client, cfg):
     s = Sec("research", "Research")
     s.lead("What your competitors run, and how your buyers talk.")
     s.raw_md(research.read_text())
+    picked = advertiser.picks(ws)
+    if picked:
+        s.head("Ads we want ours to be like")
+        s.tbl(["Advertiser", "Format", "Days running", "Why we picked it", "Link"],
+              [[p.get("advertiser", ""), p.get("format", ""), p.get("days_running", ""), p.get("why", ""), p.get("link", "")] for p in picked], "Picked ads")
     secs["research"] = s
 
     s = Sec("creatives", "Creatives")
@@ -384,11 +414,11 @@ def build_plan(client, cfg):
     secs["creatives"] = s
     media, idea_cards, waiting, big = {}, [], [], []
     for i in ideas:
-        files = idea_files(client, i["id"], sheet)
+        files = idea_files(ws, i["id"], sheet)
         big += [f"{f.relative_to(client.resolve()) if client.resolve() in f.parents else f.name} is over 4 MB. Save a smaller copy" for _, f in files if f.suffix.lower() in IMAGE and f.stat().st_size > MAX_MEDIA]
         if not files and i.get("status") != "dropped":
             waiting.append(i["name"])
-        h, m = idea_card(i, files, media)
+        h, m = idea_card(i, files, media, advertiser.find_pick(ws, i.get("learns_from")))
         idea_cards.append({"id": i["id"], "title": i["name"], "html": h, "md": m})
     if big:
         raise Refused(big)
@@ -474,7 +504,7 @@ def build_plan(client, cfg):
     secs["open"] = s
 
     sections = [secs[k].out() for k, _ in SECTIONS]
-    weekly, bad = weekly_report.read(client)
+    weekly, bad = weekly_report.read(client, ws.file("reports/latest.json"))
     if weekly:  # the page fills this section in from weekly_report, as plain text
         sections.insert(0, Sec("weekly", "Weekly report").out())
     plan = {"title": cfg["title"], "client": name, "sections": sections, "ideas": idea_cards, "questions": questions, "notes": notes,
@@ -487,6 +517,104 @@ def build_plan(client, cfg):
     if bad:
         raise Refused(bad)
     return plan, media, private
+
+
+# ---------- own business: one local plan file, no website ----------
+NOT_MADE = "not made yet"
+
+
+def soft_json(path):
+    """(data, note). Never raises: a missing or broken file becomes a note in the plan file."""
+    if not path.is_file():
+        return None, NOT_MADE
+    try:
+        return json.loads(path.read_text()), ""
+    except ValueError:
+        return None, f"{path.name} is there but is not valid JSON, so it was skipped"
+
+
+def own_plan_md(ws, adv):
+    """The plan file for your own business: the offer, the targets, the picked ads, the ideas and what is still open.
+    No votes, no website, no secrets. Missing inputs are listed as not made yet and never block it."""
+    rel = lambda p: str(p.relative_to(ws.ads)) if ws.ads in p.parents else p.name  # noqa: E731
+    missing, out = [], [f"# Ads plan: {adv.get('name') or 'your business'}", "",
+                         "Your own business plan file. You approve your own ads. The approval website is a client step, so it is not made here.", ""]
+    o, eco, goal = adv.get("offer") or {}, adv.get("economics") or {}, adv.get("goal") or {}
+    out += ["## The offer", ""]
+    rows = [("What you sell", o.get("what")), ("The result it gives", o.get("result")), ("Price", o.get("price")), ("Billing", o.get("billing")),
+            ("Guarantee", o.get("guarantee")), ("Deadline", o.get("deadline")),
+            ("Reason to act now", o.get("reason_to_act") or "none, and none is invented")]
+    out += [f"- {a}: {b}" for a, b in rows if b] + [f"- Proof: {p}" for p in o.get("proof") or []]
+    if not o.get("what"):
+        missing.append("the offer (offer.what in advertiser.json)")
+    out += ["", "## The targets", ""]
+    kp, note = soft_json(ws.file("kpis.json"))
+    if isinstance(kp, dict):
+        for label, key in (("The result counted", "goal_event"), ("Target cost for 1 result", "target_cost_per_result"), ("Most you pay for 1 result", "max_cost_per_result")):
+            if kp.get(key) not in (None, ""):
+                out.append(f"- {label}: {money(kp[key]) if key != 'goal_event' else kp[key]}")
+    else:
+        out.append(f"- kpis.json: {note}")
+        missing.append(f"the targets (kpis.json, {note})")
+        if goal.get("result"):
+            out.append(f"- What counts as a result: {goal['result']}")
+        if eco.get("max_cost_per_result") not in (None, ""):
+            out.append(f"- Most you can pay for 1 result: {money(eco['max_cost_per_result'])}")
+    out += ["", "## Account audit", ""]
+    audit = newest_audit(ws.file("reference"))
+    out.append(f"- Newest audit: {rel(audit)}" if audit else f"- Audit: {NOT_MADE}")
+    if not audit:
+        missing.append("the account audit")
+    out += ["", "## Research", ""]
+    research = ws.file("research.md")
+    has_research = research.is_file() and research.read_text().strip()
+    out.append(f"- Research notes: {rel(research)}" if has_research else f"- Research: {NOT_MADE}")
+    if not has_research:
+        missing.append("the research")
+    out += ["", "## The picked ads", ""]
+    picked = advertiser.picks(ws)
+    for p in picked:
+        bits = [p.get(k) for k in ("advertiser", "format") if p.get(k)] + ([f"running {p['days_running']} days"] if p.get("days_running") else [])
+        out.append(f"- {p['id']}: {', '.join(bits) or 'no details'}" + (f". Why: {p['why']}" if p.get("why") else "") + (f" ({p['link']})" if p.get("link") else ""))
+    if not picked:
+        out.append(f"- Picked ads: {NOT_MADE}")
+        missing.append("the picked ads (picked.md)")
+    out += ["", "## The ideas", ""]
+    brief, note = soft_json(ws.file("brief.json"))
+    ideas = [i for i in (brief or {}).get("ideas", []) if isinstance(i, dict)] if isinstance(brief, dict) else []
+    for i in ideas:
+        lf = i.get("learns_from") or {}
+        src = lf.get("pick") or lf.get("competitor") or ""
+        out.append(f"- {i.get('name') or i.get('id') or 'an idea'}: {i.get('status') or 'proposed'}" + (f", {i['format']}" if i.get("format") else "")
+                   + (f", learns from {src}" if src else "") + (f". First line: {i['hook']}" if i.get("hook") else ""))
+    if not ideas:
+        out.append(f"- Ideas: {note or NOT_MADE}" if brief is None else "- Ideas: brief.json has 0 ideas")
+        missing.append("the ad ideas (brief.json)")
+    out += ["", "## Still open", ""]
+    items = [str(it.get("question") or "").strip() for it in adv.get("open_items") or [] if isinstance(it, dict)]
+    out += [f"- {q}" for q in items if q] + [f"- Not made yet: {m}" for m in missing]
+    if not any(items) and not missing:
+        out.append("- Nothing open.")
+    return "\n".join(out) + "\n", missing
+
+
+def write_own_plan(ws, adv):
+    f = ws.file("plan/plan.md", create_parent=True)
+    text, missing = own_plan_md(ws, adv)
+    f.write_text(text)
+    return f, missing
+
+
+def own_facts(client):
+    """(ws, facts) when the folder is your own business, else (ws, None)."""
+    ws = advertiser.locate(client)
+    if not ws.facts_file:
+        return ws, None
+    try:
+        adv = advertiser.load(ws)
+    except advertiser.AdvertiserError:
+        return ws, None
+    return ws, (adv if advertiser.is_own(adv) else None)
 
 
 # ---------- writing the page ----------
@@ -609,6 +737,11 @@ def main(argv=None):
     kind.add_argument("--offline", action="store_true", help="one file, no password, for demos only")
     a = ap.parse_args(argv)
     client = Path(a.client).expanduser().resolve()
+    ws, own = own_facts(client)
+    if own is not None:
+        f, missing = write_own_plan(ws, own)
+        print(f"Own-business plan file written: {f} ({len(missing)} input(s) not made yet). The approval website is a client step, so no site was built.")
+        return 0
     try:
         cfg = load_config(Path(a.config) if a.config else client / "plan.config.json")
         plan, media, private = build_plan(client, cfg)

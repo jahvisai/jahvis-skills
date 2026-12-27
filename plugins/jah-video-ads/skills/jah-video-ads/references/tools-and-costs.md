@@ -64,7 +64,7 @@ fal.ai model pages and its queue docs (`queue.fal.run`, header `Authorization: K
 
 ## One real paid proof per route (run each only after you read the price)
 
-Every paid route here was tested against a fake server, never against the real service. Before you trust a route on a client, run one small real call on a practice folder (the example folder works). Each command prints its price first and stops. Add `--yes` only to buy it. Set the ceiling once: `python3 scripts/video_ads.py spend cap 5`.
+Every paid route here was tested against a fake server, never against the real service. Before you trust a route on a real ad, run one small real call on a practice folder (the example folder works). Each command prints its price first and stops. Add `--yes` only to buy it. Set the ceiling once: `python3 scripts/video_ads.py spend cap 5`.
 
 - **Stills:** `still make --id proof --ref brand/photos/kettle-ref.jpg --prompt "<prompt>" --yes`. Cost $0.12. With `--route still_backup` $0.15.
 - **Clip draft, 3 seconds:** `clip make --route clip_draft --still hero --seconds 3 --prompt "<movement>" --out clips/proof.mp4 --yes`. Cost $0.15.

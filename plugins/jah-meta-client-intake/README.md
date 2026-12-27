@@ -1,8 +1,11 @@
 # jah-meta-client-intake
 
-Collect everything you need from a new Meta (Facebook and Instagram) ads client with one form. The client opens a
-link, approves what you already know, answers only what is missing, and follows the steps to give you access in Meta.
-You merge the answers back into `client.json`, the file every other ads skill reads.
+Set up any advertiser for Meta (Facebook and Instagram) ads. It makes `advertiser.json`, the one facts file every other
+ads skill reads (an old `client.json` still works).
+
+- **Your own business:** 5 questions and a read of your brand files. No form, no agency ID, no access requests.
+- **A client:** one form. The client opens a link, approves what you already know, answers only what is missing, and
+  follows the steps to give you access in Meta. You merge the answers back into the same file.
 
 ![Example session: building and importing the intake form](assets/demo.svg)
 
@@ -10,20 +13,27 @@ You merge the answers back into `client.json`, the file every other ads skill re
 
 ## What it produces
 
-- `client.json`: the client's facts (goal, offer, budget, brand, tools, access status for the 4 assets).
+- `advertiser.json`: the facts (type own or client, goal, offer, money, people who may appear, brand and design rules,
+  competitors). Its full shape is in `skills/jah-meta-client-intake/references/advertiser-json.md`.
+- `rules.md`: this advertiser's own ad rules. They beat the skill defaults.
+- The ads folder: `1-research/`, `2-creative/`, `3-launches/`, `4-reports/`, plus `winners.md`.
+
+For a client, also:
+
+- `form.config.json`: how the form looks and what it asks.
 - `intake/form/`: a form the client opens in any browser, with a small server function that saves answers.
 - `intake/form-offline/index.html`: the same form as one local file. Answers download as a JSON file. No hosting.
-- After the client answers: `intake/answers.json`, `intake/notes.md`, `intake/files/` and an updated `client.json`.
+- After the client answers: `intake/answers.json`, `intake/notes.md`, `intake/files/` and an updated facts file.
 
 See the full sample: [examples/sample-output.md](examples/sample-output.md).
 
 ## When to use it
 
+- You are starting ads for your own business and want the facts saved once, so every ad skill reads the same thing.
 - You are starting ads for a new client and need their facts, logos and access.
 - You keep asking clients for the same thing twice, or access arrives one asset at a time.
-- You want a record of who said what, before you build anything.
 
-Skip it for your own business: fill in `client.json` by hand.
+For your own business, run the `setup` command below. It replaces the form.
 
 ## Where to install it
 
@@ -74,25 +84,56 @@ Run it with `/jah-meta-client-intake:jah-meta-client-intake`. Plugin files are r
 You need:
 
 - [Claude Code](https://code.claude.com/docs/en/overview) (desktop app or terminal) and Python 3 (tested on 3.14; the script uses only the standard library).
+
+For your own business, that is all. Make the folder and answer the 5 questions in one command:
+
+```bash
+python3 scripts/intake.py setup --folder my-business --type own --name "Your Business" --owner "Your Name" \
+  --result sales --max-cost 40 --competitors "Competitor A, Competitor B" --reason-to-act none
+```
+
+Add `--brand path/to/brand-folder` to read colors, fonts, design rules, price and proof from your brand files.
+`--reason-to-act none` stores no reason to act now: no skill invents one. Running `setup` again only fills blanks and
+the answers you pass. It prints what is still blank and which files to read for it. A filled example:
+`skills/jah-meta-client-intake/examples/own-business/`.
+
+To build or look at the facts file directly:
+
+```bash
+python3 scripts/advertiser.py build --folder my-business --brand path/to/brand-folder --force
+python3 scripts/advertiser.py show --folder my-business
+```
+
+For a client form you also need:
+
 - Your own Meta business portfolio ID. In Meta Business Suite open **Settings**, then **Business portfolio info**. The ID is under your portfolio name [1].
 - A logo file (png, jpg, webp or svg, under 300 KB) and two brand colors, if you want the form in your style.
 - For the shared photo folder: a Google account. Steps are in `drive-folder.md`.
 - Only to put the form online: a [Vercel](https://vercel.com) account and Node 20 or newer. The offline form needs neither.
 
-Make a client folder and the two files:
+Make a client folder, its facts file and the form file:
 
 ```bash
-python3 scripts/intake.py init my-clients/bright-smile --key bright-smile --name "Bright Smile Dental"
+python3 scripts/intake.py setup --folder my-clients/bright-smile --type client --name "Bright Smile Dental"
 ```
+
+(`python3 scripts/intake.py init my-clients/bright-smile --key bright-smile --name "Bright Smile Dental"` does the same.)
 
 Then open `my-clients/bright-smile/form.config.json` and set `agency.name`, `agency.portfolio_id` and `brand`.
 
 ## How to use it
 
-Ask Claude:
+For your own business, ask Claude:
 
 ```
-/jah-meta-client-intake Start the intake for Bright Smile Dental in my-clients/bright-smile. Fill client.json from their website https://bright-smile-dental.example, check it, and build the offline form so I can look at it.
+/jah-meta-client-intake Set up my own business for Meta ads in my-business. My brand files are in brand/.
+```
+
+It asks the 5 questions once, runs `setup`, reads your brand files and fills what is still blank. Then
+`python3 scripts/intake.py check my-business` confirms it. For a client, ask:
+
+```
+/jah-meta-client-intake Start the intake for Bright Smile Dental in my-clients/bright-smile. Fill advertiser.json from their website https://bright-smile-dental.example, check it, and build the offline form so I can look at it.
 ```
 
 Or run the steps yourself (from the skill's folder):
@@ -103,7 +144,7 @@ python3 scripts/intake.py build-form my-clients/bright-smile --offline
 open my-clients/bright-smile/intake/form-offline/index.html
 ```
 
-`check` prints what the form will show for Approve, what it will ask, and any mistake in your two files. Exit code 0 means both files are valid.
+`check` prints what the form will show for Approve, what it will ask, and any mistake in your two files. Exit code 0 means both files are valid. On your own business folder `check` validates only `advertiser.json`: it never asks for an agency ID or a form file.
 
 ### Put it online (about 15 minutes, once per client)
 
@@ -163,11 +204,18 @@ python3 scripts/intake.py import-answers my-clients/bright-smile answers.json
 
 With the offline form, the client emails you the downloaded file and you run only the last command.
 
-`import-answers` fills the new answers into `client.json`, keeps what they approved, turns each suggested edit into an open item for you (add `--accept-edits` to apply them instead), saves notes and files under `intake/`, and sets each ticked asset to `client_says_shared`. It writes nothing if anything in the file is wrong. Then look in Meta yourself and set each asset to `verified`.
+`import-answers` fills the new answers into the facts file (an old `client.json` stays `client.json`), keeps what they approved, turns each suggested edit into an open item for you (add `--accept-edits` to apply them instead), saves notes and files under `intake/`, and sets each ticked asset to `client_says_shared`. It writes nothing if anything in the file is wrong. Then look in Meta yourself and set each asset to `verified`.
 
 ## Customize it
 
-Everything is in `form.config.json` in the client folder. Change these lines:
+**Your own rules:** `rules.md` next to `advertiser.json`. Its rules beat the skill defaults, and every skill says which set
+it used. The "AI pictures" lines switch what AI pictures may show: people made from their reference photos (default
+yes), children (default no), a written OK on file before a real person is shown (default no), the product only from a
+real photo (default no). A line under "Defaults changed" changes one default, for example `- Headline max characters: 60`.
+No line can switch off the honesty rules (no made-up review, no invented number, no AI-made before and after, only true
+deadlines, Meta's AI label stays on).
+
+**The client form:** everything is in `form.config.json` in the client folder. Change these lines:
 
 - **Your logo:** `brand.logo` (a file in the client folder, or an https address).
 - **Your colors and font:** `brand.colors.primary`, `accent`, `background`, `text` (6-digit hex), and `brand.font` (`system`, `serif` or `rounded`).
@@ -175,10 +223,10 @@ Everything is in `form.config.json` in the client folder. Change these lines:
 - **Your business portfolio ID:** `agency.portfolio_id`.
 - **Where clients send replies for the offline form:** `agency.send_to`.
 - **The words on the page:** `text.title`, `text.intro`, `text.thanks_online`, `text.thanks_offline`.
-- **Questions:** edit, add or remove items in `questions`. Each has a `path` (which `client.json` field it fills, from the list in `intake.py`), `label`, `help`, `type` (`text`, `textarea`, `number`, `list`, `select`) and `required`.
+- **Questions:** edit, add or remove items in `questions`. Each has a `path` (which facts field it fills, from the list in `intake.py`), `label`, `help`, `type` (`text`, `textarea`, `number`, `list`, `select`) and `required`.
 - **Access levels and wording for each asset:** `access_steps[].level` and `level_text`.
 - **Payment and spending limit steps:** `payment_steps`.
-- **Drive folder link:** `drive_folder` in `client.json` (and the button text in `drive.label`).
+- **Drive folder link:** `drive_folder` in the facts file (and the button text in `drive.label`).
 - **Where answers go:** `submit.endpoint`. Use `/api/submit` for the included function, or the address of your own server that follows the same reply (`{"saved": true}` only after it saved). `submit.access_code` set to `false` removes the code box (do this only for the offline form).
 - **Size limits:** `limits` (files, file size, text length, links).
 
@@ -188,6 +236,8 @@ Run `python3 scripts/intake.py check <client-folder>` after every change. It nam
 
 | Problem | Fix |
 |---|---|
+| `build-form` says the form is a client step | The folder is `type: own`. Your setup is done with `setup`; there is no form for your own business. |
+| `setup` lists fields as still blank | Read the files it names and fill those fields in `advertiser.json`. Leave a field empty when nobody knows it. |
 | `check` says `agency.portfolio_id must be your real business portfolio ID` | You still have the placeholder. Copy your ID from Settings, then Business portfolio info. |
 | `check` says the config is too big for one request | Lower `limits.max_files` or `limits.max_file_kb`. Big files belong in the Drive folder. |
 | `save-test` says HTTP 401 | The code in the client folder's `.env` is not the code set in Vercel. Set both again. |

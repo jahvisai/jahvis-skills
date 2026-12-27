@@ -6,7 +6,7 @@ Pages that blocked a plain browser visit (look in your own browser): Jobber, Mat
 
 | Business | Page | What to borrow | What to leave |
 |---|---|---|---|
-| Roofer, home service, lawn | lawnstarter.com | A dark green photo hero, then one card with ONE field (address) and one button. "No spam" line under the button. A rating line with a number and a count. An "As seen in" logo row. It is not a light, friendly look: the headline is centred, bold white sans on a photo. | Logos you have not earned. |
+| Contractor, home service, lawn | lawnstarter.com | A dark green photo hero, then one card with ONE field (address) and one button. "No spam" line under the button. A rating line with a number and a count. An "As seen in" logo row. It is not a light, friendly look: the headline is centred, bold white sans on a photo. | Logos you have not earned. |
 | Home value, realtor | opendoor.com | A serif headline, a photo inside a rounded card, a white address pill with a button on its right. Trust numbers (stars, customers served) at the bottom of the first screen. | Numbers you cannot prove. |
 | Injury, law | forthepeople.com | The phone number sits in the header in a bright colour. On a laptop the headline is on the left and the form is on the right, in the first screen. A yellow submit button. A "call now" strip. | Dense text blocks, fake-looking urgency. |
 | Loans, mortgage | better.com | A slider ("how much cash do you need?") and one big green button. This is the `calculator` component. | Any rate or approval claim without a licence line. |

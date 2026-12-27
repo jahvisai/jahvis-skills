@@ -4,7 +4,7 @@ Rewrite 4 things: the headline, the offer line, the button and the proof line. M
 
 ## Rules
 
-1. Use only facts from the page, the ad or `client.json`. Need a fact you do not have? Write `[ask the owner]`.
+1. Use only facts from the page, the ad or `advertiser.json` (or an old `client.json`). Need a fact you do not have? Write `[ask the owner]`.
 2. Never write a review. Never change the words inside a real review.
 3. Say what the person gets, in words they would say out loud.
 4. One idea in a line. Cut each word that can go.

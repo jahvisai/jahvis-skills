@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-kpis",
   "version": "1.1.0",
-  "description": "Set Meta ads targets from the client's own money: the most they can pay per result, their own past numbers, and dated published benchmarks. Writes kpis.json and a plain kpis.md.",
+  "description": "Set Meta ads targets from the business's own money (lead business, store or membership): the most you can pay per result, past account numbers, and dated published benchmarks. Writes kpis.json and a plain kpis.md.",
   "author": {
     "name": "JAHVIS AI"
   },

@@ -4,11 +4,14 @@ The product is a made-up pour-over kettle. Its reference photo, the four scene p
 
 Folder: `skills/jah-video-ads/example/oto-kettle/`. Previews (small, music and captions, no voice): the product ad [oto-kettle-h1-9x16-preview.mp4](oto-kettle-h1-9x16-preview.mp4) and the people-led presenter ad [oto-presenter-9x16-preview.mp4](oto-presenter-9x16-preview.mp4). Frames: [../assets/example-video.png](../assets/example-video.png).
 
-## 0. Choose the ad type
+## 0. The picked winner, then the ad type
+
+The idea in `brief.json` learns from one picked video ad in `research/picked.md` (made up here): `"learns_from": {"pick": "slow-pour-closeup"}`. Its look is the first signal, the photos on file the second, and the points table only breaks a tie. With no picked video winner, `choose` and `plan` stop and say to pick winners with the research skill first.
 
 ```
-python3 scripts/video_ads.py choose --idea kettle-pour --no product-photos --no customer-proof --no talking-clip
+python3 scripts/video_ads.py choose --idea kettle-pour --folder . --no product-photos --no customer-proof --no talking-clip
 
+LEARNS FROM: the picked ad 'slow-pour-closeup' (A made-up coffee gear shop). Look: a hand holds the kettle in hand and pours in a thin stream, close up, bright kitchen, bold words on screen. Why it works: Opens on a question about the pour, then one close shot of the product doing the one thing it does best
 BEST AD TYPE: Problem then fix
   Why: The buyer already feels this problem, so the ad opens on it and shows the way out. Also: the approved hook is already a question about the problem.
   Tool: 8s of minimax/h3-max/image-to-video at $0.08 a second + 4 stills at $0.12
@@ -17,17 +20,20 @@ BEST AD TYPE: Problem then fix
 RUNNER-UP: Talking presenter, about $1.08
   Why: A person explains one problem and one answer, and no one from the business wants to be on camera.
 Business: ecommerce (guessed from the words: kettle, gear). Audience: new (assumed: people who do not know the business yet. Pass --audience knows-us for past visitors).
-Ruled out: product-in-hand (you do not have 2 or more clean photos of the real product); product-demo (you do not have 2 or more clean photos of the real product); product-film (the product costs $64, and this shot pays off from about $150); founder-team (you do not have the owner or a team member on camera (phone is fine)); service-walkthrough (not a fit for this kind of business); real-customer (you do not have a real customer's clip or exact words); app-demo (not a fit for this kind of business)
+CAREFUL: The picked ad looks like Product in hand, but it is ruled out: you do not have 2 or more clean photos of the real product
+Ruled out: product-in-hand (you do not have 2 or more clean photos of the real product); product-demo (...); product-film (the product costs $64, and this shot pays off from about $150); founder-team (...); service-walkthrough (not a fit for this kind of business); real-customer (...); app-demo (not a fit for this kind of business)
 Prices checked 2026-12-20. Nothing was bought.
 ```
 
-The made-up brand has 1 product photo, so the answer here was "no more photos". The sample below is not the top pick: it shows the free version, a product demo with stills and motion in code, so you can run it yourself for $0. The script still opens on the problem, like the pick says.
+The picked ad looks like a product in hand ad, and with 2 or more product photos (`--have product-photos`) that is the pick. The made-up brand has 1 product photo, so the answer here was "no more photos". The sample below is not the top pick: it shows the free version, a product demo with stills and motion in code, so you can run it yourself for $0. The script still opens on the problem, like the pick says.
 
 ## 1. Plan and cost
 
 ```
 python3 scripts/video_ads.py plan brief.json --idea kettle-pour --format product-demo --length 15 --hooks 2
 wrote video.json: product-demo, 15s, 5 scenes (2.5, 4.0, 3.0, 3.0, 2.5), 2 hook(s).
+Learns from the picked ad 'slow-pour-closeup' (A made-up coffee gear shop): ... Copy its structure in words only, never its picture, words, logo or claims.
+Defaults used: the skill defaults (ad_defaults.json), no changes in rules.md
 
 python3 scripts/video_ads.py cost video.json
 Cost estimate for kettle-pour (default tier). Nothing is bought by this command.
@@ -77,7 +83,7 @@ creative/kettle-pour-h2/  9x16.mp4  4x5.mp4  1x1.mp4  qc-*.json
 ## 4. Launch rows (not approved, not sent)
 
 ```
-python3 scripts/video_ads.py launch video.json --client .
+python3 scripts/video_ads.py launch video.json --folder .
 wrote launch-sheet.json row: kettle-pour | video | h1 (approved: false)
 wrote launch-sheet.json row: kettle-pour | video | h2 (approved: false)
 ```

@@ -1,24 +1,25 @@
 ---
 name: jah-ads-optimizer
-description: Decide each week which Meta ads to keep, fix, stop or leave alone as too early, and what to change when the numbers drop. Finds which step broke (price to be seen, link clicks, page opening, form, follow-up) and names the level to change, such as the ad, the ad set, a new campaign, the page or form, the follow-up, or nothing. Shows the number behind every call, proposes budget moves by the kpis.json rules, writes decisions/YYYY-MM-DD.md and 2 new ad ideas that each change one thing. It changes nothing itself: every approved change is a jah-meta command the person approves. Use when the user says optimize the ads, what should I cut, keep or scale, weekly ad decisions, why did my ads get worse, should I change the ad or the ad set, or /jah-ads-optimizer.
+description: Weekly Meta ads decisions for your own business, a student project or a client. Sorts each ad into keep, fix, stop or too early with the number behind it, finds which step broke and the level to change (ad, ad set, campaign, page, follow-up), shows return on ad spend beside cost per result on a sales goal, proposes budget moves and 2 new ad ideas. Changes nothing itself. Use for "optimize the ads", "what should I cut or scale", "why did my ads get worse" or /jah-ads-optimizer. Not for building new ads.
 ---
 
 # jah-ads-optimizer
 
 A weekly decision file. A script reads files you already have and does all the sorting and arithmetic. You write the
 words of the two new ad ideas and explain the calls. You change nothing in Meta: the file ends with `jah-meta`
-commands that the person approves one at a time.
+commands that the approver (you, on your own business) says yes to one at a time.
 
 ## What the script does and what you do
 
 - **The script (`scripts/optimize.py`)** is offline. It never calls Meta. It sorts each ad into keep, fix, stop or
   too early, finds which step broke, names the level to change, proposes budget moves, picks which one thing each new
-  idea changes, and writes `decisions/YYYY-MM-DD.md` with the commands.
+  idea changes, and writes `decisions/YYYY-MM-DD.md` with the commands (in a folder with stage folders: `4-reports/decisions/`).
 - **You** fill the gaps marked `[[WRITE: ...]]` (the two ideas), using `brief.md` and `research.md`, then run
-  `python3 scripts/optimize.py --client . --check` until it reports 0 gaps. You also explain the calls in plain words.
+  `python3 scripts/optimize.py --folder . --check` until it reports 0 gaps. You also explain the calls in plain words.
 
 ## Needs
 
+- The folder with `advertiser.json` (or an old `client.json`). In a staged folder the reports are in `4-reports/` and `kpis.json` in `1-research/`; the script finds them.
 - `reports/*/numbers.json` from the `jah-ads-report` skill. The newest must end within the last 14 days, or the
   script stops (exit 1) and writes nothing. Run the report first.
 - `kpis.json` with `goal_event`, `target_cost_per_result`, `max_cost_per_result`, and under `rules`:
@@ -28,15 +29,15 @@ commands that the person approves one at a time.
 - 2 or more weekly reports to see what broke. With one report there is nothing to compare, so no cause is named. To call an ad tired it
   also needs the report from the ad's first week and the 2 reports before the newest.
 - Optional: `change-log.md` (one line per live change, starting with a date, such as `2026-12-10 | Set 1: raised budget`),
-  `client.json` (`budget.monthly` caps any raise), `brief.md` and `research.md` for the ideas.
+  `budget.monthly` in the facts file (caps any raise), `rules.md` (for example `- Price in ideas: no`), `brief.md` and `research.md` for the ideas.
 
 ## Run it
 
 ```bash
-python3 "<this skill's folder>/scripts/optimize.py" --client "<client folder>"
+python3 "<this skill's folder>/scripts/optimize.py" --folder "<ads folder>"
 ```
 
-Exit `0` written, `1` no usable report (nothing written), `2` `kpis.json` missing or incomplete.
+`--client` works the same as `--folder`. Exit `0` written, `1` no usable report (nothing written), `2` `kpis.json` missing or incomplete.
 
 ## The calls, in plain words
 
@@ -55,6 +56,15 @@ The weekly reports hold totals, so late results may be missing. The file says so
 the last 2 days (3 for sales), both the spend and the results.
 
 When the budget is on the campaign, judge the whole campaign. Do not stop or raise one ad set because of one row.
+
+A number Meta did not send is written "not returned", never 0.
+
+## Return on ad spend (sales goals)
+
+When `goal_event` is `sale` and the reports hold purchase value, the file shows ROAS (sales value divided by ad spend) for the
+account and for each ad, beside cost per result, and compares it with `break_even_roas` from `kpis.json`. An ad with a fine cost per
+result but ROAS under break-even does not pay for itself yet: say so. When purchase value is missing, the file says ROAS cannot be
+read and the calls use cost per result only: send value and currency with each Purchase (the `jah-funnel-tracking-qa` skill tests it).
 
 ## Which level to change
 
@@ -84,9 +94,11 @@ When the page broke for the whole ad set, the script does not pause an ad for it
 Explain the level first, with its number. Then:
 
 1. Fill every `[[WRITE: ...]]` gap. Each idea changes ONLY the one thing named, keeps the rest of the base ad, uses
-   plain words, and puts no price in the ad unless `client.json` rules allow it. Near-copies count as one idea.
+   plain words. A price may be shown by default (many long-running ads show one). The file says which set of rules it used
+   ("Price in ideas: allowed" or "not allowed"). An advertiser who never shows a price writes `- Price in ideas: no` in `rules.md`.
+   Near-copies count as one idea.
 2. Run `--check`. Read the file to the person: calls first, then budget moves, then ideas.
-3. The commands block lists pauses and budget raises. Run one only when the person says yes to that line. `jah-meta`
+3. The commands block lists pauses and budget raises. Run one only when the approver says yes to that line. `jah-meta`
    asks for the click. Budgets are in cents. After each change, add a dated line to `change-log.md`.
 4. Never run a command that is not in the file. Never edit a live ad.
 

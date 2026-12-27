@@ -1,6 +1,6 @@
 {
   "title": "jah-static-ads",
-  "prompt": "/jah-static-ads Make the approved static ads. My product photos are in brand/references/. Check every picture against the real photo.",
+  "prompt": "/jah-static-ads Make the approved static ads. Start from the ads I picked, and show me the master picture first.",
   "lines": [
     {
       "kind": "tool",
@@ -8,43 +8,35 @@
     },
     {
       "kind": "text",
-      "text": "Codex image tool ready (free in your plan). Gemini and fal.ai not set up. Spend so far: $0.00."
+      "text": "Codex image tool ready (free in your plan). 4 picked ads. Spend so far: $0.00."
     },
     {
       "kind": "tool",
-      "text": "Bash(python3 scripts/ads.py refs)"
+      "text": "Bash(python3 scripts/ads.py winners)"
     },
     {
       "kind": "file",
-      "text": "brand/references/pack.json: 1 photo (bottle-front.jpg). Label, logo and colours must stay exact"
+      "text": "product-on-a-ledge (64 days running): product photo on a rock at sunrise, words in the empty sky"
     },
     {
       "kind": "tool",
-      "text": "Bash(python3 scripts/ads.py shotplan)"
+      "text": "Bash(python3 scripts/ads.py choose --idea hero-summit)"
     },
     {
       "kind": "ok",
-      "text": "13 ideas, 4 new scenes to make. Nothing refused. First engine: Codex (free)"
+      "text": "ROUTE: photoshoot. BEST: Editorial product hero, because your pick is a product photo at sunrise"
     },
     {
       "kind": "tool",
-      "text": "Bash(python3 scripts/ads.py generate --idea hero-summit)"
+      "text": "Bash(python3 scripts/ads.py generate --idea hero-summit --master)"
     },
     {
       "kind": "file",
-      "text": "creative/hero-summit/compare-1.png: real photo left, new pictures right"
+      "text": "creative/hero-summit/compare-1.png: your photo left, the master picture right"
     },
     {
       "kind": "warn",
-      "text": "Open the compare picture. Is the label spelled right? Waiting for your OK"
-    },
-    {
-      "kind": "tool",
-      "text": "Bash(python3 scripts/ads.py box --idea hero-summit --size 4x5 --box 0.635,0.215,0.902,0.878)"
-    },
-    {
-      "kind": "file",
-      "text": "creative/hero-summit/box-2-4x5.png: pink frame around the bottle. Check it holds the whole product"
+      "text": "Check every word and the label. Waiting for your yes before the other sizes"
     },
     {
       "kind": "tool",
@@ -52,7 +44,15 @@
     },
     {
       "kind": "ok",
-      "text": "3 sizes drawn. Text fits, stays off the product, is easy to read (checked on the real pixels) and sits inside the safe box. Marked as an AI picture"
+      "text": "3 sizes drawn. Text fits, brand check passed, every number is in your offer or proof"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 scripts/ads.py sheet --variants hero-summit)"
+    },
+    {
+      "kind": "file",
+      "text": "creative/variants-hero-summit.png: every variant and size side by side"
     }
   ]
 }

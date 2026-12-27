@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Collect a Meta ads client's intake with one form.
+"""Set up any advertiser for Meta ads: your own business, or a client with one form.
 
+  intake.py setup --folder DIR --type own|client --name "Business" [--owner NAME] [--result sales]
+                  [--max-cost 40] [--competitors "A, B"] [--reason-to-act none] [--brand BRAND_FOLDER]
+  intake.py check <folder> [--require-complete]
+
+Client form steps (skipped for your own business):
   intake.py init <client-folder> --key bright-smile --name "Bright Smile Dental"
-  intake.py check <client-folder> [--require-complete]
   intake.py build-form <client-folder> [--offline] [--out DIR]
   intake.py save-test <form-url> --client-folder <client-folder>
   intake.py import-answers <client-folder> <answers.json> [--accept-edits]
 
-The client folder holds client.json (what we know) and form.config.json (what the form looks like).
-Standard library only. Exit codes: 0 fine, 1 a problem (nothing is half written), 2 --require-complete found gaps.
+The folder holds advertiser.json (or an old client.json): what we know. A client folder also holds
+form.config.json (what the form looks like). Standard library only.
+Exit codes: 0 fine, 1 a problem (nothing is half written), 2 --require-complete found gaps.
 """
 from __future__ import annotations
 
@@ -27,6 +32,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE.parent / "templates"
+sys.path.insert(0, str(HERE))
+import advertiser  # noqa: E402
+
+CLIENT_ONLY = ("The form, the shared folder and the access requests are client steps. This is your own business, "
+               "so your setup is done with: intake.py setup --folder <folder> --type own --name \"Your Business\". "
+               "Check it with: intake.py check <folder>")
+KEY_RX = r"[a-z0-9][a-z0-9-]{1,40}"
 
 BLANK_CLIENT = {
     "client_key": "", "name": "", "website": "",
@@ -222,17 +234,23 @@ def validate_config(cfg: dict, folder: Path) -> list[str]:
     return errs
 
 
-# ---------- client.json ----------
-def validate_client(d: dict) -> list[str]:
+# ---------- the facts file: advertiser.json (or an old client.json) ----------
+def client_key(d: dict) -> str:
+    """The short name. advertiser.json calls it key, an old client.json calls it client_key."""
+    return str(d.get("client_key") or d.get("key") or "")
+
+
+def validate_client(d: dict, file_name: str = "client.json") -> list[str]:
     errs = []
-    for k in ("client_key", "name"):
-        if not isinstance(d.get(k), str) or not d[k].strip():
-            errs.append(f"{k} is required")
-    if isinstance(d.get("client_key"), str) and not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", d["client_key"]):
+    if not client_key(d).strip():
+        errs.append("client_key (or key) is required")
+    if not isinstance(d.get("name"), str) or not d["name"].strip():
+        errs.append("name is required")
+    if client_key(d) and not re.fullmatch(KEY_RX, client_key(d)):
         errs.append("client_key must be lowercase letters, numbers and dashes")
     for k in BLANK_CLIENT:
-        if k not in d:
-            errs.append(f"client.json is missing the key {k!r}")
+        if k not in d and k != "client_key":  # the short name is checked above, under either name
+            errs.append(f"{file_name} is missing the key {k!r}")
     acc = d.get("access")
     if isinstance(acc, dict):
         for a in ASSET_IDS:
@@ -248,38 +266,244 @@ def validate_client(d: dict) -> list[str]:
     return errs
 
 
+def facts_file(folder: Path) -> Path:
+    """advertiser.json first, then an old client.json, found the way every ad skill finds it."""
+    ws = advertiser.locate(folder)
+    if ws.facts_file:
+        return ws.facts_file
+    return Path(folder) / "client.json"
+
+
+def home(folder: Path) -> Path:
+    """The folder that holds the facts file. form.config.json, intake/ and .env sit next to it."""
+    return facts_file(folder).parent
+
+
+def load_facts(folder: Path) -> dict:
+    """The facts, read through the shared loader (both file names work). Raises Problem in plain words."""
+    ws = advertiser.locate(folder)
+    if not ws.facts_file:
+        raise Problem(f"No advertiser.json (or old client.json) in {folder}. Run: intake.py setup --folder {folder} --type own --name \"Your Business\" "
+                      "(or --type client for a client)")
+    try:
+        return advertiser.load(ws)
+    except advertiser.AdvertiserError as e:
+        raise Problem(str(e))
+
+
+def is_own_folder(folder: Path) -> bool:
+    ws = advertiser.locate(folder)
+    if not ws.facts_file:
+        return False
+    try:
+        return advertiser.is_own(advertiser.load(ws))
+    except advertiser.AdvertiserError:
+        return False
+
+
 def load_client(folder: Path) -> dict:
-    d = read_json(folder / "client.json")
-    errs = validate_client(d)
+    """The client form's facts. Read through advertiser.load (both file names work), returned as the file holds them,
+    so import-answers writes back the same shape to the same file."""
+    path = facts_file(folder)
+    if path.exists():
+        load_facts(folder)
+    d = read_json(path)
+    errs = validate_client(d, path.name)
     if errs:
-        raise Problem("client.json is not valid:\n- " + "\n- ".join(errs))
+        raise Problem(f"{path.name} is not valid:\n- " + "\n- ".join(errs))
     return d
 
 
 # ---------- commands ----------
-def cmd_init(a) -> int:
-    folder = Path(a.folder)
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", a.key):
-        raise Problem("--key must be lowercase letters, numbers and dashes, for example bright-smile")
-    target = folder / "client.json"
-    if target.exists():
-        raise Problem(f"{target} already exists. Not overwriting it.")
-    client = copy.deepcopy(BLANK_CLIENT)
-    client.update(client_key=a.key, name=a.name)
-    write_json(target, client)
-    cfg = json.loads((TEMPLATES / "form.config.json").read_text())
-    cfg.pop("_help", None)
-    cfg["brand"]["business_name"] = cfg["agency"]["name"]
+def fill_missing(d: dict, blank: dict) -> dict:
+    """A copy of d with every key of blank that d lacks. A filled value is never touched."""
+    out = copy.deepcopy(d)
+    for k, v in blank.items():
+        if k not in out:
+            out[k] = copy.deepcopy(v)
+        elif isinstance(v, dict) and isinstance(out[k], dict):
+            out[k] = fill_missing(out[k], v)
+    return out
+
+
+def client_facts(key: str, name: str) -> dict:
+    """A new client's advertiser.json: type client, the shared keys, plus every key the form fills."""
+    d = fill_missing(copy.deepcopy(advertiser.BLANK), BLANK_CLIENT)
+    d.update(type="client", key=key, client_key=key, name=name)
+    return d
+
+
+def add_form_files(folder: Path) -> list[str]:
+    """form.config.json (from the template, never overwritten), a .gitignore that lists .env, and intake/."""
+    made = []
     if not (folder / "form.config.json").exists():
+        cfg = json.loads((TEMPLATES / "form.config.json").read_text())
+        cfg.pop("_help", None)
+        cfg["brand"]["business_name"] = cfg["agency"]["name"]
         write_json(folder / "form.config.json", cfg)
+        made.append("form.config.json")
     gi = folder / ".gitignore"
     text = gi.read_text() if gi.exists() else ""
     if not re.search(r"^\.env\s*$", text, re.M):
         gi.write_text(text + ("" if text.endswith("\n") or not text else "\n") + ".env\n")
+        made.append(".gitignore (lists .env)")
     (folder / "intake").mkdir(exist_ok=True)
-    print(f"Made {target}, form.config.json and .gitignore (lists .env).")
-    print("Next: put your own business name, portfolio ID and colors in form.config.json, fill client.json with what you know,")
+    return made
+
+
+def cmd_init(a) -> int:
+    folder = Path(a.folder)
+    if not re.fullmatch(KEY_RX, a.key):
+        raise Problem("--key must be lowercase letters, numbers and dashes, for example bright-smile")
+    for name in advertiser.FACT_FILES:
+        if (folder / name).exists():
+            raise Problem(f"{folder / name} already exists. Not overwriting it.")
+    target = folder / "advertiser.json"
+    write_json(target, client_facts(a.key, a.name))
+    if not (folder / "rules.md").exists():
+        (folder / "rules.md").write_text(advertiser.RULES_TEMPLATE)
+    add_form_files(folder)
+    print(f"Made {target} (type: client), rules.md, form.config.json and .gitignore (lists .env).")
+    print("Next: put your own business name, portfolio ID and colors in form.config.json, fill advertiser.json with what you know,")
     print(f"then run: intake.py check {folder}")
+    return 0
+
+
+# ----- setup: the first step for any advertiser -----
+BLANK_CHECKS = (("name", lambda d: d["name"]), ("business_type", lambda d: d["business_type"]), ("audience", lambda d: d["audience"]),
+                ("goal.result", lambda d: d["goal"]["result"]), ("offer.what", lambda d: d["offer"]["what"]),
+                ("offer.price", lambda d: d["offer"]["price"]), ("offer.proof", lambda d: d["offer"]["proof"]),
+                ("economics.max_cost_per_result", lambda d: d["economics"]["max_cost_per_result"]),
+                ("competitors", lambda d: d["competitors"]), ("people", lambda d: d["people"]), ("brand.colors", lambda d: d["brand"]["colors"]))
+
+
+def still_blank(adv: dict) -> list[str]:
+    """The facts still empty, in the shared loader's normalized shape."""
+    return [label for label, get in BLANK_CHECKS if get(adv) in ("", None, [], {})]
+
+
+def split_list(text: str) -> list[str]:
+    return [p.strip() for p in re.split(r"[,\n]", text or "") if p.strip()]
+
+
+def setup_answers(a) -> dict:
+    """Only the flags that were passed. Nothing here is a guess."""
+    ans: dict = {}
+    if a.name:
+        ans["name"] = a.name.strip()
+    if a.result:
+        ans["goal.result"] = a.result.strip()
+    if a.max_cost is not None:
+        if a.max_cost <= 0:
+            raise Problem("--max-cost must be a number over 0, for example 40")
+        ans["economics.max_cost_per_result"] = int(a.max_cost) if a.max_cost == int(a.max_cost) else a.max_cost
+    if a.competitors:
+        ans["competitors"] = split_list(a.competitors)
+    if a.reason_to_act is not None:
+        r = a.reason_to_act.strip()
+        ans["offer.reason_to_act"] = "" if r.lower().strip(". ") in ("none", "no", "") else r
+    if a.owner:
+        ans["owner"] = a.owner.strip()
+    return ans
+
+
+def apply_answers(raw: dict, kind: str, ans: dict) -> dict:
+    """A copy of the facts with the passed answers on top. Lists only gain items. Blank fields stay blank."""
+    d = copy.deepcopy(raw)
+    d["type"] = kind
+    for path, value in ans.items():
+        if path == "competitors":
+            have = [str(c) for c in d.get("competitors") or []]
+            d["competitors"] = have + [c for c in value if c not in have]
+        elif path == "owner":
+            people = [p for p in d.get("people") or []]
+            if not any(advertiser._slug(p.get("name", "") if isinstance(p, dict) else p) == advertiser._slug(value) for p in people):
+                people.append({"name": value, "role": "founder", "is_owner": True, "may_appear": True})
+            d["people"] = people
+            set_path(d, "budget.approver", value)
+        else:
+            set_path(d, path, value)
+    if not client_key(d) and d.get("name"):
+        d["key"] = advertiser._slug(d["name"])[:41].strip("-")
+    return d
+
+
+def source_files(ws) -> list[str]:
+    """The fact sheets this folder points at, so the skill reads them to fill the blanks."""
+    out = []
+    if ws.reference:
+        out += [str(ws.reference / n) for n in advertiser.REFERENCE_SHEETS if (ws.reference / n).is_file()]
+    if ws.brand_folder:
+        for names in advertiser.BRAND_SHEETS.values():
+            out += [str(ws.brand_folder / n) for n in names[:1] if (ws.brand_folder / n).is_file()]
+            out += [str(ws.brand_folder / n) for n in names[1:] if (ws.brand_folder / n).is_file() and not (ws.brand_folder / names[0]).is_file()]
+    return out
+
+
+def cmd_setup(a) -> int:
+    folder = Path(a.folder).expanduser()
+    ans = setup_answers(a)
+    brand = Path(a.brand).expanduser().resolve() if a.brand else None
+    if brand is not None and not brand.is_dir():
+        raise Problem(f"--brand {a.brand} is not a folder. Give the folder that holds your brand files (OFFER.md, DESIGN.md and so on).")
+    ws = advertiser.locate(folder)
+    made: list[str] = []
+    if ws.facts_kind == "client.json":
+        # An old folder keeps its client.json. The answers go into it, nothing else is moved.
+        if not ws.rules_file.exists():
+            ws.rules_file.write_text(advertiser.RULES_TEMPLATE)
+            made.append("rules.md")
+    else:
+        if not ws.facts_file and not ans.get("name"):
+            raise Problem("--name is needed the first time, for example --name \"Your Business\"")
+        try:
+            made += advertiser.init(folder, a.type, ans.get("name", ""))
+        except advertiser.AdvertiserError as e:
+            raise Problem(str(e))
+        ws = advertiser.locate(folder)
+    path = ws.facts_file
+    raw = read_json(path)
+    write_json(path, apply_answers(raw, a.type, ans))
+    built = ""
+    if path.name == "advertiser.json" and (brand or ws.reference or ws.brand_folder):
+        try:
+            advertiser.build(ws.ads, brand, a.type, ans.get("name", ""), force=True)
+            built = str(brand or ws.reference or ws.brand_folder)
+        except advertiser.AdvertiserError as e:
+            print(f"Could not read the brand files: {e}")
+        write_json(path, apply_answers(read_json(path), a.type, ans))  # the answers you gave win over the files
+        ws = advertiser.locate(folder)
+    if a.type == "client":
+        if path.name == "advertiser.json":
+            write_json(path, fill_missing(read_json(path), BLANK_CLIENT))
+        made += add_form_files(path.parent)
+    adv = load_facts(path.parent)
+    print(f"Set up {adv['name'] or '(no name yet)'} (type: {adv['type']}) in {path}")
+    if made:
+        print("Made: " + ", ".join(made))
+    if ans:
+        print("Saved your answers: " + ", ".join(k for k in ans))
+    if built:
+        print(f"Read the brand files in {built}: colors, fonts, design rules, price and proof lines where they were clear.")
+    blank = still_blank(adv)
+    if blank:
+        print("Still blank: " + ", ".join(blank))
+        files = source_files(ws)
+        if files:
+            print("Read these files and fill the blanks in " + path.name + ". Never guess a fact:")
+            for f in files:
+                print(f"  {f}")
+        else:
+            print(f"Fill these in {path.name} from what the person tells you or a file they point to. Never guess a fact. "
+                  "Leave a field empty when nobody knows it.")
+    print(f"Your own rules go in {ws.rules_file}. They beat the skill defaults.")
+    if a.type == "own":
+        print("Setup is done. No form, no shared folder, no access requests and no agency ID are needed for your own business.")
+        print(f"Check it any time: intake.py check {path.parent}")
+    else:
+        print("Next, the client steps: put your name, portfolio ID and colors in form.config.json, then run")
+        print(f"  intake.py check {path.parent}")
+        print(f"  intake.py build-form {path.parent} [--offline]   (send it, then)   intake.py import-answers {path.parent} answers.json")
     return 0
 
 
@@ -291,12 +515,37 @@ def split_questions(client: dict, cfg: dict):
     return known, asked
 
 
+def check_own(folder: Path, require_complete: bool) -> int:
+    """An own-business folder: advertiser.json only. No form, no agency ID, no access list."""
+    adv = load_facts(folder)
+    ws = advertiser.locate(folder)
+    if not str(adv.get("name") or "").strip():
+        raise Problem(f"{ws.facts_kind}: name is empty. Run: intake.py setup --folder {folder} --type own --name \"Your Business\"")
+    r = advertiser.rules(ws, adv)
+    d = advertiser.defaults(ws, adv)
+    print(f"Advertiser: {adv['name']} ({adv['key']}), type own: your own business, you approve your own ads")
+    print(f"Facts file: {ws.facts_file}")
+    print(f"Rules: {r['source']} ({len(r['lines'])} line(s)). Defaults used: {d['_used']}")
+    people = ", ".join(p["name"] for p in adv["people"] if p["may_appear"]) or "nobody listed yet"
+    print(f"May appear in a picture: {people}")
+    print(f"Reason to act now: {adv['offer'].get('reason_to_act') or 'none, and none is invented'}")
+    blank = still_blank(adv)
+    print(f"Still blank: {', '.join(blank) if blank else 'nothing'}")
+    if require_complete and blank:
+        print(f"{len(blank)} facts still blank.")
+        return 2
+    print(f"OK: {ws.facts_kind} is valid. No form, agency ID or access requests are needed for your own business.")
+    return 0
+
+
 def cmd_check(a) -> int:
     folder = Path(a.folder)
+    if is_own_folder(folder):
+        return check_own(folder, a.require_complete)
     client = load_client(folder)
-    cfg = load_config(folder)
+    cfg = load_config(home(folder))
     known, asked = split_questions(client, cfg)
-    print(f"Client: {client['name']} ({client['client_key']})")
+    print(f"Client: {client['name']} ({client_key(client)})")
     print(f"Known, shown for Approve or Suggest an edit: {len(known)}")
     for q, v in known:
         print(f"  have     {q['path']}: {q['label']}")
@@ -316,7 +565,7 @@ def cmd_check(a) -> int:
     if a.require_complete and gaps:
         print(f"{len(gaps)} required answers still missing.")
         return 2
-    print("OK: client.json and form.config.json are valid.")
+    print(f"OK: {facts_file(folder).name} and form.config.json are valid.")
     return 0
 
 
@@ -370,7 +619,7 @@ def form_data(client: dict, cfg: dict, folder: Path, offline: bool) -> dict:
         "mode": "offline" if offline else "online",
         "endpoint": cfg["submit"]["endpoint"],
         "access_code": bool(cfg["submit"].get("access_code", True)) and not offline,
-        "client": {"key": client["client_key"], "name": client["name"]},
+        "client": {"key": client_key(client), "name": client["name"]},
         "brand": {"name": cfg["brand"]["business_name"], "logo": logo_src(cfg, folder)},
         "agency": {"name": cfg["agency"]["name"], "portfolio_id": str(cfg["agency"]["portfolio_id"]),
                    "send_to": cfg["agency"].get("send_to", "")},
@@ -388,7 +637,7 @@ def server_spec(client: dict, cfg: dict) -> dict:
     known, asked = split_questions(client, cfg)
     qs = {q["path"]: {k: q[k] for k in ("type", "options") if k in q} for q, _ in known + asked}
     return {
-        "clientKey": client["client_key"],
+        "clientKey": client_key(client),
         "fields": qs,
         "known": [q["path"] for q, _ in known],
         "required": [q["path"] for q, _ in asked if q.get("required")],
@@ -402,8 +651,14 @@ def server_spec(client: dict, cfg: dict) -> dict:
     }
 
 
+def refuse_own(folder: Path) -> None:
+    if is_own_folder(folder):
+        raise Problem(CLIENT_ONLY)
+
+
 def cmd_build(a) -> int:
-    folder = Path(a.folder)
+    refuse_own(Path(a.folder))
+    folder = home(Path(a.folder))
     client = load_client(folder)
     cfg = load_config(folder)
     cfg["text"] = {k: str(v) for k, v in cfg["text"].items()}
@@ -444,7 +699,8 @@ def cmd_build(a) -> int:
 
 # ----- save test -----
 def cmd_save_test(a) -> int:
-    folder = Path(a.client_folder)
+    refuse_own(Path(a.client_folder))
+    folder = home(Path(a.client_folder))
     client = load_client(folder)
     cfg = load_config(folder)
     code = read_env_value(folder, "INTAKE_ACCESS_CODE")
@@ -456,7 +712,7 @@ def cmd_save_test(a) -> int:
     known, _ = split_questions(client, cfg)
     record = {
         "v": 1, "draft_id": "savetest-" + hashlib.sha256(str(time.time()).encode()).hexdigest()[:12],
-        "client_key": client["client_key"], "test": True,
+        "client_key": client_key(client), "test": True,
         "answers": {}, "reviews": {q["path"]: {"decision": "approve"} for q, _ in known},
         "access": {}, "extra": {"notes": "save test", "links": []}, "files": [],
     }
@@ -506,14 +762,16 @@ def add_open_item(client: dict, question: str, owner: str) -> bool:
 
 
 def cmd_import(a) -> int:
-    folder = Path(a.folder)
+    refuse_own(Path(a.folder))
+    folder = home(Path(a.folder))
+    target = facts_file(folder)
     client = load_client(folder)
     cfg = load_config(folder)
     answers = read_json(Path(a.answers))
     if answers.get("test"):
         raise Problem("That file is a save test, not a client's answers. Nothing imported.")
-    if answers.get("client_key") != client["client_key"]:
-        raise Problem(f"These answers are for {answers.get('client_key')!r}, not {client['client_key']!r}. Nothing imported.")
+    if answers.get("client_key") != client_key(client):
+        raise Problem(f"These answers are for {answers.get('client_key')!r}, not {client_key(client)!r}. Nothing imported.")
     qmap = {q["path"]: q for q in all_questions(cfg)}
     labels = {p: q["label"] for p, q in qmap.items()}
     new = copy.deepcopy(client)
@@ -538,7 +796,7 @@ def cmd_import(a) -> int:
                 edits.append((path, "applied"))
             else:
                 old = show(get_path(client, path)).replace("\n", "; ")
-                add_open_item(new, f"Client suggests changing \"{labels[path]}\" from \"{old}\" to \"{str(rv['suggestion']).strip()[:300]}\". Confirm with the client, then edit client.json.", "you")
+                add_open_item(new, f"Client suggests changing \"{labels[path]}\" from \"{old}\" to \"{str(rv['suggestion']).strip()[:300]}\". Confirm with the client, then edit {target.name}.", "you")
                 edits.append((path, "open item"))
     steps = {s["id"]: s for s in cfg["access_steps"]}
     ticks = answers.get("access") or {}
@@ -571,7 +829,7 @@ def cmd_import(a) -> int:
             raise Problem(f"File {name!r} is not valid. Nothing imported.")
         saved_files.append((intake_dir / "files" / f"{ref}-{i + 1}-{name}", raw))
     # all checks passed: write everything
-    write_json(folder / "client.json", new)
+    write_json(target, new)  # back to the same file: an old client.json stays client.json
     history = dict(answers)
     history["files"] = [{"name": p.name, "bytes": len(r)} for p, r in saved_files]
     write_json(intake_dir / "answers.json", history)
@@ -596,21 +854,31 @@ def cmd_import(a) -> int:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="intake.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("init", help="make client.json and form.config.json in a client folder")
+    p = sub.add_parser("setup", help="set up any advertiser: your own business (no form) or a client")
+    p.add_argument("--folder", required=True, help="the advertiser's folder")
+    p.add_argument("--type", required=True, choices=advertiser.TYPES, help="own = your own business, client = a client")
+    p.add_argument("--name", default="", help="the business name (needed the first time)")
+    p.add_argument("--owner", default="", help="your name: listed in people (may appear in a picture) and as the approver")
+    p.add_argument("--result", default="", help="what counts as a result, for example sales, leads, a booked call")
+    p.add_argument("--max-cost", type=float, default=None, help="the most you can pay for one result, in dollars")
+    p.add_argument("--competitors", default="", help="competitors to study, separated by commas")
+    p.add_argument("--reason-to-act", default=None, help="a TRUE reason to act now. The word none stores an empty one")
+    p.add_argument("--brand", default="", help="a brand folder (OFFER.md, PROOF.md, DESIGN.md) to read colors, fonts, price and proof from")
+    p = sub.add_parser("init", help="client form step: make advertiser.json (type client) and form.config.json")
     p.add_argument("folder"); p.add_argument("--key", required=True); p.add_argument("--name", required=True)
-    p = sub.add_parser("check", help="validate both files and list what the form will ask")
+    p = sub.add_parser("check", help="validate the facts (and for a client, the form) and list what is missing")
     p.add_argument("folder"); p.add_argument("--require-complete", action="store_true", help="exit 2 if a required answer is missing")
-    p = sub.add_parser("build-form", help="build the form from client.json + form.config.json")
+    p = sub.add_parser("build-form", help="client step: build the form from the facts file + form.config.json")
     p.add_argument("folder"); p.add_argument("--offline", action="store_true", help="one HTML file, answers download as JSON, no hosting")
     p.add_argument("--out", help="where to write it (default: <folder>/intake/form)")
     p = sub.add_parser("save-test", help="send one test answer to the live form and confirm it was saved")
     p.add_argument("url"); p.add_argument("--client-folder", required=True)
-    p = sub.add_parser("import-answers", help="merge a client's answers file into client.json")
+    p = sub.add_parser("import-answers", help="client step: merge a client's answers into the facts file")
     p.add_argument("folder"); p.add_argument("answers")
     p.add_argument("--accept-edits", action="store_true", help="apply the client's suggested edits instead of making open items")
     a = ap.parse_args(argv)
     try:
-        return {"init": cmd_init, "check": cmd_check, "build-form": cmd_build,
+        return {"setup": cmd_setup, "init": cmd_init, "check": cmd_check, "build-form": cmd_build,
                 "save-test": cmd_save_test, "import-answers": cmd_import}[a.cmd](a)
     except Problem as e:
         print("intake: " + str(e), file=sys.stderr)

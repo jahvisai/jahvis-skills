@@ -48,7 +48,10 @@ def make_client(tmp: Path) -> Path:
     (c / "client.json").write_text(json.dumps({"client_key": "demo", "name": "Demo Co (made up)", "website": "https://demo.example", "goal": {"result": "sales"},
                                                "offer": {"what": "Widget", "price": "$64"}, "product_facts": ["pours slowly", "has a dial"]}))
     (c / "brief.json").write_text(json.dumps({"client_key": "demo", "ideas": [{"id": "i1", "status": "approved", "format": "video", "hook": "Is it too fast?", "main_point": "It pours slowly.",
+                                              "learns_from": {"pick": "w1"},
                                               "copy": {"primary_texts": ["Text $64"], "headlines": ["H"], "descriptions": ["Order now"], "cta": "Shop Now", "on_image_line": "Slow down"}}]}))
+    (c / "research").mkdir()
+    (c / "research/picked.md").write_text("# Picked ads\n\n## w1\n- ad_id: 111\n- format: video\n- why: ran 90 days\n- look: a hand pours from the spout, close up\n")
     (c / ".env").write_text(f"FAL_KEY={SECRET}\nOPENAI_API_KEY={SECRET}\nELEVENLABS_API_KEY={SECRET}\n")
     return c
 
@@ -909,6 +912,181 @@ class TestVoiceCommand(Base):
         code, out, err = run("voice", self.c / "video.json", "--route", "voice_placeholder")
         self.assertEqual(code, 1)
         self.assertIn("Shorten the words", err)
+
+
+class TestReviewFixes(Base):
+    """Codex review: a competitor file must never reach a model, a testimonial must be real words, and person checks run before any upload."""
+
+    def go(self, *args):
+        return run(*args)
+
+    def approved_still(self, sid="s1"):
+        (self.c / "stills").mkdir(exist_ok=True)
+        ff("-i", str(self.media / "a.png"), "-frames:v", "1", str(self.c / "stills" / f"{sid}.png"))
+        routes.register_still(self.c, sid, f"stills/{sid}.png", ["brand/photos/ref.png"], "p", "still_free")
+        routes.likeness_sheet(self.c, sid)
+        routes.approve_still(self.c, sid, "Pat", routes.LIKENESS_ITEMS)
+
+    def repoint(self, sid="s1"):
+        shutil.copy(self.media / "a.png", self.c / "research" / "their-ad.png")
+        d = routes.load_stills(self.c)
+        routes.find_still(d, sid)["file"] = "research/their-ad.png"
+        routes.save_stills(self.c, d)
+
+    def test_a_still_file_under_research_is_refused_at_registration(self):
+        shutil.copy(self.media / "a.png", self.c / "research" / "their-ad.png")
+        with self.assertRaisesRegex(routes.Stop, "competitor's ad"):
+            routes.register_still(self.c, "s1", "research/their-ad.png", ["brand/photos/ref.png"], "p", "still_free")
+
+    def test_a_still_repointed_to_research_is_refused_before_a_clip_upload(self):
+        self.approved_still()
+        self.repoint()
+        Fake.calls.clear()
+        code, out, err = self.go("clip", "make", "--client", self.c, "--route", "clip", "--still", "s1", "--prompt", "slow push", "--seconds", 5,
+                                 "--out", "clips/a.mp4", "--yes", "--cap", 50)
+        self.assertEqual(code, 1)
+        self.assertIn("never sent to a model", err)
+        self.assertEqual(Fake.calls, [])
+
+    def test_a_still_repointed_to_research_is_refused_before_a_presenter_upload(self):
+        self.approved_still()
+        self.repoint()
+        ff("-f", "lavfi", "-i", "sine=f=300:d=6", str(self.c / "v.wav"))
+        Fake.calls.clear()
+        with self.assertRaisesRegex(routes.Stop, "competitor's ad"):
+            routes.make_presenter(self.c, "s1", "v.wav", "clips/p.mp4", True, 50, None, self.c / ".env")
+        self.assertEqual(Fake.calls, [])
+
+    def own_person(self, ai_ok=True, rules=""):
+        cj = json.loads((self.c / "client.json").read_text())
+        (self.c / "advertiser.json").write_text(json.dumps({**cj, "type": "own", "people": [
+            {"name": "Sam Owner", "is_owner": True, "may_appear": True, "ai_ok": ai_ok, "references": ["brand/photos/ref.png"]}]}))
+        if rules:
+            (self.c / "rules.md").write_text("## AI pictures\n\n" + rules + "\n")
+
+    def make_person_still(self):
+        return self.go("still", "make", "--client", self.c, "--id", "p1", "--ref", "brand/photos/ref.png", "--prompt", "Sam at the bench",
+                       "--person-ref", "--person", "Sam Owner", "--send-photo-ok", "--yes")
+
+    def test_person_with_ai_ok_false_is_refused_before_the_provider_is_called(self):
+        self.own_person(ai_ok=False)
+        code, out, err = self.make_person_still()
+        self.assertEqual(code, 1)
+        self.assertIn("only in real footage", err)
+        self.assertEqual(Fake.calls, [])
+
+    def test_rules_md_with_ai_people_off_is_refused_before_the_provider_is_called(self):
+        self.own_person(rules="- People made from their reference photos: no")
+        code, out, err = self.make_person_still()
+        self.assertEqual(code, 1)
+        self.assertIn("only in real footage", err)
+        self.assertEqual(Fake.calls, [])
+        self.own_person()
+        (self.c / "rules.md").unlink()
+        self.assertEqual(self.make_person_still()[0], 0)
+        self.assertTrue(Fake.calls)
+
+    def _testimonial(self, quote, name, proof):
+        v = good_video(self.c)
+        v["scenes"][1].update({"kind": "testimonial", "quote": quote, "name": name, "proof": proof})
+        return v
+
+    def test_an_invented_quote_with_an_unrelated_file_fails(self):
+        (self.c / "unrelated.txt").write_text("Order 1182 shipped on Monday.")
+        e = " ".join(va.validate(self._testimonial("Best widget I ever bought", "Jo P.", "unrelated.txt"), self.c))
+        self.assertIn("not found word for word", e)
+        self.assertIn("offer.proof", e)
+        shutil.copy(self.media / "a.png", self.c / "shot.png")
+        self.assertIn("not text", " ".join(va.validate(self._testimonial("Best widget I ever bought", "Jo P.", "shot.png"), self.c)))
+
+    def test_a_real_quote_in_offer_proof_or_a_text_proof_file_passes(self):
+        cj = json.loads((self.c / "client.json").read_text())
+        cj["offer"]["proof"] = ["Jo P.: \"Best widget I ever bought\""]
+        (self.c / "client.json").write_text(json.dumps(cj))
+        shutil.copy(self.media / "a.png", self.c / "shot.png")
+        self.assertEqual(va.validate(self._testimonial("best  widget I ever bought", "Jo P.", "shot.png"), self.c), [])
+        self.assertTrue(va.validate(self._testimonial("Best widget I ever bought", "Sam Q.", "shot.png"), self.c), "the name must be with the quote")
+        (self.c / "msg.txt").write_text("From Ana R.\nIt pours slowly and I love it.")
+        self.assertEqual(va.validate(self._testimonial("It pours slowly and I love it.", "Ana R.", "msg.txt"), self.c), [])
+
+
+class TestReviewRound2(Base):
+    """Round 2: the customer's name is bound to the quote, the advertiser-wide AI rule comes first, and the bytes sent are the bytes checked."""
+
+    def go(self, *args):
+        return run(*args)
+
+    def _testimonial(self, quote, name, proof):
+        v = good_video(self.c)
+        v["scenes"][1].update({"kind": "testimonial", "quote": quote, "name": name, "proof": proof})
+        return v
+
+    def _set_proof(self, lines):
+        cj = json.loads((self.c / "client.json").read_text())
+        cj["offer"]["proof"] = lines
+        (self.c / "client.json").write_text(json.dumps(cj))
+
+    def test_a_name_inside_another_name_does_not_count(self):
+        self._set_proof(["Joanne: This worked"])
+        shutil.copy(self.media / "a.png", self.c / "shot.png")
+        self.assertTrue(va.validate(self._testimonial("This worked", "Ann", "shot.png"), self.c))
+        (self.c / "msg.txt").write_text("Joanne: This worked")
+        self.assertTrue(va.validate(self._testimonial("This worked", "Ann", "msg.txt"), self.c))
+        self.assertEqual(va.validate(self._testimonial("This worked", "Joanne", "msg.txt"), self.c), [])
+
+    def test_one_customers_quote_cannot_borrow_another_customers_name(self):
+        (self.c / "two.txt").write_text("Ana R. wrote:\nIt pours slowly.\n\nBen T. wrote:\nThe dial is great.\n")
+        self.assertTrue(va.validate(self._testimonial("It pours slowly.", "Ben T.", "two.txt"), self.c))
+        self.assertEqual(va.validate(self._testimonial("It pours slowly.", "Ana R.", "two.txt"), self.c), [])
+        self._set_proof(["Ana R.: It pours slowly.", "Ben T.: The dial is great."])
+        shutil.copy(self.media / "a.png", self.c / "shot.png")
+        self.assertTrue(va.validate(self._testimonial("The dial is great.", "Ana R.", "shot.png"), self.c))
+        self.assertEqual(va.validate(self._testimonial("The dial is great.", "Ben T.", "shot.png"), self.c), [])
+
+    def test_rules_md_people_off_beats_a_permission_file_and_nothing_is_sent(self):
+        cj = json.loads((self.c / "client.json").read_text())
+        (self.c / "advertiser.json").write_text(json.dumps({**cj, "type": "own", "people": []}))
+        (self.c / "rules.md").write_text("## AI pictures\n\n- People made from their reference photos: no\n")
+        (self.c / "ok.txt").write_text("Lee agrees to be in the ad.")
+        code, out, err = self.go("still", "make", "--client", self.c, "--id", "p1", "--ref", "brand/photos/ref.png", "--prompt", "Lee at the desk",
+                                 "--person-ref", "--person", "Lee Stranger", "--permission", "ok.txt", "--send-photo-ok", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("turns off AI pictures of people", err)
+        self.assertEqual(Fake.calls, [])
+
+    def _research_file(self):
+        ff("-f", "lavfi", "-i", "color=c=red:s=64x64", "-frames:v", "1", str(self.c / "research" / "their-ad.png"))
+        return self.c / "research" / "their-ad.png"
+
+    def test_a_link_that_points_into_research_is_refused(self):
+        os.symlink(self._research_file(), self.c / "brand/photos/link.png")
+        with self.assertRaisesRegex(routes.Stop, "competitor's ad"):
+            routes.outgoing(self.c, "brand/photos/link.png")
+        code, out, err = self.go("still", "make", "--client", self.c, "--id", "s1", "--ref", "brand/photos/link.png", "--prompt", "x", "--yes")
+        self.assertEqual(code, 1)
+        self.assertEqual(Fake.calls, [])
+
+    def test_the_bytes_sent_are_the_checked_file_even_if_the_link_is_swapped_after_the_gate(self):
+        theirs = self._research_file()
+        link = self.c / "brand/photos/link.png"
+        os.symlink(self.c / "brand/photos/ref.png", link)
+        real_gate, calls = routes.outgoing, []
+
+        def gate_then_swap(client, rel):
+            item = real_gate(client, rel)
+            calls.append(rel)
+            if len(calls) == 2:                     # the gate that feeds the upload: swap the link right after it
+                link.unlink()
+                os.symlink(theirs, link)
+            return item
+
+        with unittest.mock.patch.object(routes, "outgoing", gate_then_swap):
+            code, out, err = self.go("still", "make", "--client", self.c, "--id", "s1", "--ref", "brand/photos/link.png", "--prompt", "x", "--yes")
+        self.assertEqual(code, 1, "after the upload, registration checks the link again and refuses the swapped one")
+        self.assertIn("competitor's ad", err)
+        sent = json.loads(Fake.calls[0]["body"])["image_urls"][0]
+        self.assertEqual(sent, routes.data_uri(routes.Outgoing("ref.png", (self.c / "brand/photos/ref.png").read_bytes())))
+        self.assertNotIn(__import__("base64").b64encode(theirs.read_bytes()).decode(), sent)
 
 
 def builder_errors_for_rows(rows):

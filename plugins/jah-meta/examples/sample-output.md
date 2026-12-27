@@ -6,29 +6,41 @@ All names, numbers and IDs are invented.
 
 ```
 OK  Meta ads CLI: meta, version 1.3.1
-OK  default account: act_1234567890  Bright Smile Dental
+OK  Key: found (not shown)
+OK  Ad accounts this key can reach: 1
+      act_1234567890  Bright Smile Dental
 ```
 
 ## `jah-meta campaign list`
 
+Meta's CLI prints the list as data. Claude reads it and tells you in plain words.
+
 ```
-Spring Special   ACTIVE   $20.00 a day
-Retargeting      PAUSED   $10.00 a day
+[
+  {"id": "120200000000001", "name": "Spring Special", "status": "ACTIVE", "daily_budget": "2000"},
+  {"id": "120200000000002", "name": "Retargeting", "status": "PAUSED", "daily_budget": "1000"}
+]
 ```
+
+Budgets are in cents: `2000` is $20.00 a day.
 
 ## A change that needs a person
 
-Claude runs `jah-meta campaign update 120200000000001 --daily-budget 10000`. A pop-up opens on the Mac with the ad
-account, the campaign, its current status and budget, and the change:
+Claude runs `jah-meta campaign update 120200000000001 --daily-budget 10000`. A pop-up opens on the Mac. It shows the ad
+account, the campaign, what it is doing now, and the change:
 
 ```
-Account: Bright Smile Dental (act_1234567890)
-Campaign: Spring Special (ACTIVE), now $20.00 a day
-Change: daily budget to $100.00 a day
-This can spend money.
+Ad account: Bright Smile Dental
+Campaign: Spring Special
+Now: ACTIVE
+Budget now: $20.00 a day
+Action: update campaign
+  daily budget: $100.00
 ```
 
-Click **Approve** and it runs. Close the pop-up, or wait 100 seconds, and Claude gets "Not approved" and stops.
+Turning a campaign on shows `Action: TURN ON (this can spend money)`.
+
+Click **Approve** and it runs. Close the pop-up, or wait 100 seconds, and Claude gets "Not approved. Nothing was changed." and stops.
 
 ## The approval log
 

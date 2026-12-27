@@ -15,7 +15,9 @@
       "format": "static",
       "hook": "Water should taste like water.",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "product-on-a-ledge"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -66,7 +68,9 @@
       "format": "static",
       "hook": "Fits the side pocket",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "product-on-a-ledge"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -116,7 +120,9 @@
       "format": "static",
       "hook": "Replace the cracked one.",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "product-on-a-ledge"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -188,7 +194,9 @@
       "format": "static",
       "hook": "Trail test: 750 ml, 340 g.",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "product-on-a-ledge"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -238,7 +246,9 @@
       "format": "static",
       "hook": "\"Fits my pack pocket and survived a summer of drops.\"",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "bold-text-card"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -268,7 +278,9 @@
       "format": "static",
       "hook": "Why buy *another* bottle every summer?",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "bold-text-card"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -309,7 +321,9 @@
       "format": "static",
       "hook": "The *750 ml* bottle. $34.",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "bold-text-card"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -347,7 +361,9 @@
       "format": "static",
       "hook": "Tired of bottles that *do not last*?",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "bold-text-card"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -377,7 +393,9 @@
       "format": "static",
       "hook": "The question we get *most*",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "chat-question"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -416,7 +434,9 @@
       "format": "static",
       "hook": "What is in the *box*",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "bold-text-card"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -450,7 +470,9 @@
       "format": "static",
       "hook": "I started Trailmark to *replace* the plastic bottle.",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "founder-story"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -491,7 +513,9 @@
       "format": "static",
       "hook": "average rating from *212* reviews",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "bold-text-card"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],
@@ -522,7 +546,9 @@
       "format": "static",
       "hook": "A *real* clean-up",
       "main_point": "",
-      "learns_from": {},
+      "learns_from": {
+        "pick": "product-on-a-ledge"
+      },
       "rule": "",
       "rule_source": "",
       "proof_used": [],

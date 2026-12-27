@@ -169,8 +169,8 @@
  },
  "businesses": [
   {
-   "id": "roofer",
-   "label": "Roofer or home service",
+   "id": "contractor",
+   "label": "Contractor or home service",
    "group": "Home services",
    "best": "quote",
    "style": "a",
@@ -280,7 +280,7 @@
   },
   {
    "id": "course",
-   "label": "Online course or membership",
+   "label": "Online course or cohort",
    "group": "Coaching and courses",
    "best": "event",
    "style": "b",
@@ -476,6 +476,16 @@
    "style": "a",
    "runner_up": "saas",
    "why": "Show the app on a phone, collect the waitlist.",
+   "regulated": false
+  },
+  {
+   "id": "creator",
+   "label": "Creator, community or membership",
+   "group": "Cause and community",
+   "best": "product",
+   "style": "a",
+   "runner_up": "event",
+   "why": "The visitor joins or buys at checkout. A quote form does not fit.",
    "regulated": false
   }
  ],

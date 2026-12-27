@@ -6,8 +6,12 @@ You sell a physical product for everyday use and buyers want to see size, feel a
 
 ## You need
 
-- 2 to 4 clean product photos from different angles in `brand/photos/`.
+- 2 to 4 clean product photos from different angles in your photos folder (`2-creative/_photos/`, or `brand/references/` in an older folder).
 - One true action a hand can show from start to finish in 4 seconds.
+
+## The method in one paragraph
+
+Start from a real photo of the product. Make a still where a hand holds that exact product (pass the product photo as the reference and say the hand, the grip and the room), check it against the photo, then animate only the hand's one action from that approved still with the product photo sent again as a second reference. The product is always copied from its photo, never drawn from words.
 
 ## Steps
 

@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-audit",
   "version": "1.1.0",
-  "description": "Audit a Meta ad account read-only: setup, tracking, structure, spend with no results, ad fatigue and delivery limits, with a ranked fix list and what the audit cannot see.",
+  "description": "Audit any Meta ad account read-only (your own or a client's): setup, tracking, structure, spend with no results, ad fatigue, delivery limits and spend by country and placement, with a ranked fix list and what the audit cannot see.",
   "author": {
     "name": "JAHVIS AI"
   },

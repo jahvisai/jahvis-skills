@@ -1,0 +1,25 @@
+{
+  "ideas": [
+    {
+      "id": "same-day-photos",
+      "name": "See your pipes today",
+      "status": "approved",
+      "format": "video",
+      "hook": "When did you last look under your sink?",
+      "main_point": "We check for leaks for free and send you the photos the same day.",
+      "copy": {
+        "primary_texts": [
+          "We check for leaks for free and send you the photos the same day."
+        ],
+        "headlines": [
+          "See your pipes today"
+        ],
+        "descriptions": [],
+        "cta": "LEARN_MORE"
+      },
+      "learns_from": {
+        "pick": "job-walkthrough"
+      }
+    }
+  ]
+}

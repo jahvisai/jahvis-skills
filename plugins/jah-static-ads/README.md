@@ -1,30 +1,32 @@
 # jah-static-ads
 
-Make the static images for your Meta ads from your own photos. Drop photos of your product, place or team in a folder. The skill makes new scenes around your real product with an AI image tool (Codex, Gemini, fal.ai or Higgsfield), checks every picture against the real photo, and draws every word with code so there are no typos. It makes each ad in 3 sizes, checks Meta's safe zones and writes the launch-sheet rows.
+Make the static images for your Meta ads, for any advertiser: your own business, a student or a client. The skill starts from the competitor ads you picked as winners, copies their structure (never their picture), and makes a realistic AI photoshoot from your own references, real people included when they are listed as themselves. It can also draw native looks in code (a notes list, a calendar, a message thread, a founder post, a dashboard screenshot, a member win) and, last, a text card. Every word is set by code, your brand rules and every number on the picture are checked, and each ad comes in 3 sizes with Meta's safe zones.
 
 ![Example session: making static ads for a made-up outdoor bottle brand from one reference photo](assets/demo.svg)
 
 ## What it produces
 
-- A reference pack (`brand/references/pack.json`): what each of your photos shows and what must stay exact (shape, label, logo, colour, face).
+- A list of the ads you learn from (`ads.py winners`, read from `picked.md`), and a route per idea: photoshoot, native or card.
+- A reference pack (`pack.json` in your photos folder): what each of your photos shows and what must stay exact (shape, label, logo, colour, face).
 - New scenes made from those photos, kept untouched in `creative/<idea>/source/`, plus a side-by-side picture (`compare-N.png`) so you can check them against the real thing.
 - One folder per idea in `creative/<idea>/` with `1x1.png`, `4x5.png` and `9x16.png`.
 - A contact sheet (`creative/contact-sheet.png`) and rows in `launch-sheet.json` (ad name, copy, link, UTM tags, an `ai` block, `approved: false`).
-- A style picked for you: `python3 scripts/ads.py choose` names the best style and a runner-up with the reason, what is missing, the picture price, and every style ruled out (no real review, no written OK, health or legal ads, no product photo). It asks for a missing fact and never guesses.
-- 13 ad styles, each with its own section (when it wins, layout, copy pattern, shot prompt pattern, backup) and an example: [references/styles.md](skills/jah-static-ads/references/styles.md). The text-led styles (checklist, stat, review, compare, problem and fix, text thread, native caption, offer card) are full designs in your brand colors, not small text on a flat field.
+- A route and style picked for you: `python3 scripts/ads.py choose` starts from the picked ad, then your reference pack, and uses the points table only to break a tie. It names the route, the style, a reason tied to the pick, what is missing, the engine and the price. Missing photos never drop an idea to a text card: the picture is generated.
+- 24 ad styles in three routes, each with its own section and an example: [references/styles.md](skills/jah-static-ads/references/styles.md). Routes, the photoshoot prompt recipe and the native looks: [references/routes.md](skills/jah-static-ads/references/routes.md).
+- A brand check and a claims check on every render: a light background on a dark brand, a forbidden headline color or a number that is not in your offer or proof fails the build.
 
-![Contact sheet of the 13 sample ads in three sizes](assets/example-ads.png)
+![Contact sheet of sample ads in three sizes](assets/example-ads.png)
 
 Everything in `examples/` is a SAMPLE for a made-up business (Trailmark). The bottle photo was made with the Codex image tool and used as the reference, so you can see the path without any client data. The review, the rating and the stat are made up and each ad says so. See [examples/sample-output.md](examples/sample-output.md).
 
 ## When to use it
 
-- You have approved ad ideas in `brief.json` and need the images.
+- You picked winning ads with the research skill and have approved ad ideas in `brief.json`.
 - You have real photos of the product, place or team and want more scenes than the photos give you (in use, on location, in a hand, flat lay).
-- You have no photos yet but a web address you own, or only text: it can still make places and scenes, never your product.
+- You have no photos yet: the picture is generated from text and your references (your advertiser's `rules.md` can say the product only comes from a real photo).
 - You want 1:1, 4:5 and 9:16 versions of the same ad without opening a design tool.
 
-Skip it for video ads (use the video skill) and for putting ads into Meta (use the ad-builder skill). It never refuses silently: it will not make fake customers, generated results, a before and after, a product that does something it does not, or a real person's face without their written OK. See [references/safety.md](skills/jah-static-ads/references/safety.md) for the rules and the official sources.
+Skip it for video ads (use the video skill) and for putting ads into Meta (use the ad-builder skill). It never refuses silently: it will not make fake customers, generated results, a before and after, a product that does something it does not, or a real person who was not listed as themselves, and it never invents a review, a result or a number. A written OK file is asked for only when the advertiser's `rules.md` switches it on. See [references/safety.md](skills/jah-static-ads/references/safety.md) for the rules and the official sources.
 
 ## Where to install it
 
@@ -60,8 +62,8 @@ You need:
 
 - [Claude Code](https://code.claude.com/docs/en/overview).
 - [Google Chrome](https://www.google.com/chrome/). The script draws the ads with it.
-- A client folder with `client.json` and `brief.json` (the intake and brief skills make them). To try it first, copy `skills/jah-static-ads/example/trailmark/`.
-- Reference photos in `brand/references/` (product from two angles, place, team, logo).
+- An ads folder with `advertiser.json` (or an old `client.json`), `brief.json` and `picked.md` (the intake, research and brief skills make them). A staged folder (`marketing/ads/1-research`, `2-creative`, `3-launches`) and an old flat folder both work. To try it first, copy `skills/jah-static-ads/example/trailmark/`.
+- Any reference material you have: photos of the people to show, the product or place, screenshots, results, member wins, reviews. None is fine.
 - At least one picture engine. `python3 scripts/ads.py doctor` shows which are ready:
 
 | Engine | What you need | Cost per picture |
@@ -78,19 +80,19 @@ If Codex says its default model is not allowed on your ChatGPT account, add `{"c
 ## How to use it
 
 ```
-/jah-static-ads Make the approved static ads for this client folder. My photos are in brand/references/. Show me each new picture next to the real photo before you use it.
+/jah-static-ads Make the approved static ads for my ads folder. Start from the ads I picked, and show me the master picture before you make the other sizes.
 ```
 
-1. It checks the setup (`doctor`) and builds the reference pack from your photos (`refs`). With a web address instead: `from-url <address>` reads one public page, shows the photos and facts, and saves nothing until you say you may use them.
-2. It picks a style per idea and writes a shot plan (`shotplan`) with the price and anything it will refuse.
-3. It makes the new scenes (`generate`). If an engine fails, hits a limit or refuses, it tries the next one. A paid engine waits for your yes.
-4. It opens `compare-N.png`. You check scene, shape, label text, logo, colours, hands, face and claims. A weak picture is redone, up to 2 times, with what was wrong added to the prompt. You confirm.
-5. For the bold-type, feature-callout and product-hero styles you mark where the product is in each picture (`box`, you see a pink frame to check). It renders every size and fails on: text that does not fit, sits in a Meta safe zone, touches the product, or is hard to read (4.5 to 1 for small text, 3 to 1 for large, measured on the real pixels). It then shows the contact sheet.
+1. It checks the setup (`doctor`) and lists the picked ads (`winners`). No picks: it stops and sends you to the research skill.
+2. It asks once what reference material you have and builds the pack (`refs`).
+3. It picks the route and style per idea (`choose`), then plans (`plan`, `shotplan`) with the price and anything it will refuse.
+4. It makes ONE master picture (`generate --master`), checks every word in it, and after your yes makes the other shapes (`--variants`). A real person: a stand-in design first, then a pass with their own photo, after they say yes to sending it.
+5. It renders every size with the brand check and the claims check (`render`), then shows the contact sheet (`sheet`, or `sheet --variants <idea>`).
 6. After you approve, it adds `launch-sheet.json` rows.
 
-The commands (you can run them yourself, each with `--client <folder>`): `python3 scripts/ads.py doctor | styles | refs | from-url | plan | shotplan | generate | likeness | box | render | sheet | launch | check`.
+The commands (you can run them yourself, each with `--folder <folder>`): `python3 scripts/ads.py doctor | winners | styles | choose | refs | from-url | plan | shotplan | generate | likeness | box | render | brandcheck | sheet | launch | check`.
 
-The tests: `python3 -m unittest discover -s tests` from `skills/jah-static-ads/` (127 tests, about two minutes). They use fake replies for every engine and every fallback: no network call, no money, no Codex run. The render tests need Chrome.
+The tests: `python3 -m pytest -q tests` from `skills/jah-static-ads/` (about two and a half minutes). They use fake replies for every engine and every fallback: no network call, no money, no Codex run. The render tests need Chrome.
 
 Not tested live when this was written: the Gemini, fal.ai and Higgsfield engines with a real key, and `from-url` against a real shop. Codex with reference photos was tested for real. Run `doctor` and one `generate` with your own key before a client job.
 
@@ -98,14 +100,14 @@ Not tested live when this was written: the Gemini, fal.ai and Higgsfield engines
 
 Edit your copy of the skill:
 
-- **Brand colors, font, logo:** `brand/brand.json`, `brand/logo.svg`, `brand/logo-white.svg` in the client folder.
+- **Brand rules:** `brand.design` in advertiser.json (mode, palette and fonts by job, headline colors and never colors, banned backgrounds). Old folders: `brand/brand.json` or `brand.colors`. Logo: `brand/logo.svg` and `logo-white.svg`.
 - **Engines, order, spend cap, redo count:** `creative/settings.json`.
 - **Model ids and prices:** the `SETTINGS` block in `scripts/engines.py`. Check the source page first.
 - **Styles:** `references/styles.json` maps each style to a layout. Add a layout as a function in `scripts/layouts.py` and its name in `LAYOUTS`.
-- **What is refused:** `scripts/rules.py`. Make it stricter, never looser.
+- **How careful one advertiser is:** that advertiser's `rules.md` (`## AI pictures`: people from their photos, a written OK file, product only from a real photo, children). Never in the skill. The honesty rules cannot be switched off.
 - **Fonts:** the editorial and bold-type looks ask for Didot and Impact. A computer without them falls back to Georgia and a bold condensed sans, and the checks still run on what it draws.
 - **Safe zones and sizes:** the numbers at the top of `scripts/ads.py`.
-- **Rules your client has** ("no prices", "no people"): add them to `rules` in `client.json`; the skill reads them before writing copy.
+- **Rules your client has** ("no prices", "no people"): add them to `rules` in advertiser.json; the skill reads them before writing copy.
 
 ## Troubleshooting
 
@@ -119,6 +121,8 @@ Edit your copy of the skill:
 | `REFUSED` | The idea asks for something the skill will not make. The message says what is allowed instead. |
 | The picture changed the label or logo | Mark it with `likeness --fail label_text,logo`, then `generate` again. After 2 redos use the real photo. |
 | `text too long for its box` / `outside the safe box` | Shorten the headline or logo in `concept.json`, then render again. |
+| `learns_from is empty or matches no pick` | Add the ad you learn from to `picked.md` and its id to the idea's `learns_from`. Run `ads.py winners`. |
+| `is not in your offer or proof` | Add the number to your offer or proof if it is true, or cut it. |
 | `0 concepts to render` | Run `plan`. Check `brief.json` has an idea with `status: approved` and `format: static`. |
 
 ## Learn it step by step

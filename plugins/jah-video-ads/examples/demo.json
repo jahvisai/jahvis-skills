@@ -1,18 +1,18 @@
 {
   "title": "jah-video-ads",
-  "prompt": "/jah-video-ads Make the approved video idea for this client, 15 seconds. Tell me which type of video ad fits best, with the price.",
+  "prompt": "/jah-video-ads Make the approved video idea for my business, 15 seconds. Tell me which type of video ad fits best, with the price.",
   "lines": [
     {
       "kind": "tool",
-      "text": "Read(brief.json, client.json)"
+      "text": "Read(brief.json, client.json, research/picked.md)"
     },
     {
       "kind": "text",
-      "text": "1 approved video idea: Pour slower. $64 kettle, new customers, 1 product photo"
+      "text": "1 approved video idea: Pour slower. Learns from the picked ad slow-pour-closeup (a hand pours, close up)"
     },
     {
       "kind": "tool",
-      "text": "Bash(python3 scripts/video_ads.py choose --idea kettle-pour)"
+      "text": "Bash(python3 scripts/video_ads.py choose --idea kettle-pour --folder .)"
     },
     {
       "kind": "ok",

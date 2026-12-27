@@ -4,17 +4,23 @@
 These are our starting rules, not Meta's. T is target_cost_per_result.
   stop    counted spend reached 5 x T + 1.5 x T for each result. At T $20: $100 plus $30 a result.
   wait    under that line, live under 3 days, or edited under 7 days ago. New and edited ads wait even over the line.
+          An ad with no result that has spent 2 x T is still a wait, with the words "watch it" in the reason.
   keep    20 results or more, at 1.2 x T or less.
   scale   an ad set with 30 results or more in 28 days, at T or less.
   tired   all 3: frequency of 3 in 7 days, link CTR down 20% from the first week, cost up 25% on the prior 14 days.
 Every number comes from `rules` in kpis.json.
+
+Why 5 x T and not 2 or 3: in a test of 200,000 made-up ads checked every day for 28 days, stopping at no result after
+2 x T stopped 14 of every 100 good ads, and after 3 x T stopped 5 of every 100 good ads but only 22 of every 100 ads
+that cost double. This line stops under 5 of every 100 good ads and 79 of every 100 that cost double.
 """
 from __future__ import annotations
 
 import re
 from datetime import date, timedelta
 
-DEFAULTS = {"stop_base_multiple": 5, "stop_per_result_multiple": 1.5, "min_days": 3, "ignore_recent_days": 2,
+DEFAULTS = {"stop_base_multiple": 5, "stop_per_result_multiple": 1.5, "watch_multiple": 2,
+            "min_days": 3, "ignore_recent_days": 2,
             "keep_min_results": 20, "keep_multiple": 1.2, "scale_min_results": 30, "scale_window_days": 28,
             "scale_step_pct": 20, "scale_every_days": 7,
             "fatigue_frequency": 3, "fatigue_ctr_drop_pct": 20, "fatigue_cost_rise_pct": 25}
@@ -109,5 +115,8 @@ def judge(spend, results, target, rules, days_live=None, days_since_edit=None, l
     keep_at = round(target * rules["keep_multiple"], 2)
     if results >= rules["keep_min_results"] and cost <= keep_at + 1e-9:
         return "keep", "%s, at or under the keep line of $%s" % (each, "{:,.2f}".format(keep_at))
-    return "wait", "%s, under %s. Keep needs %g results at $%s or less" % (
-        each, line_words, rules["keep_min_results"], "{:,.2f}".format(keep_at))
+    watch = ""
+    if not results and spend >= target * rules["watch_multiple"]:
+        watch = ". Watch it: over %g x target with no result yet" % rules["watch_multiple"]
+    return "wait", "%s, under %s%s. Keep needs %g results at $%s or less" % (
+        each, line_words, watch, rules["keep_min_results"], "{:,.2f}".format(keep_at))

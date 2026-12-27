@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "type": "own",
+  "key": "evening-writers-club",
+  "name": "Evening Writers Club",
+  "website": "https://writers-club.example.com",
+  "business_type": "creator, community or membership",
+  "audience": "Adults with a day job who want to finish a first novel",
+  "awareness": "problem-aware",
+  "goal": {"result": "sales", "monthly_target": 30},
+  "offer": {
+    "what": "A monthly writing membership: weekly live sessions, a private group and page feedback",
+    "result": "Write 500 words a day and finish a first draft",
+    "price": "$29 a month",
+    "billing": "monthly",
+    "deadline": "",
+    "reason_to_act": "",
+    "guarantee": "Cancel any time in the first 14 days for a full refund",
+    "proof": ["148 members (counted 2026-01-05)", "31 members finished a first draft in 2025"]
+  },
+  "economics": {
+    "revenue_per_customer": null,
+    "cost_to_deliver": null,
+    "close_rate": null,
+    "price_per_month": 29,
+    "months_kept": 5,
+    "max_cost_per_result": 45
+  },
+  "budget": {"monthly": 900, "approver": "Jordan Ellis"},
+  "rules": [],
+  "brand": {"colors": ["#3b5bdb", "#f08c00"], "fonts": ["Lora"], "design": {}},
+  "people": [
+    {"name": "Jordan Ellis", "role": "founder", "is_owner": true, "may_appear": true,
+     "references": ["2-creative/_photos/jordan-1.jpg"]}
+  ],
+  "references": {"photos": "2-creative/_photos", "screens": "", "notes": ""},
+  "competitors": ["Example Novel Lab", "Example Story Circle"],
+  "winners": [],
+  "tools": {}, "access": {}, "open_items": [], "facts": [],
+  "sources": {}
+}

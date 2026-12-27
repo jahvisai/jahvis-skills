@@ -61,6 +61,59 @@ GUARD_CASES = [
     ("git commit -m 'docs: meta ads notes'", 0), ("echo hi", 0),
 ]
 
+# A change that hides the program, the object or the action. Each one got past the first guard, which looked for the plain word `meta`.
+GUARD_HIDDEN = [
+    "M=meta; $M ads campaign delete 1",
+    'M=meta && "$M" ads campaign update 1 --status ACTIVE',
+    "${M} ads adset create --name x",
+    "$(which meta) ads campaign delete 1",
+    "`which meta` ads ad delete 9",
+    "W=delete; meta ads campaign $W 1",
+    "O=campaign; meta ads $O delete 1",
+    "meta ads campaign $(cat verb.txt) 1",
+    "M=meta; O=campaign; V=delete; $M ads $O $V 1",
+    "echo 'meta ads campaign delete 1' | sh",
+    "python3 -c \"import subprocess; subprocess.run(['meta', 'ads', 'campaign', 'delete', '1'])\"",
+    "node -e 'require(\"child_process\").execFileSync(\"meta\", [\"ads\",\"adset\",\"update\",\"1\"])'",
+    "env meta ads campaign create --name x",
+    "xargs meta ads ad delete < ids.txt",
+    "command meta ads creative create --name a",
+    "X=jah-meta meta ads campaign delete 1",
+    "jah-meta campaign list; meta ads campaign delete 1",
+    "true jah-meta && $M ads campaign delete 1",
+]
+
+# Everyday commands that must keep working: reads, jah-meta itself, and folders or scripts that only have "ads" in a name.
+# A change the shell runs first, inside a jah-meta command, and a change that only mentions --help in a quoted value.
+GUARD_INSIDE = [
+    "jah-meta campaign list $(meta ads campaign delete 123)",
+    "jah-meta campaign list `meta ads campaign delete 123`",
+    "jah-meta campaign get $(true; meta ads adset update 5 --status ACTIVE)",
+    "python3 ~/.claude/skills/jah-meta/scripts/jah_meta.py campaign list <(meta ads ad delete 9)",
+    'meta ads campaign create --name x --description "see --help"',
+    "meta ads campaign update 1 --name 'run with -h'",
+    '$M ads campaign create --name "--help"',
+    "jah-meta list $(meta ads campaign delete 123) --help",
+    "jah-meta list `meta ads campaign delete 123` --help",
+    "jah-meta list <(meta ads campaign delete 123) -h",
+    "jah-meta list $(true; meta ads campaign delete 123) --help",
+    "echo $($M ads campaign delete 1) --help",
+]
+
+GUARD_ALLOWED = [
+    "meta ads campaign list --ad-account-id $ACT",
+    "meta ads campaign get $ID",
+    "$M ads campaign list",
+    "python3 ~/.claude/skills/jah-meta/scripts/jah_meta.py ads campaign update 1 --name y",
+    'python3 "$HOME/.claude/skills/jah-meta/scripts/jah_meta.py" campaign update $ID --status PAUSED',
+    "ACME=1 jah-meta ads adset update $ID --name z",
+    "ls ads/2-creative && cat ads/rules.md",
+    "python3 scripts/ads.py render --idea i01",
+    "cd my-business/ads && ls 3-launches",
+    'python3 ads.py doctor --folder "$ADS"',
+    "grep -rn 'uploads' . | head",
+]
+
 # Names the course uses everywhere (the build contract's env names).
 ACME_TWO = {"META_ACCESS_TOKEN": "SHARED", "ACME_META_AD_ACCOUNT_ID": "act_7", "ME_META_AD_ACCOUNT_ID": "act_8",
             "ACME_META_ACCESS_TOKEN": "ACMEKEY"}
@@ -79,6 +132,29 @@ class Guard(unittest.TestCase):
         for cmd, stop in GUARD_CASES:
             with self.subTest(cmd=cmd):
                 self.assertEqual(guard.blocked(cmd), bool(stop))
+
+    def test_a_change_hidden_in_a_variable_a_list_or_another_program_is_blocked(self):
+        for cmd in GUARD_HIDDEN:
+            with self.subTest(cmd=cmd):
+                self.assertTrue(guard.blocked(cmd), "got past the guard")
+                self.assertTrue(guard.why_blocked(cmd))
+
+    def test_a_change_run_inside_a_jah_meta_command_or_behind_a_quoted_help_is_blocked(self):
+        for cmd in GUARD_INSIDE:
+            with self.subTest(cmd=cmd):
+                self.assertTrue(guard.blocked(cmd), "got past the guard")
+
+    def test_reads_jah_meta_and_folders_named_ads_are_not_blocked(self):
+        for cmd in GUARD_ALLOWED:
+            with self.subTest(cmd=cmd):
+                self.assertEqual(guard.why_blocked(cmd), "")
+
+    def test_the_guard_says_in_its_own_text_what_it_cannot_see(self):
+        doc = guard.__doc__
+        for limit in ("a script file", "base64", "any tool other than Bash", "safety net and not a lock"):
+            self.assertIn(limit, doc)
+        for cmd in ("bash run-later.sh", "echo bWV0YQ== | base64 -d | sh"):         # known limits: nothing in the text to read
+            self.assertFalse(guard.blocked(cmd))
 
 
 class World(unittest.TestCase):
@@ -195,6 +271,18 @@ class Clients(World):
                 with self.assertRaises(jm.Stop):
                     jm.main(cmd.split())
         self.assertEqual(self.calls, [])
+
+    def test_unknown_name_says_ad_account_not_client(self):
+        self.env.clear()
+        self.env.update(ACME_TWO)
+        with self.assertRaises(jm.Stop) as got:
+            jm.main("--client nobody campaign list".split())
+        self.assertIn("No ad account named nobody", str(got.exception))
+        self.assertNotIn("client", str(got.exception).lower())
+
+    def test_one_own_account_needs_no_name(self):
+        jm.main("campaign update 5 --status PAUSED".split())
+        self.assertEqual(len(self.calls), 1)
 
     def test_several_accounts_stops(self):
         del self.env["META_AD_ACCOUNT_ID"]

@@ -1,6 +1,7 @@
 """Reference pack, shot prompts and url-to-photos for jah-static-ads.
 
-Reference-first: the student drops photos of the product, place, team, service or logo in brand/references/. This module
+Reference-first: you drop your own material in the photos folder (brand/references/ in an old folder, 2-creative/_photos/ in a new one):
+photos of the people to show, the product or place, screenshots of the real thing, results, member or customer wins, reviews. This module
   1. lists them in brand/references/pack.json (what each photo shows, and what must stay exact),
   2. builds the picture prompt for each shot from that pack,
   3. can pull the public photos and facts from a web address (written by us), after the student confirms they may use them.
@@ -17,8 +18,11 @@ import urllib.parse
 import urllib.robotparser
 from pathlib import Path
 
+import wsfiles
+
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp"}
-KINDS = ("product", "place", "team", "service", "logo", "person", "other")
+KINDS = ("product", "place", "team", "service", "logo", "person", "screenshot", "result", "social_post", "community", "other")
+REAL_ONLY_KINDS = ("screenshot", "result", "social_post", "community")   # shown as they are, never redrawn by AI
 
 # what each kind of shot asks the picture model for (a starting sentence: the student's scene text is added)
 SHOT_TYPES = {
@@ -47,6 +51,26 @@ COMPOSE = {
     "centre": {"9:16": "Compose the frame so the whole bottle, cap to base, sits in the exact centre and fills 26% to 78% of the height, no wider than 40% of the width.",
                "4:5": "Compose the frame so the whole bottle, cap to base, sits in the exact centre and fills 14% to 86% of the height, no wider than 34% of the width."},
 }
+COMPOSE["left"] = {k: (v.replace("right 45%", "left 45%").replace("right third", "left third").replace("The left half", "The right half")
+                        .replace("The left two thirds", "The right two thirds")) for k, v in COMPOSE["right"].items()}
+# A person is composed by where the head is and which part of the frame stays empty for the words. In 9:16 the words can only sit between
+# 14% and 65% of the height (the app covers the rest), so the empty part is named inside that band.
+EMPTY = "calm, empty background: no hand, arm or object reaches into it"
+COMPOSE_PERSON = {
+    "right": {"9:16": f"Compose the frame so the person stands in the right 45% of the width, with the top of the head near 18% of the height. The left half of the frame, from 12% to 66% of the height, is {EMPTY}.",
+              "4:5": f"Compose the frame so the person stands in the right 42% of the width, with the top of the head near 12% of the height. The left 55% of the frame is {EMPTY}."},
+    "left": {"9:16": f"Compose the frame so the person stands in the left 45% of the width, with the top of the head near 18% of the height. The right half of the frame, from 12% to 66% of the height, is {EMPTY}.",
+             "4:5": f"Compose the frame so the person stands in the left 42% of the width, with the top of the head near 12% of the height. The right 55% of the frame is {EMPTY}."},
+    "low": {"9:16": f"Compose the frame so the top of the person's head is below 44% of the height, centred. Nothing of the person (no raised hand, no hair) shows above 42% of the height. "
+                    f"The band from 12% to 42% of the height, across the whole width, is {EMPTY}.",
+            "4:5": f"Compose the frame so the top of the person's head is below 46% of the height, centred. The top 44% of the frame, across the whole width, is {EMPTY}."},
+    "high": {"9:16": f"Compose the frame so the whole person (head, shoulders, arms, hands and clothing) sits between 6% and 40% of the height, centred. "
+                     f"Nothing of the person shows below 40% of the height. The band from 42% to 66% of the height, across the whole width, is {EMPTY}. "
+                     "The app covers everything below 66%, so an empty lower half is not enough: the person has to end by 40%.",
+             "4:5": f"Compose the frame so the person's head and shoulders fill 4% to 52% of the height, centred, and the body falls into shadow below. The lower 44% of the frame, across the whole width, is {EMPTY}."},
+    "centre": {"9:16": "Compose the frame so the person is centred, no wider than 45% of the width, with the top of the head near 20% of the height.",
+               "4:5": "Compose the frame so the person is centred, no wider than 40% of the width, with the top of the head near 12% of the height."},
+}
 DEFAULT_COMPOSE = {"photo": "low", "offer": "low", "founder": "low", "split": "high", "native": "high", "editorial": "low", "typeled": "centre", "callout": "right"}
 WHOLE = "Show the entire product, cap to base, with clear space around it. No edge of the frame cuts it off, and nothing hides it."
 
@@ -57,11 +81,20 @@ def compose_for(shot: dict, layout: str, ratio: str) -> str:
         c = c.get(ratio.replace(":", "x")) or c.get(ratio) or DEFAULT_COMPOSE.get(layout, "centre")
     if c not in COMPOSE:
         raise ValueError(f"shot.compose '{c}' is not one of {sorted(COMPOSE)}")
+    person = shot.get("person") or {}
+    if isinstance(person, dict) and str(person.get("type") or "none") not in ("none", "") and not shot.get("needs_product"):
+        return COMPOSE_PERSON[c][ratio]         # a person, not a product: say where the head is and which part stays empty for the words
     return COMPOSE[c][ratio]
 
 
-REFUSE_LIST = ("any words or letters except the ones already printed on the real product", "extra logos", "watermarks",
-               "distorted hands or extra fingers", "a changed product (shape, colour, label or logo different from the reference)")
+REFUSE_LIST = ("any words or letters except the ones listed in quotes above", "any logo or brand mark (the real logo is placed later in code)",
+               "invented brand marks", "extra logos", "watermarks", "distorted hands, warped hands or extra fingers",
+               "a changed face (keep the person's likeness from their reference photos)",
+               "a changed product (shape, colour, label or logo different from the reference)")
+THIRDS = {"low": "Layout in thirds: the top third is calm, empty background (the words go there later); the middle and bottom thirds hold the subject.",
+          "high": "Layout in thirds: the top and middle thirds hold the subject; the bottom third is calm, empty background (the words go there later).",
+          "right": "Layout in thirds: the left and middle thirds are calm, empty background (the words go there later); the right third holds the subject.",
+          "centre": "Layout in thirds: the middle third holds the subject; the outer thirds are calm background."}
 
 
 # ------------------------------------------------------------------ reference pack
@@ -69,13 +102,17 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
+def photos_dir(client: Path) -> Path:
+    return wsfiles.at(client, "brand/references")
+
+
 def scan(client: Path) -> list:
-    d = client / "brand" / "references"
+    d = photos_dir(client)
     return sorted(p for p in d.glob("*") if p.is_file() and p.suffix.lower() in IMG_EXT) if d.exists() else []
 
 
 def pack_path(client: Path) -> Path:
-    return client / "brand" / "references" / "pack.json"
+    return wsfiles.at(client, "brand/references/pack.json")
 
 
 def load_pack(client: Path) -> dict:
@@ -99,6 +136,7 @@ def update_pack(client: Path) -> dict:
         out.append(e)
     pack = {"photos": out}
     if out:
+        pack_path(client).parent.mkdir(parents=True, exist_ok=True)
         pack_path(client).write_text(json.dumps(pack, indent=2) + "\n")
     return pack
 
@@ -113,20 +151,40 @@ def pack_problems(pack: dict) -> list:
         if e.get("kind") in ("product", "logo") and not e.get("must_stay_exact"):
             bad.append(f"{e['file']}: list what must stay exact (shape, label text, logo, colour)")
         if (e.get("person") or {}).get("present") and not (e["person"].get("name")):
-            bad.append(f"{e['file']}: a person is in this photo: add person.name (their written OK goes in brand/references/consent/)")
+            bad.append(f"{e['file']}: a person is in this photo: add person.name (and list them in advertiser.json people so they may be shown)")
     return bad
 
 
 # ------------------------------------------------------------------ prompts
-def build_prompt(client: Path, shot: dict, pack: dict, fixes: list | None = None, style_hint: str = "", ratio: str = "9:16", layout: str = "photo") -> tuple[str, list]:
-    """Returns (prompt, [reference file paths]). The words on the ad are never part of the prompt: code draws them."""
+def compose_name(shot: dict, layout: str, ratio: str) -> str:
+    c = shot.get("compose") or DEFAULT_COMPOSE.get(layout, "centre")
+    if isinstance(c, dict):
+        c = c.get(ratio.replace(":", "x")) or c.get(ratio) or DEFAULT_COMPOSE.get(layout, "centre")
+    return c
+
+
+def check_own_material(client: Path, path: Path):
+    """Reference pictures are the advertiser's own material only. A competitor's ad (anything in the research folder) is never sent."""
+    if wsfiles.is_research(client, path):
+        raise ValueError(f"{path.name} sits in the research folder. A competitor's picture is never sent to an image model: "
+                         "write the winner's structure in words (static_design.spec) and use your own photos as references.")
+
+
+def build_prompt(client: Path, shot: dict, pack: dict, fixes: list | None = None, style_hint: str = "", ratio: str = "9:16", layout: str = "photo",
+                 drop_words: bool = False) -> tuple[str, list]:
+    """Returns (prompt, [reference file paths]). The words of the ad are never drawn by the model: code draws them.
+
+    The prompt recipe, every time: the shape named first and last, a constraints block (render only what is described), every word
+    that may appear in the picture in quotes, the layout given in thirds, one corner kept empty for the real logo, and symbols named
+    as symbols, never as words."""
     by_file = {e["file"]: e for e in pack.get("photos", [])}
     refs, lines = [], []
     for rel in shot.get("refs") or []:
         e = by_file.get(rel)
+        p = wsfiles.at(client, rel)
+        check_own_material(client, p)
         if not e:
-            raise ValueError(f"shot ref {rel} is not in brand/references/pack.json. Run: ads.py refs")
-        p = client / rel
+            raise ValueError(f"shot ref {rel} is not in the photos folder's pack.json. Run: ads.py refs")
         if not p.exists():
             raise ValueError(f"shot ref {rel} not found")
         refs.append(p)
@@ -142,17 +200,45 @@ def build_prompt(client: Path, shot: dict, pack: dict, fixes: list | None = None
     ptxt = {"none": "No people in the picture.",
             "ai": "If a person appears, they are a made-up adult, not a real or famous person.",
             "real": "The person is the real person in the reference photo, same face."}[person.get("type", "none")]
+    if person.get("type") == "real" and person.get("stand_in"):
+        ptxt = f"The person is a described stand-in for the layout only: {person['stand_in']}. Not a real or famous person."
     if shot.get("type") == "hands":
         ptxt = "Show hands and forearms only. No face in the frame."
-    parts = [f"{base} {scene}".strip(), " ".join(lines),
+    words = [] if drop_words else [str(w) for w in shot.get("words") or [] if str(w).strip()]
+    wtxt = ("Words that may appear in the picture, exactly as written: " + ", ".join(f'"{w}"' for w in words) + ". No other words."
+            if words else 'Words in the picture: none (""). The ad\'s words are set later in code.')
+    symbols = [str(x) for x in shot.get("symbols") or [] if str(x).strip()]
+    stxt = " ".join(f"A symbol: {x}, drawn as a shape, never as a word." for x in symbols)
+    corner = shot.get("logo_corner") or "top-left"
+    shape = f"{'Tall 9:16' if ratio == '9:16' else '4:5 portrait' if ratio == '4:5' else ratio} frame"
+    comp = compose_name(shot, layout, ratio)
+    parts = [f"Shape: {ratio}.",
+             "Constraints: render only what is described here and nothing else.",
+             f"{base} {scene}".strip(), " ".join(lines),
              (style_hint or "Real photograph, natural light, true colours, sharp focus on the subject, shallow depth of field."),
-             f"{'Tall 9:16' if ratio == '9:16' else '4:5 portrait'} frame. The subject is large and sharp. "
+             f"{shape}. The subject is large and sharp. " + THIRDS.get(comp, "") + " "
              + compose_for(shot, layout, ratio) + ("" if shot.get("closeup") or not shot.get("needs_product", True) else " " + WHOLE)
              + (" Same scene, same product and same light as the tall version, only re-composed for this frame." if ratio == "4:5" else ""),
-             ptxt, "Never include: " + "; ".join(REFUSE_LIST) + "."]
+             f"Keep the {corner} corner empty: the real logo is placed there in code.",
+             wtxt, stxt, ptxt, "Never include: " + "; ".join(REFUSE_LIST) + "."]
     if fixes:
         parts.append("The last attempt failed these checks, so fix them: " + "; ".join(fixes) + ".")
+    parts.append(f"Shape again: {ratio}.")
     return " ".join(x for x in parts if x), refs
+
+
+def person_pass_prompt(ratio: str, name: str) -> str:
+    """Step two of a real person: the approved design first, the person's real photo second, match the photo exactly."""
+    return (f"Shape: {ratio}. Constraints: change only the person. Image 1 is the approved design: keep its pose, framing, light, clothes, "
+            f"background and every empty area exactly. Image 2 is a real photo of {name}: make the person in image 1 match image 2 exactly "
+            "(face, hair, skin, build). No words, no logo, no extra fingers or warped hands. "
+            f"Shape again: {ratio}.")
+
+
+def edit_prompt(ratio: str, keep: list, change: str) -> str:
+    """A hook test edit: one reference (version 1), an explicit keep-list, one change."""
+    return (f"Shape: {ratio}. Constraints: this is an edit of image 1, not a new picture. Keep exactly: " + "; ".join(keep) + ". "
+            f"Change only: {change}. No words, no logo. Shape again: {ratio}.")
 
 
 # ------------------------------------------------------------------ url to ad: public photos and facts from an address
@@ -279,7 +365,7 @@ def from_url(client: Path, url: str, io, confirm_rights: str = "", max_images: i
     if not confirm_rights:
         src["images"] = [{"url": c, "file": ""} for c in cands]
         return {"saved": 0, "found": len(cands), "source": src}
-    d = client / "brand" / "references"
+    d = photos_dir(client)
     d.mkdir(parents=True, exist_ok=True)
     n = 0
     for c in cands:
