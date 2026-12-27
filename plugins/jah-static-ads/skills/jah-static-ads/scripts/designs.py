@@ -14,13 +14,14 @@ from string import Template
 
 from layouts import esc, rgba
 
-NEW = ("checklist", "stat", "review", "compare", "problemfix", "thread")   # always drawn by this module
+NEW = ("checklist", "stat", "review", "compare", "problemfix", "thread", "sentence")   # always drawn by this module
 SERIF_Q = '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'
 
 
 def handles(layout: str, photo) -> bool:
     """These two keep their photo looks (words over a scene) when there is a photo, and use this module when there is none."""
-    return layout in NEW or (layout in ("offer", "native") and not photo)
+    import natives
+    return layout in NEW or layout in natives.LAYOUTS or (layout in ("offer", "native") and not photo)
 
 
 def _logo(brand, light: bool) -> str:
@@ -32,7 +33,8 @@ def _foot_row(c, light: bool) -> str:
     """Logo on the left, button and web address on the right."""
     cp, br = c["copy"], c["brand"]
     sub = f'<div class="ctasub t">{esc(cp["cta_sub"])}</div>' if cp.get("cta_sub") else ""
-    cta = f'<div class="ctawrap"><div class="cta t">{esc(cp["cta"])}</div>{sub}</div>' if cp.get("cta") else (f'<div class="ctawrap">{sub}</div>' if sub else "")
+    show = cp.get("cta") and cp.get("button") is not False          # static_design.button false: no button on this ad
+    cta = f'<div class="ctawrap"><div class="cta t">{esc(cp["cta"])}</div>{sub}</div>' if show else (f'<div class="ctawrap">{sub}</div>' if sub else "")
     foot = f'<div class="foot t dfoot">{esc(cp["footer"])}</div>' if cp.get("footer") else ""
     return f'<div class="dbot">{_logo(br, light)}{cta}</div>{foot}'
 
@@ -50,6 +52,22 @@ def _p(c, n):
     return round(n * c["s"])
 
 
+def is_dark(br: dict) -> bool:
+    """A dark brand: brand.design.mode says dark, or the brand background itself is dark."""
+    import brandkit
+    return br.get("mode") == "dark" or brandkit.lum(br["bg"]) < 0.2
+
+
+def _glows(c, color: str, strength: float = .22) -> str:
+    """Two soft glows in opposite corners, so a plain dark ground is not flat. Decorative: they carry no words."""
+    W, H = c["W"], c["H"]
+    r = round(W * 1.1)
+    return (f'<div style="position:absolute;z-index:0;right:{-round(r * .5)}px;top:{-round(r * .55)}px;width:{r}px;height:{r}px;border-radius:50%;'
+            f'background:radial-gradient(closest-side,{rgba(color, strength)},{rgba(color, 0)})"></div>'
+            f'<div style="position:absolute;z-index:0;left:{-round(r * .55)}px;top:{H - round(r * .45)}px;width:{r}px;height:{r}px;border-radius:50%;'
+            f'background:radial-gradient(closest-side,{rgba(color, strength * .7)},{rgba(color, 0)})"></div>')
+
+
 def _sub(tpl: Template, **kw) -> str:
     """Fill a CSS template. A whole number is a length in pixels."""
     return tpl.substitute({k: (f"{v}px" if isinstance(v, int) and not isinstance(v, bool) else v) for k, v in kw.items()})
@@ -61,6 +79,11 @@ BASE = Template("""
 .d .dtop{align-items:flex-start}
 .dbot{display:flex;align-items:center;justify-content:space-between;gap:$g;flex:none}
 .dbot .ctawrap{margin-left:auto;align-items:flex-end}
+.dbot .cta{white-space:nowrap}
+.dbot.stack .cta{white-space:normal}
+.dbot.stack{flex-direction:column;align-items:flex-start;gap:$g2}
+.dbot.stack .ctawrap{margin-left:0;align-items:flex-start}
+.dbot.stack .logo{max-width:100%!important}
 .dfoot{margin-top:$g2}
 .fld{position:absolute;left:0;right:0;bottom:0;z-index:0}
 .safe{z-index:2}
@@ -295,7 +318,11 @@ def native(c):
 
 # ------------------------------------------------------------------ offer (no photo)
 def offer(c):
+    """A light brand gets its brand color as the ground. A dark brand keeps its own dark ground: the headline in the brand's
+    headline color, the highlight color only on the starred words, and the brand color only in the glow, ticks and badge."""
     cp, br, s = c["copy"], c["brand"], c["s"]
+    dark = is_dark(br)
+    ground, fg = (br["bg"], br["ink"]) if dark else (br["primary"], "#ffffff")
     badge = cp.get("badge") or {}
     items = "".join(f'<li class="oi t"><span class="tick"></span><span>{esc(i)}</span></li>' for i in cp.get("items", []))
     disc = (f'<div class="odisc"><span class="b1 t">{esc(badge.get("top", ""))}</span><span class="b2 t">{esc(badge.get("big", ""))}</span>'
@@ -303,11 +330,13 @@ def offer(c):
     both = bool(items and disc)
     body = (f'<div class="grp d of"><div class="dtop">{_logo(br, True)}</div>'
             f'<div class="dmid"><h1 class="hl t" data-max="176">{esc(cp["headline"])}</h1>'
-            f'<div class="orow{" both" if both else ""}">' + (f'<ul class="olist">{items}</ul>' if items else "") + disc + '</div></div>'
+            + (f'<p class="osub t">{esc(cp["sub"])}</p>' if cp.get("sub") else "")
+            + f'<div class="orow{" both" if both else ""}">' + (f'<ul class="olist">{items}</ul>' if items else "") + disc + '</div></div>'
             + _foot_row({**c, "brand": {**br, "logo_url": None, "logo_light_url": None}}, True) + '</div>')
     d = _p(c, 540) if both else _p(c, 620)
     css = _base(c) + _sub(Template("""
-.of{color:#fff}.of .hl{color:#fff}.of .hl em{color:$accent}
+.of{color:$fg}.of .hl{color:$fg}.of .hl em{color:$accent}
+.of .osub{margin-top:$g2;font-weight:600;font-size:$it;line-height:1.25;color:$fg}
 .of .orow{display:flex;align-items:center;justify-content:space-between;gap:$g;margin-top:$g}
 .of .orow:not(.both){justify-content:center}
 .olist{list-style:none;display:flex;flex-direction:column;gap:$g2;flex:1}
@@ -315,23 +344,55 @@ def offer(c):
 .of .tick{flex:none;width:$tk;height:$tk;border-radius:50%;background:$accent;position:relative}
 .of .tick:after{content:"";position:absolute;left:32%;top:20%;width:30%;height:50%;border:solid $afg;border-width:0 $tw $tw 0;transform:rotate(45deg)}
 .odisc{flex:none;width:$d;height:$d;border-radius:50%;background:$accent;color:$afg;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
-  box-shadow:0 0 0 $ring rgba(255,255,255,.16)}
+  box-shadow:0 0 0 $ring $ringc}
 .odisc .b1,.odisc .b3{font-weight:800;font-size:$bs;letter-spacing:0;text-transform:none}
 .odisc .b2{font-weight:900;font-size:$bb;margin:$bm 0;letter-spacing:-.04em}
 .of .cta{box-shadow:none}
-"""), accent=br["accent"], afg=br["accent_fg"], g=_p(c, 40), g2=_p(c, 24), it=_p(c, 58), tk=_p(c, 58), tw=max(5, _p(c, 9)),
+.of .dbot .ctasub,.of .dfoot{color:$fg}
+"""), accent=br["accent"], afg=br["accent_fg"], fg=fg, ringc=rgba(fg, .16), g=_p(c, 40), g2=_p(c, 24), it=_p(c, 58), tk=_p(c, 58), tw=max(5, _p(c, 9)),
                 d=d, ring=_p(c, 22), bs=_p(c, 44), bb=round(d * (.34 if both else .3)), bm=_p(c, 10))
     W, H = c["W"], c["H"]
     rr = round(W * 0.8)
-    fields = (f'<div class="fld" style="top:0;background:{br["primary"]}"></div>'
-              f'<div style="position:absolute;z-index:0;left:{-round(rr * .45)}px;top:{-round(rr * .35)}px;width:{rr}px;height:{rr}px;border-radius:50%;background:{rgba("#ffffff", .06)}"></div>'
-              f'<div style="position:absolute;z-index:0;right:{-round(rr * .3)}px;bottom:{-round(rr * .5)}px;width:{rr}px;height:{rr}px;border-radius:50%;background:{rgba(br["accent"], .14)}"></div>')
-    return dict(body=body, css=css, fields=fields, bg="", base_bg=br["primary"], base_fg="#fff")
+    if dark:
+        fields = f'<div class="fld" style="top:0;background:{ground}"></div>' + _glows(c, br["primary"])
+    else:
+        fields = (f'<div class="fld" style="top:0;background:{ground}"></div>'
+                  f'<div style="position:absolute;z-index:0;left:{-round(rr * .45)}px;top:{-round(rr * .35)}px;width:{rr}px;height:{rr}px;border-radius:50%;background:{rgba("#ffffff", .06)}"></div>'
+                  f'<div style="position:absolute;z-index:0;right:{-round(rr * .3)}px;bottom:{-round(rr * .5)}px;width:{rr}px;height:{rr}px;border-radius:50%;background:{rgba(br["accent"], .14)}"></div>')
+    return dict(body=body, css=css, fields=fields, bg="", base_bg=ground, base_fg=fg)
+
+
+# ------------------------------------------------------------------ sentence (one plain sentence, nothing else)
+def sentence(c):
+    """One centred sentence on the brand's own ground. A second line, a button and the logo are each drawn only when asked for."""
+    cp, br = c["copy"], c["brand"]
+    dark = is_dark(br)
+    ground, fg = br["bg"], br["ink"]
+    sub = f'<p class="ssub t">{esc(cp["sub"])}</p>' if cp.get("sub") else ""
+    btn = f'<div class="cta t">{esc(cp["cta"])}</div>' if str(cp.get("button_text") or "").strip() and cp.get("cta") else ""
+    logo = _logo(br, dark) if cp.get("logo") is True else ""
+    body = (f'<div class="grp d sn"><div class="dtop">{logo}</div>'
+            f'<div class="dmid"><h1 class="hl t" data-max="{150 if c["TL"] else 118}">{esc(cp["headline"])}</h1>{sub}</div>'
+            f'<div class="dbot">{btn}</div></div>')
+    css = _base(c) + _sub(Template("""
+.sn{color:$fg;text-align:center}
+.sn .dtop,.sn .dmid,.sn .dbot{align-items:center;justify-content:center}
+.sn .dbot{min-height:1px}
+.sn .hl{color:$fg;font-weight:500;letter-spacing:-.012em;line-height:1.16;text-wrap:balance}
+.sn .hl em{font-weight:800;color:$em}
+.sn .ssub{margin-top:$g;font-weight:500;font-size:$sf;line-height:1.3;opacity:.86}
+.sn .cta{box-shadow:none}
+"""), fg=fg, em=br.get("em") or br["accent"], g=_p(c, 40), sf=_p(c, 44))
+    fields = f'<div class="fld" style="top:0;background:{ground}"></div>' + _glows(c, br["primary"], .26 if dark else .12)
+    return dict(body=body, css=css, fields=fields, bg="", base_bg=ground, base_fg=fg, band="filled")
 
 
 MAKERS = {"checklist": checklist, "stat": stat, "review": review, "compare": compare, "problemfix": problemfix, "thread": thread,
-          "native": native, "offer": offer}
+          "native": native, "offer": offer, "sentence": sentence}
 
 
 def make(layout: str, ctx: dict) -> dict:
+    import natives
+    if layout in natives.LAYOUTS:
+        return natives.make(layout, ctx)
     return MAKERS[layout](ctx)

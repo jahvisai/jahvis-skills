@@ -330,7 +330,7 @@ class TestFallbackMoneyAndCap(Tmp):
         self.assertEqual(engines.ledger_total(self.root)["usd"], 0.08)     # only the engine that made a picture is charged
 
     def test_every_engine_failing_stops_with_every_reason(self):
-        io = FakeIO(runs=[say("odd")], posts=[engines.HttpError(500, "")])
+        io = FakeIO(runs=[say("odd")], posts=[engines.HttpError(400, "")])      # a clear no: nothing was charged
         with self.assertRaises(engines.AllFailed) as cm:
             self.go(["codex", "gemini"], io, yes=True)
         self.assertIn("codex (failure)", str(cm.exception))
@@ -381,18 +381,95 @@ class TestRefusals(Tmp):
                 rules.check_person(c, {"type": "ai", "role": role}, True)
         rules.check_person(c, {"type": "ai", "role": "hiker"}, True)
 
+    def test_an_ai_person_is_refused_for_any_role_that_means_a_customer_reviewer_or_member(self):
+        c = self.client()
+        for role in ("happy customer", "Happy Customers", "a real client of ours", "five-star reviewer", "our members", "community member, smiling",
+                     "long-time subscriber", "satisfied buyer", "team member", "co-founder", "the CEO", "new student", "case study"):
+            with self.subTest(role=role), self.assertRaises(rules.Refuse) as e:
+                rules.check_person(c, {"type": "ai", "role": role}, True)
+            self.assertIn("REFUSED", str(e.exception))
+        for role in ("hiker", "woman in her 30s on a trail", "runner", "barista", "person at a desk", ""):      # a look, not a claim about who they are
+            with self.subTest(ok=role):
+                rules.check_person(c, {"type": "ai", "role": role}, True)
+        self.assertEqual(rules.fake_role("teamwork poster on a wall"), None)        # a whole word only, never a part of a longer word
+        self.assertEqual(rules.fake_role("remember the trail"), None)
+
+    def test_an_ai_person_tied_to_the_business_in_other_words_is_refused(self):
+        c = self.client()
+        for role in ("purchaser", "our patrons", "our workforce", "clientele", "a real fan", "one of your regulars", "my neighbour who uses it",
+                     "satisfied shopper", "loyal follower", "a paying guest", "long-time regular"):
+            with self.subTest(role=role), self.assertRaises(rules.Refuse):
+                rules.check_person(c, {"type": "ai", "role": role}, True)
+        with self.assertRaises(rules.Refuse):                                   # the business's own name ties the person to it
+            rules.check_person(c, {"type": "ai", "role": "a Trailmark hiker"}, True, adv={"name": "Trailmark"})
+        rules.check_person(c, {"type": "ai", "role": "a hiker on a ridge"}, True, adv={"name": "Trailmark"})
+        self.assertIn("not the rule", rules.fake_role.__doc__)                  # the code says plainly that a word check is a net
+
     def test_a_real_face_needs_a_written_ok_and_for_ai_scenes_the_ok_must_say_so(self):
         c = self.client()
         with self.assertRaises(rules.Refuse):
             rules.check_person(c, {"type": "real", "name": "Pat Nobody"}, False)
         with self.assertRaises(rules.Refuse):
             rules.check_person(c, {"type": "real"}, False)
+        rules.check_person(c, {"type": "real", "name": "Sam Example"}, False)       # listed in people
+        rules.check_person(c, {"type": "real", "name": "Sam Example"}, True)
+
+    def _rules(self, c, **switch):
+        lines = {"ai_people": "People made from their reference photos", "consent_required": "Written OK on file before any real person is shown"}
+        (c / "rules.md").write_text("## AI pictures\n\n" + "".join(f"- {lines[k]}: {'yes' if v else 'no'}\n" for k, v in switch.items()))
+
+    def _list(self, c, *people):
+        cj = json.loads((c / "client.json").read_text())
+        cj["people"] = list(people)
+        (c / "client.json").write_text(json.dumps(cj))
+
+    def test_a_written_ok_file_does_not_stand_in_for_the_people_list(self):
+        for required in (False, True):                                               # the hole was with the written OK rule switched on
+            with self.subTest(consent_required=required):
+                c = self.root / f"c{int(required)}"
+                shutil.copytree(TRAILMARK, c)
+                self._rules(c, consent_required=required)
+                (c / "brand/references/consent/lee-unlisted.md").write_text("Lee Unlisted agrees to photos and AI-made pictures of Lee in ads, signed 2026-12-19.\n")
+                for is_ai in (False, True):
+                    with self.assertRaises(rules.Refuse) as e:
+                        rules.check_person(c, {"type": "real", "name": "Lee Unlisted"}, is_ai)
+                    self.assertIn("not listed in people", str(e.exception))
+                    self.assertIn("does not stand in for the list", str(e.exception))
+                self._list(c, {"name": "Lee Unlisted", "role": "owner"})
+                rules.check_person(c, {"type": "real", "name": "Lee Unlisted"}, True)
+
+    def test_no_ai_pictures_of_people_is_checked_even_when_a_written_ok_is_on_file(self):
+        c = self.client()
+        self._rules(c, ai_people=False, consent_required=True)
+        with self.assertRaises(rules.Refuse) as e:                                   # Sam is listed and Sam's OK says AI: the rules.md switch still wins
+            rules.check_person(c, {"type": "real", "name": "Sam Example"}, True)
+        self.assertIn("switches off AI pictures of people", str(e.exception))
+        rules.check_person(c, {"type": "real", "name": "Sam Example"}, False)        # a real photo of Sam is still fine
+        self._rules(c, ai_people=False)
+        with self.assertRaises(rules.Refuse):
+            rules.check_person(c, {"type": "real", "name": "Sam Example"}, True)
+
+    def test_ai_ok_false_is_checked_even_when_a_written_ok_is_on_file(self):
+        c = self.client()
+        self._rules(c, consent_required=True)
+        self._list(c, {"name": "Sam Example", "role": "founder", "ai_ok": False})
+        with self.assertRaises(rules.Refuse) as e:
+            rules.check_person(c, {"type": "real", "name": "Sam Example"}, True)
+        self.assertIn("ai_ok false", str(e.exception))
         rules.check_person(c, {"type": "real", "name": "Sam Example"}, False)
-        rules.check_person(c, {"type": "real", "name": "Sam Example"}, True)        # the sample OK mentions AI
+
+    def test_with_the_written_ok_rule_on_the_ok_must_be_there_and_must_say_ai(self):
+        c = self.client()
+        self._rules(c, consent_required=True)
+        self._list(c, {"name": "Sam Example", "role": "founder"}, {"name": "Lee No-Ai", "role": "staff"}, {"name": "Kim No-Paper", "role": "staff"})
+        with self.assertRaises(rules.Refuse) as e:
+            rules.check_person(c, {"type": "real", "name": "Kim No-Paper"}, False)
+        self.assertIn("consent/kim-no-paper.md", str(e.exception))
         (c / "brand/references/consent/lee-no-ai.md").write_text("Lee agrees to photos of Lee in ads for one year, signed 2026-12-19.\n")
         rules.check_person(c, {"type": "real", "name": "Lee No-Ai"}, False)
-        with self.assertRaises(rules.Refuse):
+        with self.assertRaises(rules.Refuse) as e:
             rules.check_person(c, {"type": "real", "name": "Lee No-Ai"}, True)
+        self.assertIn("does not say they agree to AI-made pictures", str(e.exception))
 
     def test_results_customers_and_before_after_cannot_be_asked_of_the_picture_model(self):
         for scene in ("a happy customer holding the bottle", "before and after of a stained bottle", "a patient smiling after treatment",
@@ -403,12 +480,14 @@ class TestRefusals(Tmp):
 
     def test_the_product_needs_a_product_reference(self):
         pack = {"photos": [{"file": "a.jpg", "kind": "place"}, {"file": "b.jpg", "kind": "product"}]}
+        # only when the advertiser's rules.md says "Product only from a real photo of it: yes"
         with self.assertRaises(rules.Refuse):
-            rules.check_product({"needs_product": True, "refs": ["a.jpg"]}, pack)
+            rules.check_product({"needs_product": True, "refs": ["a.jpg"]}, pack, real_only=True)
         with self.assertRaises(rules.Refuse):
-            rules.check_product({"needs_product": True, "refs": []}, pack)
-        rules.check_product({"needs_product": True, "refs": ["b.jpg"]}, pack)
-        rules.check_product({"needs_product": False, "refs": []}, pack)
+            rules.check_product({"needs_product": True, "refs": []}, pack, real_only=True)
+        rules.check_product({"needs_product": True, "refs": ["b.jpg"]}, pack, real_only=True)
+        rules.check_product({"needs_product": False, "refs": []}, pack, real_only=True)
+        rules.check_product({"needs_product": True, "refs": []}, pack)          # the default: drawn from the scene text is allowed
 
     def test_stat_needs_a_source_and_a_link(self):
         for copy in ({"stat": "9 in 10"}, {"stat": "9 in 10", "source": "Someone"}, {"stat": "9", "source": "x", "source_url": "http://x"}):
@@ -670,6 +749,34 @@ class TestFlow(Tmp):
             for s in ("4x5", "1x1"):
                 self.assertEqual(ads.png_size(self.c / "creative" / i / f"{s}.png"), ads.SIZES[s])
 
+    def test_an_edit_checks_todays_rules_again_before_the_approved_picture_is_sent_out(self):
+        i, v = "hero-summit", "hero-summit-b"
+        self.cmd("generate", "--idea", i)
+        self.cmd("likeness", "--idea", i, "--attempt", "1", "--pass", "--na", "hands,face")
+        self.cmd("likeness", "--idea", i, "--attempt", "1", "--confirm", "Test Owner")
+        parent = self.c / "creative" / i / "concept.json"
+        was = json.loads(parent.read_text())
+        (self.c / "creative" / v).mkdir()
+
+        def variant(change):
+            c = dict(was, id=v, variant_of=i, edit={"keep": ["the bottle and its label"], "change": change})
+            (self.c / "creative" / v / "concept.json").write_text(json.dumps(c))
+
+        sent = len(self.io.run_log)
+        variant("add a happy customer holding the bottle")                 # the change asks for what a new picture may not show
+        self.assertEqual(self.cmd("generate", "--idea", v, "--edit"), 1)
+        self.assertIn("REFUSED", self.out)
+        variant("make the sky a little darker")
+        gone = json.loads(json.dumps(was))
+        gone["shot"]["person"] = {"type": "real", "name": "Someone No Longer Listed", "role": "founder"}
+        parent.write_text(json.dumps(gone))                                # the person in version 1 is not on the people list today
+        self.assertEqual(self.cmd("generate", "--idea", v, "--edit"), 1)
+        self.assertIn("not listed in people", self.out)
+        self.assertEqual(len(self.io.run_log), sent)                       # nothing was sent to a picture tool either time
+        parent.write_text(json.dumps(was))
+        self.assertEqual(self.cmd("generate", "--idea", v, "--edit"), 0, self.out)
+        self.assertGreater(len(self.io.run_log), sent)
+
     def test_words_on_the_product_fail_the_build(self):
         i = "hero-summit"
         self.cmd("generate", "--idea", i)
@@ -713,7 +820,7 @@ class TestFlow(Tmp):
         self.assertEqual(self.cmd("render", "--idea", "before-after"), 1)
         edit("founder", lambda d: d["shot"]["person"].__setitem__("name", "Pat Nobody"))
         self.assertEqual(self.cmd("render", "--idea", "founder"), 1)
-        self.assertIn("no written OK", self.out)
+        self.assertIn("not listed in people", self.out)
         edit("review-quote", lambda d: d["copy"].__setitem__("headline", "Best bottle ever made, a total life changer"))
         self.assertEqual(self.cmd("render", "--idea", "review-quote"), 1)
 

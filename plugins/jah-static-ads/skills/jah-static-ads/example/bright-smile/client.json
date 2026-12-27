@@ -64,5 +64,14 @@
       "q": "How long is the first visit?",
       "a": "Plan on about an hour."
     }
+  ],
+  "facts": [
+    "Same-week visits and same-week appointments",
+    "Clear price before we start: the price is told first, before the visit",
+    "Total price for new patients: $99",
+    "Full exam, X-rays and cleaning",
+    "Open when you can come: Saturdays and evenings",
+    "Time to answer your questions",
+    "Easy to reach by text: text us, we reply"
   ]
 }

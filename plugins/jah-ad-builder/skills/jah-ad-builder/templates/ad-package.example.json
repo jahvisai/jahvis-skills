@@ -1,12 +1,13 @@
 {
   "client_key": "bright-smile-dental",
   "created": "2026-12-19",
+  "approval": {"covers": "build, switched off", "by": "Dr. Lee", "date": "2026-12-19", "how": "said yes in the plan review"},
   "special_ad_categories": [],
   "placement": {"decision": "new_campaign", "reason": "No campaign for this goal exists yet. The 3 old campaigns are paused and had a different goal."},
-  "economics": {"target_cost_per_result": 45},
-  "ids": {"page_id": "100000000000001", "pixel_id": "200000000000002"},
+  "economics": {"target_cost_per_result": 45, "weekly_loss_limit": 700},
+  "ids": {"ad_account_id": "act_300000000000003", "page_id": "100000000000001", "pixel_id": "200000000000002"},
   "campaign": {"name": "Whitening | Leads | 2026-12", "objective": "OUTCOME_LEADS", "existing_id": null},
-  "ad_set": {"name": "Broad US | Lead | 2026-12", "optimization_goal": "OFFSITE_CONVERSIONS", "billing_event": "IMPRESSIONS", "custom_event_type": "LEAD", "daily_budget_cents": 10000, "countries": ["US"], "advantage_audience": true},
+  "ad_set": {"name": "Broad US | Lead | 2026-12", "optimization_goal": "OFFSITE_CONVERSIONS", "billing_event": "IMPRESSIONS", "custom_event_type": "LEAD", "daily_budget_cents": 10000, "countries": ["US"], "start_time": "2026-12-22T09:00:00-05:00", "advantage_audience": true},
   "ads": [
     {"name": "i01 | static | v1", "idea": "i01",
      "files": {"1x1": "creative/i01/1x1.png", "4x5": "creative/i01/4x5.png", "9x16": "creative/i01/9x16.png"},

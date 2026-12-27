@@ -4,7 +4,7 @@
   "lines": [
     {"kind": "tool", "text": "Bash(jah-meta check)"},
     {"kind": "ok", "text": "OK  Meta ads CLI: meta, version 1.3.1"},
-    {"kind": "ok", "text": "OK  default account: act_1234567890  Bright Smile Dental"},
+    {"kind": "ok", "text": "OK  Ad accounts this key can reach: 1 (act_1234567890 Bright Smile Dental)"},
     {"kind": "tool", "text": "Bash(jah-meta campaign list)"},
     {"kind": "text", "text": "2 campaigns: Spring Special (ACTIVE, $20.00 a day) and Retargeting (PAUSED)."},
     {"kind": "tool", "text": "Bash(jah-meta campaign create --name Test --objective OUTCOME_LEADS --daily-budget 2000 --execution-options validate_only)"},

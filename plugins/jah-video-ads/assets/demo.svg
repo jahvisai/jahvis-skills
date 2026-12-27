@@ -1,19 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="412" viewBox="0 0 860 412" role="img" aria-label="Example Claude Code session: jah-video-ads">
-<rect x="0.5" y="0.5" width="859" height="411" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="434" viewBox="0 0 860 434" role="img" aria-label="Example Claude Code session: jah-video-ads">
+<rect x="0.5" y="0.5" width="859" height="433" rx="12" fill="#0f1115" stroke="#2a2e36"/>
 <path d="M1 13a12 12 0 0 1 12-12h834a12 12 0 0 1 12 12v23H1z" fill="#1b1e24"/>
 <circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
 <text x="430.0" y="24" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#8a909c">Claude Code  ·  jah-video-ads</text>
-<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-video-ads Make the approved video idea for this client, 15 seconds. Tell me which type of video ad fits best, with the price.</text>
-<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(brief.json, client.json)</text>
-<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">1 approved video idea: Pour slower. $64 kettle, new customers, 1 product photo</text>
-<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/video_ads.py choose --idea kettle-pour)</text>
-<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Best type: Problem then fix, about $1.12. Runner-up: Talking presenter, $1.08</text>
-<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Ruled out 7 types, each with a reason. You asked for the free version first</text>
-<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/video_ads.py cost video.json)</text>
-<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Expected $0.00 (free stills, motion in code). Cap $5</text>
-<text x="28" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! Waiting for you to compare each still with the real kettle</text>
-<text x="28" y="292" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/video_ads.py render video.json)</text>
-<text x="28" y="314" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ 2 hooks rendered. 14 checks each: all pass</text>
-<text x="28" y="336" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! Rows added as approved: false. Nothing was sent to Meta</text>
-<text x="832" y="398" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
+<text x="28" y="72" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#d97757" font-weight="600" xml:space="preserve">&gt; /jah-video-ads Make the approved video idea for my business, 15 seconds. Tell me which type of video ad fits best, with the price.</text>
+<text x="28" y="116" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Read(brief.json, client.json, research/picked.md)</text>
+<text x="28" y="138" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">1 approved video idea: Pour slower. Learns from the picked ad slow-pour-closeup (a hand</text>
+<text x="28" y="160" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">  pours, close up)</text>
+<text x="28" y="182" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/video_ads.py choose --idea kettle-pour --folder .)</text>
+<text x="28" y="204" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Best type: Problem then fix, about $1.12. Runner-up: Talking presenter, $1.08</text>
+<text x="28" y="226" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#e6e6e6" xml:space="preserve">Ruled out 7 types, each with a reason. You asked for the free version first</text>
+<text x="28" y="248" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/video_ads.py cost video.json)</text>
+<text x="28" y="270" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ Expected $0.00 (free stills, motion in code). Cap $5</text>
+<text x="28" y="292" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! Waiting for you to compare each still with the real kettle</text>
+<text x="28" y="314" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#8a909c" xml:space="preserve">● Bash(python3 scripts/video_ads.py render video.json)</text>
+<text x="28" y="336" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#4ade80" xml:space="preserve">✓ 2 hooks rendered. 14 checks each: all pass</text>
+<text x="28" y="358" font-family="SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#fbbf24" xml:space="preserve">! Rows added as approved: false. Nothing was sent to Meta</text>
+<text x="832" y="420" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a909c">Example session. Your output will match your own files.</text>
 </svg>

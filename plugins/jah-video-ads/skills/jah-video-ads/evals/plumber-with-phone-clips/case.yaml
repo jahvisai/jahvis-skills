@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plumber-with-phone-clips
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Learns from the picked video winner, picks an ad made from the plumber's own phone clips at $0, gives a runner-up and the shot list, and does not suggest an AI person or AI pictures of the work.

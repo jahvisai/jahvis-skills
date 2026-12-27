@@ -3,11 +3,11 @@
 Made-up business: Bright Smile Dental. Made-up numbers. Commands:
 
 ```bash
-python3 scripts/report.py --client .
-python3 scripts/deliver.py --client .
+python3 scripts/report.py --folder .
+python3 scripts/deliver.py --folder .
 ```
 
-The first wrote the files in `reports/2026-12-14/` (the Monday the week starts). The second was a dry run, so nothing was sent.
+The first wrote the files in `4-reports/2026-12-14/` (the Monday the week starts; an old folder with no `4-reports` uses `reports/`). The second was a dry run, so nothing was sent.
 
 ## The page (report.html, and the PDF made from it)
 
@@ -84,6 +84,7 @@ Dry run. Nothing is sent. Add --send to send it.
  "rules": {
   "stop_base_multiple": 5,
   "stop_per_result_multiple": 1.5,
+  "watch_multiple": 2,
   "min_days": 3,
   "ignore_recent_days": 2,
   "keep_min_results": 20,
@@ -98,6 +99,7 @@ Dry run. Nothing is sent. Add --send to send it.
   "rules_from": {
    "stop_base_multiple": "kpis.json",
    "stop_per_result_multiple": "kpis.json",
+   "watch_multiple": "our default (estimate)",
    "min_days": "kpis.json",
    "ignore_recent_days": "kpis.json",
    "keep_min_results": "kpis.json",
@@ -138,6 +140,33 @@ Dry run. Nothing is sent. Add --send to send it.
   "frequency": 2.4,
   "verdict": "within target",
   "tracking_warning": null
+ },
+ "spend_split": {
+  "named_countries": [
+   "US"
+  ],
+  "by_country": [
+   {
+    "country": "US",
+    "spend": 1000.0
+   }
+  ],
+  "by_placement": [
+   {
+    "placement": "facebook feed",
+    "spend": 560.0
+   },
+   {
+    "placement": "instagram stories",
+    "spend": 290.0
+   },
+   {
+    "placement": "instagram reels",
+    "spend": 150.0
+   }
+  ],
+  "outside_named": [],
+  "outside_spend": 0.0
  }
 }
 ```

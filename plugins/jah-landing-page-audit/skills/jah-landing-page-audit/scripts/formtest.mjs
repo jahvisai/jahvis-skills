@@ -3,21 +3,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launch, args, readJson, today, sleep, pool, PIXEL_SPY, Usage } from './browser.mjs';
+import { launch, args, readJson, readFacts, today, sleep, pool, PIXEL_SPY, Usage } from './browser.mjs';
 import { formHtml, readLogo } from './report.mjs';
 
 const HELP = `Test a lead form.
 
   formtest.mjs paths  --url ADDRESS [--out FOLDER] [--max-walks 100]
       lists every way through the form, with the answers that change the questions. Sends nothing.
-  formtest.mjs test   --url ADDRESS --client FOLDER [--plan form-test.json] [--out FOLDER]
+  formtest.mjs test   --url ADDRESS --folder FOLDER [--plan form-test.json] [--out FOLDER]
       dry run: tests the form with a pretend save. Nothing leaves the browser.
       add --send --yes-from "NAME" --delete-by "NAME" to send marked test leads for real
       [--max-leads 10] [--log-url http://localhost:PORT/__log]
   formtest.mjs record --out FOLDER [--rows EXPORT.csv|.json] [--notice "what arrived, where, when"] [--phone "which phone, what you saw"]
       adds what you saw after a real send, and writes test-results.md and report.html again
 
-The page's site must be listed in client.json: "owned_pages": ["https://offer.example.com"]. localhost is always allowed.
+The page's site must be listed in advertiser.json (or an old client.json): "owned_pages": ["https://offer.example.com"]. localhost is always allowed.
 form-test.json (optional): {"routes": [{"answers": {"field name": "answer"}, "goes_to": "/thank-you"}]}
 Exit 0 = every check passed. 1 = something failed. 3 = nothing failed, but some checks were not tested. 2 = wrong use or refused.`;
 
@@ -252,8 +252,8 @@ async function readLog(url) {
 // ---------- the test ----------
 async function test(a) {
   if (!a.url || !/^https?:\/\//i.test(a.url)) throw new Usage('--url is needed, and it starts with https:// or http://');
-  const client = a.client ? readJson(path.join(a.client, 'client.json')) : null;
-  const refuse = (u) => new Usage(`REFUSED: ${new URL(u).origin} is not listed in client.json under "owned_pages". Only test a page the person owns. If it is theirs, and they say yes, add it: "owned_pages": ["${new URL(u).origin}"]`);
+  const client = a.client ? readFacts(a.client) : null;
+  const refuse = (u) => new Usage(`REFUSED: ${new URL(u).origin} is not listed in advertiser.json (or client.json) under "owned_pages". Only test a page the person owns. If it is theirs, and they say yes, add it: "owned_pages": ["${new URL(u).origin}"]`);
   if (!isOwned(a.url, client)) throw refuse(a.url);
   if (a.send && (!a['yes-from'] || !a['delete-by'])) throw new Usage('--send needs --yes-from "who said yes" and --delete-by "who deletes the test leads"');
   if (a['log-url']) await readLog(a['log-url']).catch((e) => { throw e instanceof Usage ? e : new Usage('--log-url did not answer'); });

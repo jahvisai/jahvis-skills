@@ -1,19 +1,20 @@
 {
-  "client_key": "your-client",
+  "key": "your-business",
+  "client_key": "your-business",
   "built": "YYYY-MM-DD",
   "offer_score": {
     "parts": {
       "clear_result": {"score": 1, "why": "One line from the facts on file."},
       "proof": {"score": 1, "why": "One line."},
       "low_risk": {"score": 1, "why": "One line."},
-      "reason_to_act_now": {"score": 1, "why": "One line."}
+      "reason_to_act_now": {"score": 1, "why": "One line. With no true reason on file, say so."}
     },
     "weakest": "reason_to_act_now",
     "total": 4,
     "fixes": [
-      {"fix": "First way to fix the weakest part.", "needs_from_client": "what we need, or leave out"},
-      {"fix": "Second way.", "needs_from_client": ""},
-      {"fix": "Third way.", "needs_from_client": ""}
+      {"fix": "First way to fix the weakest part.", "needs_from_advertiser": "what is needed, or leave out"},
+      {"fix": "Second way.", "needs_from_advertiser": ""},
+      {"fix": "Third way.", "needs_from_advertiser": ""}
     ]
   },
   "ideas": [
@@ -22,18 +23,26 @@
       "name": "Short name",
       "status": "proposed",
       "format": "static",
+      "route_hint": "photoshoot",
       "hook": "The first line the buyer sees or hears.",
       "main_point": "One point.",
-      "learns_from": {"competitor": "Name from research.md", "ad_archive_id": "ID from research.md", "link": "ad library link"},
+      "learns_from": {"pick": "pick-1"},
+      "structure": {
+        "shape": "square photo",
+        "hook_position": "top third, large type",
+        "subject_position": "the person on the right half",
+        "text_share": "about a quarter of the frame",
+        "background": "a plain, bright room"
+      },
       "rule": "One rule this ad must pass before it runs.",
       "rule_source": "ours",
       "proof_used": [],
       "copy": {
-        "primary_texts": ["one", "two", "three"],
-        "headlines": ["27 characters or fewer", "second", "third"],
+        "primary_texts": ["one, in the advertiser's own voice, about as long as the picked winners", "two", "three"],
+        "headlines": ["about 27 characters or fewer", "second", "third"],
         "descriptions": ["one", "two"],
-        "cta": "Book Now",
-        "on_image_line": "12 words or fewer"
+        "cta": "Learn More",
+        "on_image_line": "about 12 words or fewer"
       }
     }
   ]

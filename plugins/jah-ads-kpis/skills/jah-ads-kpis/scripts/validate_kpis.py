@@ -23,7 +23,10 @@ RULE_KEYS = ("stop_base_multiple", "stop_per_result_multiple", "min_days", "igno
              "scale_min_results", "scale_window_days", "scale_step_pct", "scale_every_days",
              "fatigue_frequency", "fatigue_ctr_drop_pct", "fatigue_cost_rise_pct")
 OLD_RULE_KEYS = ("min_results", "min_results_to_scale", "stop_spend_multiple")  # the stop rule before 2026-12-20. A file with one is refused
-OPTIONAL_KEYS = ("break_even_roas", "qualified_rate", "target_cost_per_qualified_lead", "max_cost_per_qualified_lead")
+OPTIONAL_KEYS = ("break_even_roas", "qualified_rate", "target_cost_per_qualified_lead", "max_cost_per_qualified_lead",
+                 "value_per_customer", "price_per_month", "months_kept", "advertiser_max_cost_per_result", "close_rate")
+OPTIONAL_RULE_KEYS = ("watch_multiple",)  # newer rules: checked when present, an older file without them still passes
+BUSINESS_KINDS = ("lead", "direct", "membership")  # lead: close rate used; direct and membership: the result is the sale
 MAX_AGE_MONTHS = 18
 URL_RE = re.compile(r"^https?://[^\s]+\.[^\s]+$")
 
@@ -114,6 +117,11 @@ def validate(k: dict, today: date) -> tuple[list[str], list[str]]:
         for key in RULE_KEYS:
             if not is_num(rules.get(key)) or rules.get(key) <= 0:
                 errs.append(f"rules.{key} must be a number above 0")
+        for key in OPTIONAL_RULE_KEYS:
+            if key in rules and (not is_num(rules[key]) or rules[key] <= 0):
+                errs.append(f"rules.{key} must be a number above 0")
+        if is_num(rules.get("watch_multiple")) and is_num(rules.get("stop_base_multiple")) and rules["watch_multiple"] >= rules["stop_base_multiple"]:
+            warns.append("rules.watch_multiple is at or above stop_base_multiple, so the watch line never shows before the stop line")
         if is_num(rules.get("scale_min_results")) and is_num(rules.get("keep_min_results")) and rules["scale_min_results"] < rules["keep_min_results"]:
             errs.append("rules.scale_min_results is lower than keep_min_results. Scaling needs more proof than keeping")
         if is_num(rules.get("scale_every_days")) and rules["scale_every_days"] < 7:
@@ -127,10 +135,19 @@ def validate(k: dict, today: date) -> tuple[list[str], list[str]]:
     for key in OPTIONAL_KEYS:
         if k.get(key) is not None and (not is_num(k[key]) or k[key] <= 0):
             errs.append(f"{key} must be a number above 0, or null")
+    kind = k.get("business_kind")
+    if kind is not None and kind not in BUSINESS_KINDS:
+        errs.append(f"business_kind must be one of {', '.join(BUSINESS_KINDS)}")
+    if kind == "lead" and k.get("goal_event") in ("lead", "call") and not is_num(k.get("close_rate")):
+        errs.append("a lead business needs close_rate: how many of 100 leads become customers")
+    if k.get("estimate") is True:
+        warns.append("these targets use an ESTIMATE (a 1 month floor for months kept). Fill the real number and build again")
+    if k.get("max_cost_source") not in (None, "math", "advertiser"):
+        errs.append("max_cost_source must be math or advertiser")
     bms = k.get("benchmarks")
     if isinstance(bms, list):
         if not bms:
-            warns.append("benchmarks is empty: the targets rest on the client's money only, with no outside check")
+            warns.append("benchmarks is empty: the targets rest on the business's own money only, with no outside check")
         for b in bms:
             e, w = check_benchmark(b, today)
             errs += e

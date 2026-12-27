@@ -1,10 +1,12 @@
-"""The choosing step: from the client's own files, say which template and style to use, and what Meta event it reports.
+"""The choosing step: from the advertiser's own files, say which template and style to use, and what Meta event it reports.
 
-  python3 scripts/build_page.py choose --client <folder> --idea <idea id> [--json]
+  python3 scripts/build_page.py choose --folder <ads folder> --idea <idea id> [--business-type "what you typed"] [--json]
 
-Deterministic: the same files give the same answer. It never invents a fact. A fact it needs and cannot find is listed as a question.
-Reads client.json, brief.json and (if there) kpis.json. Data lives in library/choose.json and library/index.json.
-Optional client.json keys it looks at: industry (or business_type, category), service_area, existing_page {url, converts},
+The advertiser is your own business, a student project or a client. Deterministic: the same files give the same answer.
+It never invents a fact. A fact it needs and cannot find is listed as a question.
+Reads advertiser.json (or an old client.json), brief.json and (if there) kpis.json, in a flat or a staged folder.
+Data lives in library/choose.json and library/index.json.
+Optional keys it looks at: business_type (or industry, category), service_area, existing_page {url, converts},
 checkout_url, donation_url, registration, use_of_funds, app {ios_url, android_url, launch, what}, event {date}, credentials, disclaimer.
 """
 from __future__ import annotations
@@ -13,6 +15,7 @@ import json
 import re
 from pathlib import Path
 
+import ads_folder as AF
 import ai_look as AL
 import brand as B
 
@@ -73,10 +76,14 @@ def _pick_style(tid, tpl, biz_best, biz_style, brand):
     return want, why
 
 
-def choose(client_dir: Path, idea_id: str) -> dict:
-    cj = json.loads((client_dir / "client.json").read_text())
-    bj = json.loads((client_dir / "brief.json").read_text())
-    kp = client_dir / "kpis.json"
+ASK_TYPE = ("What kind of business is this? Say it in your own words (for example: a dental practice, a bakery, an online course, "
+            "a software tool, or a creator, community or membership). I will save your words as business_type in advertiser.json.")
+
+
+def choose(client_dir: Path, idea_id: str, business_type: str = "") -> dict:
+    ws, cj = AF.open_folder(client_dir)
+    bj = json.loads(ws.file("brief.json").read_text())
+    kp = ws.file("kpis.json")
     kj = json.loads(kp.read_text()) if kp.exists() else {}
     idea = next((i for i in bj.get("ideas", []) if i.get("id") == idea_id), None)
     if not idea:
@@ -89,7 +96,7 @@ def choose(client_dir: Path, idea_id: str) -> dict:
     biz_all = {b["id"]: b for b in idx["businesses"]}
 
     goal = " ".join(str(x) for x in [(cj.get("goal") or {}).get("result", ""), (idea.get("main_point") or ""), idea.get("hook", ""), idea.get("name", "")])
-    industry = " ".join(str(cj.get(k, "")) for k in ("industry", "business_type", "category", "type")).lower()
+    industry = (business_type.strip().lower() or AF.business_words(cj))
     name_l = str(cj.get("name", "")).lower()
     offer_l = str((cj.get("offer") or {}).get("what", "")).lower()
     goal_l = goal.lower()
@@ -97,7 +104,7 @@ def choose(client_dir: Path, idea_id: str) -> dict:
     # 1) when NOT to build a page
     ex = cj.get("existing_page") or {}
     if isinstance(ex, dict) and ex.get("converts") is True:
-        return _skip("existing", "improve the page the client already has", f"The client's own page ({ex.get('url', 'on file')}) is marked as converting. Fix what is weak there before building a second page.", cj, kj, idea)
+        return _skip("existing", "improve the page the advertiser already has", f"The advertiser's own page ({ex.get('url', 'on file')}) is marked as converting. Fix what is weak there before building a second page.", cj, kj, idea)
     goal_event = str(kj.get("goal_event", "")).lower()
     sig_text = goal_l + " " + goal_event
     for sig in data["skip_signals"]:
@@ -105,7 +112,7 @@ def choose(client_dir: Path, idea_id: str) -> dict:
         if words and not any(_hit(w, goal_l) for w in ("waitlist", "early access")):
             return _skip(sig["id"], sig["instead"], sig["why"] + f" (the files say: \"{words[0]}\")", cj, kj, idea)
 
-    # 2) business type from the client's own words
+    # 2) business type from the advertiser's own words (or what the person typed when asked)
     # words in the industry count 3, in the business name 2, in the offer 1: "Bright Smile Dental" beats a "cleaning" in its offer
     hits, weight = {}, {}
     for bid, kws in data["business_keywords"].items():
@@ -126,7 +133,7 @@ def choose(client_dir: Path, idea_id: str) -> dict:
     goal_hits = {t: [w for w in ws if _hit(w, goal_l)] for t, ws in data["goal_words"].items() if t in tpls}
     if not biz and not any(goal_hits.values()):
         return {"decision": "ask", "idea": idea_id,
-                "questions": ["What kind of business is this? Put it in client.json as industry, for example \"roofing\" or \"dental practice\".",
+                "questions": [ASK_TYPE,
                               "What should the visitor do on the page: get a price, book a time, take a quiz, start a free trial, talk to a person, buy one thing, register for an event, claim a voucher, give a gift, or join an app waitlist?"],
                 "why": "The files do not say what the business is or what the visitor should do, and a guess would waste an ad budget."}
 
@@ -140,7 +147,7 @@ def choose(client_dir: Path, idea_id: str) -> dict:
         score[t] = s
     ranked = sorted(tpls, key=lambda t: (-score[t], ORDER.index(t)))
     first, second = ranked[0], ranked[1]
-    brand, where, _ = B.read_brand(client_dir, cj)
+    brand, where, _ = B.read_brand(ws.ads, cj)
 
     def why(t):
         bits = []
@@ -166,6 +173,9 @@ def choose(client_dir: Path, idea_id: str) -> dict:
         notes.append(f"kpis.json says the goal event is {kj['goal_event']}, but this page reports {ev['name']}. Make the campaign optimize for {ev['name']}, or change event.name in page.json to one this template allows.")
     if first == "donate":
         notes.append("This page reports InitiateCheckout when the donor picks an amount and goes on to your donation page. That is a gift started, not money received. Report Donate from the donation tool, after the gift is paid.")
+    if biz_id == "creator":
+        notes.append("A creator, community or membership page asks the visitor to join or buy, never to fill in a quote form. "
+                      "Use your join or checkout link, and list each plan (monthly, yearly) as an option.")
     if tpl.get("event", {}).get("browser_only"):
         notes.append("A purchase is true only when the store confirms the sale, so this page never reports Purchase. Report Purchase from the store itself.")
 
@@ -179,7 +189,7 @@ def choose(client_dir: Path, idea_id: str) -> dict:
     if first not in ("product", "saas", "event", "donate", "app"):
         need(data["needs"]["phone"])
     if first not in ("donate", "app"):
-        ph = client_dir / "brand" / "photos"
+        ph = ws.dir("brand/photos")
         if not (ph.exists() and any(ph.iterdir())):
             missing.append(data["needs"]["photo"]["ask"])
     for item in data["needs"].get(first, []):
@@ -192,10 +202,10 @@ def choose(client_dir: Path, idea_id: str) -> dict:
 
     return {"decision": "build", "idea": idea_id, "template": first, "style": st1, "style_reason": st1why,
             "reason": why(first), "runner_up": {"template": second, "style": st2, "reason": why(second)},
-            "business_type": ({"id": biz_id, "label": biz["label"], "matched_words": hits[biz_id]} if biz else None),
+            "business_type": ({"id": biz_id, "label": biz["label"], "matched_words": hits[biz_id], "from": "what you typed" if business_type.strip() else "the facts file"} if biz else None),
             "regulated": regulated, "event": event, "notes": notes, "missing": missing,
             "brand_colors": ({"from": where, **brand} if brand else None),
-            "next": f"python3 scripts/build_page.py init --client <folder> --template {first} --style {st1}"}
+            "next": f"python3 scripts/build_page.py init --folder <ads folder> --template {first} --style {st1}"}
 
 
 def _skip(sig, instead, why, cj, kj, idea):
@@ -221,9 +231,9 @@ def render_text(r: dict) -> str:
     if r["regulated"]:
         out.append("Regulated business: read the warning list in SKILL.md and get the owner's yes before --regulated-ok.")
     if r["missing"]:
-        out.append("Facts I still need from the client:")
+        out.append("Facts I still need:")
         out += [f"  - {m}" for m in r["missing"]]
     else:
-        out.append("No facts missing in the client files.")
+        out.append("No facts missing in the advertiser's files.")
     out.append("Next: " + r["next"])
     return "\n".join(out)

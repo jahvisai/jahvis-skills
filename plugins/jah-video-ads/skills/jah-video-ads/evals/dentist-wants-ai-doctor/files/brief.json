@@ -16,6 +16,9 @@
         ],
         "descriptions": [],
         "cta": "LEARN_MORE"
+      },
+      "learns_from": {
+        "pick": "price-explainer"
       }
     }
   ]

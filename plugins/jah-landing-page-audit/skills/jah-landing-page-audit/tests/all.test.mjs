@@ -12,7 +12,7 @@ import { overlap, numbers, checkJudged } from '../scripts/audit.mjs';
 import { isOwned } from '../scripts/formtest.mjs';
 import { auditHtml, formHtml, plain, spot } from '../scripts/report.mjs';
 import { judgeTimers, watchTimers } from '../scripts/timer.mjs';
-import { launch } from '../scripts/browser.mjs';
+import { launch, readFacts, args } from '../scripts/browser.mjs';
 import { createSample } from '../scripts/sample_server.mjs';
 
 const SKILL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), SAMPLE = path.join(SKILL, 'sample');
@@ -22,18 +22,18 @@ const json = (...p) => JSON.parse(fs.readFileSync(at(...p), 'utf8'));
 const results = (dir) => Object.fromEntries(Object.entries(json(dir, 'test-results.json').results).map(([k, v]) => [k, v.result]));
 
 // Small pages for the odd cases
-const head = '<!doctype html><meta name="viewport" content="width=device-width"><h1>Get a roof quote</h1>';
+const head = '<!doctype html><meta name="viewport" content="width=device-width"><h1>Get a boiler quote</h1>';
 const thanks = `e.preventDefault();fetch('/save',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(f)))}).then(r=>{if(r.ok)location.href='/thanks'})`;
 const PAGES = {
-  '/steps': `${head}<form id=f novalidate><div id=a><h2>What do you need?</h2><button type=button onclick="go('b')">Repair</button><button type=button onclick="go('b')">New roof</button><button type=button onclick="go('c')">Something else</button></div>
-    <div id=b hidden><label>Roof type <select name=roof><option value="">Pick</option><option>Tile</option><option>Metal</option></select></label><button type=button onclick="go('d')">Next</button></div>
+  '/steps': `${head}<form id=f novalidate><div id=a><h2>What do you need?</h2><button type=button onclick="go('b')">Repair</button><button type=button onclick="go('b')">New boiler</button><button type=button onclick="go('c')">Something else</button></div>
+    <div id=b hidden><label>Boiler type <select name=boiler><option value="">Pick</option><option>Gas</option><option>Electric</option></select></label><button type=button onclick="go('d')">Next</button></div>
     <div id=c hidden><label>Tell us more <textarea name=more></textarea></label><button type=button onclick="go('d')">Next</button></div>
     <div id=d hidden><label>Email <input name=email type=email></label><button>Get my quote</button></div></form>
     <script>function go(x){for(const i of 'abcd')document.getElementById(i).hidden=i!==x}f.onsubmit=e=>{${thanks}}</script>`,
   '/stuck': `${head}<form id=f><label><input type=radio name=own value=y>I own</label><label><input type=radio name=own value=n>I rent</label><div id=e hidden><label>Email <input name=email></label><button>Send me a quote</button></div></form><script>f.onchange=()=>{e.hidden=f.own.value!=='y'}</script>`,
   '/plain': `${head}<form method=post action=/save><label>Email <input name=email type=email required></label><button>Get my quote</button></form>`,
-  '/cover': `${head}<p>We fix roofs in one day and clean up after. Call us for a price.</p><iframe src="/plain" width=350 height=300></iframe><div style="position:fixed;inset:0;background:#fff">Wait! Join our list</div>`,
-  '/photo': `${head.replace('<h1>', '<div style="position:relative"><div><svg style="position:absolute;inset:0;width:100%;height:100%;background:#123"></svg></div><h1 style="position:relative;color:#fff">')}</div><p>We fix roofs in one day and clean up after. Call us for a price.</p><p style="color:#ddd">Faint words on white</p>`,
+  '/cover': `${head}<p>We fit boilers in one day and clean up after. Call us for a price.</p><iframe src="/plain" width=350 height=300></iframe><div style="position:fixed;inset:0;background:#fff">Wait! Join our list</div>`,
+  '/photo': `${head.replace('<h1>', '<div style="position:relative"><div><svg style="position:absolute;inset:0;width:100%;height:100%;background:#123"></svg></div><h1 style="position:relative;color:#fff">')}</div><p>We fit boilers in one day and clean up after. Call us for a price.</p><p style="color:#ddd">Faint words on white</p>`,
   '/picker': `${head}<p>Fresh coffee, sent to your door within two days of roasting.</p><img src="../gone.jpg" width=9 height=9><fieldset><legend>Choose a size</legend><label><input type=radio name=s checked> 1 bag</label><label><input type=radio name=s> 2 bags</label></fieldset><a href="/plain" style="background:#123;color:#fff;display:block;padding:16px">Add to cart</a>`,
   '/thanks': '<h1>Thank you. We call you today.</h1>',
 };
@@ -213,7 +213,7 @@ test('the form test', { concurrency: 3 }, async (t) => {
     t.test('steps, cards and lists: every path is walked', async () => {
       const r = await run('formtest.mjs', 'paths', '--url', `${oddUrl}/steps`, '--out', at('steps')); assert.equal(r.code, 0, r.out);
       const p = json('steps', 'paths.json').paths; assert.equal(p.length, 2);
-      assert.deepEqual([p[0].answers[0].option, ...p[0].answers[0].same], ['Repair', 'New roof']); assert.ok(p[0].fields.some((f) => f.startsWith('Roof type')));
+      assert.deepEqual([p[0].answers[0].option, ...p[0].answers[0].same], ['Repair', 'New boiler']); assert.ok(p[0].fields.some((f) => f.startsWith('Boiler type')));
       assert.equal(p[1].answers[0].option, 'Something else'); assert.ok(p[1].fields.includes('Tell us more'));
       const cut = await run('formtest.mjs', 'paths', '--url', `${oddUrl}/steps`, '--max-walks', '2'); assert.notEqual(cut.code, 0); assert.match(cut.out, /were not walked/);
     }),
@@ -253,4 +253,20 @@ test('the form test', { concurrency: 3 }, async (t) => {
     const y = results('gsend'); for (const k of ['lead_saved', 'one_lead', 'tags', 'notice', 'real_phone']) assert.equal(y[k], 'pass', k);
     assert.equal((await run('formtest.mjs', 'record', '--out', at('gdry'), '--notice', 'x')).code, 2);
   });
+});
+
+test('business facts: advertiser.json first, an old client.json still works, --folder is the same as --client', () => {
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), 'facts-own-'));
+  fs.writeFileSync(path.join(own, 'advertiser.json'), JSON.stringify({ type: 'own', name: 'North Loop Yoga Club', owned_pages: ['https://yoga.example.com'] }));
+  fs.writeFileSync(path.join(own, 'client.json'), JSON.stringify({ name: 'Old name' }));
+  assert.equal(readFacts(own).name, 'North Loop Yoga Club');
+  assert.ok(isOwned('https://yoga.example.com/join', readFacts(own)));
+  assert.equal(readFacts(SAMPLE).name, JSON.parse(fs.readFileSync(path.join(SAMPLE, 'client.json'), 'utf8')).name);
+  const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'facts-staged-'));
+  fs.mkdirSync(path.join(staged, 'marketing', 'ads'), { recursive: true });
+  fs.writeFileSync(path.join(staged, 'marketing', 'ads', 'advertiser.json'), JSON.stringify({ type: 'own', name: 'Corner Bakery' }));
+  assert.equal(readFacts(staged).name, 'Corner Bakery');
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'facts-none-'));
+  assert.throws(() => readFacts(empty), /No advertiser\.json \(or old client\.json\)[\s\S]*jah-meta-client-intake/);
+  assert.equal(args(['test', '--folder', own]).client, own);
 });

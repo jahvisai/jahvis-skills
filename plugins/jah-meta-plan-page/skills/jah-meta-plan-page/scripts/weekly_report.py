@@ -15,9 +15,9 @@ NUMBERS = ["spend", "spend_before", "results", "results_before", "cost_per_resul
 AD_NUMBERS = ["spend", "results", "cost_per_result"]
 
 
-def read(client):
-    """Returns (report or None, problems)."""
-    path = client / "reports" / "latest.json"
+def read(client, path=None):
+    """Returns (report or None, problems). path: the report's home (ws.file("reports/latest.json")), else <client>/reports/latest.json."""
+    path = path or client / "reports" / "latest.json"
     if not path.exists():
         return None, []
     try:

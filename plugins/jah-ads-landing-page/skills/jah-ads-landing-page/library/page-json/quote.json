@@ -3,11 +3,11 @@
  "style": "a",
  "sample": true,
  "meta": {
-  "title": "Roof price in 60 seconds | Ridgeline Roofing",
-  "description": "Sample page for a made-up roofer."
+  "title": "Repair price in 60 seconds | Ridgeline Home Repair",
+  "description": "Sample page for a made-up home repair company."
  },
  "brand": {
-  "name": "Ridgeline Roofing",
+  "name": "Ridgeline Home Repair",
   "phone": "(555) 010-0142",
   "privacy_url": "https://example.com/privacy",
   "address": "Serving the Ridgeview area"
@@ -22,11 +22,11 @@
    {
     "id": "address",
     "type": "text",
-    "q": "What is the roof address?",
+    "q": "What is the home address?",
     "placeholder": "123 Maple Street",
     "autocomplete": "street-address",
     "next": "Check my address",
-    "error": "Please type the address of the roof."
+    "error": "Please type the address of the home."
    },
    {
     "id": "job",
@@ -39,11 +39,11 @@
      },
      {
       "v": "replace",
-      "l": "Replace the whole roof"
+      "l": "Replace siding or gutters"
      },
      {
       "v": "inspect",
-      "l": "A roof check before buying"
+      "l": "A home check before buying"
      },
      {
       "v": "emergency",
@@ -88,7 +88,7 @@
     "email": "required",
     "phone": "required"
    },
-   "consent": "I agree that Ridgeline Roofing may contact me about my request by phone, text and email. Message and data rates may apply.",
+   "consent": "I agree that Ridgeline Home Repair may contact me about my request by phone, text and email. Message and data rates may apply.",
    "submit": "Show my price",
    "note": "No spam. Your address is only used for your quote."
   }
@@ -132,7 +132,7 @@
    "text": "We will text you a price range within one business hour.",
    "steps": [
     "Check your phone for our text.",
-    "Tell us if anything about the roof looks different.",
+    "Tell us if anything about the job looks different.",
     "Pick a time for a free visit if the range works for you."
    ]
   },
@@ -148,7 +148,7 @@
   },
   "planning": {
    "headline": "Thanks. We saved your details.",
-   "text": "We will email a short guide to planning a roof job. No call unless you ask.",
+   "text": "We will email a short guide to planning a home repair. No call unless you ask.",
    "steps": [
     "Look for the guide in your inbox.",
     "Reply any time with questions."
@@ -158,8 +158,8 @@
  "sections": [
   {
    "c": "hero.quote",
-   "eyebrow": "Roof repair and replacement",
-   "headline": "Your roof price in *60 seconds*",
+   "eyebrow": "Home repair and outside work",
+   "headline": "Your repair price in *60 seconds*",
    "sub": "Type your address. Answer two questions. See a price range before anyone calls you.",
    "bullets": [
     "A price range with no visit",
@@ -168,7 +168,7 @@
    ],
    "image": {
     "name": "quote-hero",
-    "alt": "Two roofers in hard hats nailing shingles on a pitched roof in late sun",
+    "alt": "Two workers in hard hats repairing the top of a house in late sun",
     "focus": "45% 40%"
    },
    "caption": "Sample photo, made-up crew",
@@ -189,7 +189,7 @@
    "items": [
     {
      "t": "Type your address",
-     "d": "We look at your roof size from the address."
+     "d": "We look at your home size from the address."
     },
     {
      "t": "Answer two questions",
@@ -210,7 +210,7 @@
     {
      "id": "size",
      "type": "range",
-     "label": "Roof size (square feet)",
+     "label": "Home size (square feet)",
      "min": 800,
      "max": 4000,
      "step": 100,
@@ -219,11 +219,11 @@
     {
      "id": "type",
      "type": "select",
-     "label": "Roof type",
+     "label": "Job type",
      "options": [
-      "Asphalt shingle",
-      "Metal",
-      "Flat membrane"
+      "Siding",
+      "Gutters",
+      "Windows"
      ]
     }
    ],
@@ -236,9 +236,9 @@
     {
      "input": "type",
      "map": {
-      "Asphalt shingle": 0,
-      "Metal": 9000,
-      "Flat membrane": 2500
+      "Siding": 0,
+      "Gutters": 9000,
+      "Windows": 2500
      }
     }
    ],
@@ -315,7 +315,7 @@
    "items": [
     {
      "q": "Is the price range a real quote?",
-     "a": "No. It is a guide from your roof size. You get a fixed written quote after a free visit."
+     "a": "No. It is a guide from your home size. You get a fixed written quote after a free visit."
     },
     {
      "q": "Do I have to book a visit?",
@@ -323,10 +323,10 @@
     },
     {
      "q": "What do you do with my address?",
-     "a": "We use it to size your roof and send your price. We do not sell it."
+     "a": "We use it to size your home and send your price. We do not sell it."
     },
     {
-     "q": "What if my roof is leaking right now?",
+     "q": "What if water is coming in right now?",
      "a": "Pick the leak answer. We call you back first, before anything else."
     }
    ]

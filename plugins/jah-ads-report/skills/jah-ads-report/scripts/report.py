@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Weekly ads report: pull last week from Meta (GET only), count it, write the files. Never sends anything.
 
-  python3 report.py --client .                              # last full Monday to Sunday
-  python3 report.py --client . --records customer-records.csv
-  python3 report.py --client . --week-start 2026-12-07      # a past week (must be a Monday)
-  python3 report.py --client . --redraw                     # no pull: rebuild the newest report from its numbers.json
+  python3 report.py --folder .                              # last full Monday to Sunday (--client . works the same)
+  python3 report.py --folder . --records customer-records.csv
+  python3 report.py --folder . --my-count 11                # your own count of results this week, set beside Meta's
+  python3 report.py --folder . --week-start 2026-12-07      # a past week (must be a Monday)
+  python3 report.py --folder . --redraw                     # no pull: rebuild the newest report from its numbers.json
 
-Reads, in the client folder: .env (META_ACCESS_TOKEN, META_AD_ACCOUNT_ID), kpis.json (goal_event required),
-client.json (optional, for the name), change-log.md (optional), customer-records.csv (optional), delivery.json
+Works for your own business or a client. Reads, in the ads folder: .env (META_ACCESS_TOKEN, META_AD_ACCOUNT_ID; or in the work
+folder above it), kpis.json (goal_event required; optional "countries" and "my_weekly_counts"), advertiser.json (or an
+old client.json, optional, for the name), change-log.md (optional), customer-records.csv (optional), delivery.json
 (optional, for the look), reports/YYYY-MM-DD/next-week.txt (optional, your own plan for next week, one line each).
+In a staged folder the reports go in 4-reports/ and kpis.json is read from 1-research/.
 Writes reports/YYYY-MM-DD/numbers.json, report.md, report.html, report.csv and email-draft.txt, where the date is
 the Monday the week starts. Sending is a separate script: deliver.py.
 
@@ -27,11 +30,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ad_rules  # noqa: E402
+import breakdowns  # noqa: E402
+import folders  # noqa: E402
 import metaapi as m  # noqa: E402
 import render  # noqa: E402
 from render import label, money, span_of, unit  # noqa: E402
 
-NO = "no data"
+NO = "no data"        # your own records, when there is no file or no row for the week
+NR = "not returned"   # a number Meta did not send. Never shown as 0
 WEEK_MIN_RESULTS = 10               # our rule: fewer results than this in a week and the week is not compared with the target
 LATE = "Counts are full-week totals, so late results may be missing."
 HISTORY_WEEKS = 6                   # how many weeks the trend shows
@@ -231,7 +237,8 @@ def build_numbers(raw: dict, cfg: dict, week, prior, records, change_lines, toda
         "meta": {**t_now, "reach": m.num(everyone.get("reach")), "frequency": m.num(everyone.get("frequency")),
                  "verdict": verdict, "tracking_warning": tracking_warning},
         "prior": t_prev,
-        "client_records": {"count": client_n, "qualified": records.get("qualified"), "customers": records.get("customers"),
+        "client_records": {"count": client_n, "own_count_from": records.get("own_count_from"),
+                           "qualified": records.get("qualified"), "customers": records.get("customers"),
                            "cost_per_qualified_lead": ratio(t_now["spend"], records.get("qualified")),
                            "cost_per_customer": ratio(t_now["spend"], records.get("customers")), "file": records["file"], "note": records["note"],
                            "latest_record": records["latest_date"], "rows_skipped": records["rows_skipped"]},
@@ -273,7 +280,7 @@ def best_and_worst(n):
 
 def short(name, most=48):
     """Long ad names are cut in a sentence. The full name is in the ad list."""
-    name = str(name or NO)
+    name = str(name or NR)
     return name if len(name) <= most else name[:most].rstrip() + "..."
 
 
@@ -316,7 +323,7 @@ def to_report(n: dict, title_name: str | None) -> str:
     if me["no_delivery"]:
         lead = "**No ads delivered this week.** Spend: %s." % money(0.0, cur)
     elif me["results"] is None:
-        lead = "**Results: %s.** Meta sent no %s counts." % (NO, g)
+        lead = "**Results: %s.** Meta sent no %s counts." % (NR, g)
     else:
         lead = "**%g %s this week.**" % (me["results"], unit(me["results"], g))
         if me["verdict"].startswith("no verdict"):
@@ -328,10 +335,10 @@ def to_report(n: dict, title_name: str | None) -> str:
     c = n["client_records"]
     if c["count"] is None:
         counts = "- Meta counted %s. Your records: %s (%s)." % (
-            NO if me["results"] is None else "%g" % me["results"], NO, (c["note"] or "no file given").rstrip("."))
+            NR if me["results"] is None else "%g" % me["results"], NO, (c["note"] or "no file given").rstrip("."))
     else:
-        counts = "- Meta counted %s. Your records show %d.%s" % (
-            NO if me["results"] is None else "%g" % me["results"], c["count"],
+        counts = "- Meta counted %s. %s %d.%s" % (
+            NR if me["results"] is None else "%g" % me["results"], "Your own count is" if c.get("own_count_from") else "Your records show", c["count"],
             "" if n["gap"] is None else (" Gap: %g." % abs(n["gap"]) if n["gap"] else " They match."))
     lines = [head, "", lead, "", counts]
     if not me["no_delivery"]:
@@ -347,6 +354,10 @@ def to_report(n: dict, title_name: str | None) -> str:
         lines.append("- " + LATE)
     if me["tracking_warning"]:
         lines.append("- Warning: %s" % me["tracking_warning"])
+    split = n.get("spend_split") or {}
+    if split.get("outside_named"):
+        lines.append("- Warning: %s went to countries you did not name (%s)." % (
+            money(split["outside_spend"], cur), ", ".join(o["country"] for o in split["outside_named"])))
     ch = n["changes_this_week"]
     extra = ["- Changed this week: %s" % "; ".join(ch[:3])] if ch else []
     text = "\n".join(lines + extra) + "\n"
@@ -382,7 +393,7 @@ def change_lines_for(path: Path, start: date, end: date):
 
 
 def load_cfg(client: Path):
-    kpis = m.load_json(client / "kpis.json", None)
+    kpis = m.load_json(folders.place(client, "kpis.json"), None)
     if not kpis:
         return None, "kpis.json is missing or empty. Make it with the KPI skill first."
     if not kpis.get("goal_event"):
@@ -391,7 +402,9 @@ def load_cfg(client: Path):
     if why:
         return None, why
     return {"goal_text": kpis["goal_event"], "target": kpis.get("target_cost_per_result"),
-            "max_cost": kpis.get("max_cost_per_result"), "rules": rules, "rules_from": sources}, None
+            "max_cost": kpis.get("max_cost_per_result"), "rules": rules, "rules_from": sources,
+            "countries": breakdowns.named_countries(kpis, folders.facts(client)),
+            "my_counts": kpis.get("my_weekly_counts") if isinstance(kpis.get("my_weekly_counts"), dict) else {}}, None
 
 
 def pull_all(api, act, week, prior, today):
@@ -407,6 +420,7 @@ def pull_all(api, act, week, prior, today):
         # Reach and frequency cannot be added up from ads, so Meta is asked for each level.
         "ins_sets": api.get(act + "/insights", level="adset", fields=SET_FIELDS, time_range=tr(week), limit=200),
         "ins_account": api.get(act + "/insights", level="account", fields="reach,frequency", time_range=tr(week)),
+        **breakdowns.pull(api, act, tr(week)),  # spend by country and by placement; a failed read is "not returned"
     }
 
 
@@ -416,7 +430,7 @@ OPTIONAL = ("ins_sets", "ins_account")  # a failed read here shows as null, neve
 
 def older_reports(client: Path, n: dict):
     """Saved reports from before this week, oldest first. Only the ones that counted the same result."""
-    old = [m.load_json(f, {}) for f in sorted((client / "reports").glob("????-??-??/numbers.json")) if f.parent.name < n["week"]["start"]]
+    old = [m.load_json(f, {}) for f in sorted(folders.reports(client).glob("????-??-??/numbers.json")) if f.parent.name < n["week"]["start"]]
     return [x for x in old if (x.get("goal") or {}).get("action_type") == n["goal"]["action_type"]]
 
 
@@ -438,7 +452,7 @@ def write_all(client: Path, folder: Path, n: dict, name):
         n["next_steps"], n["next_steps_from"] = mine[:3], "next-week.txt"
     n["client_name"], n["history"] = name, history_of(n, older)
     report = to_report(n, name)
-    look = (m.load_json(client / "delivery.json", {}) or {}).get("look") or {}
+    look = (m.load_json(folders.place(client, "delivery.json"), {}) or {}).get("look") or {}
     for file, text in (("numbers.json", json.dumps(n, indent=1)), ("report.md", report), ("email-draft.txt", to_email(n, report, None)),
                        ("report.html", render.to_html(render.public_view(n), look, client)), ("report.csv", render.to_csv(n))):
         render.write_atomic(folder / file, text)
@@ -454,11 +468,27 @@ def redraw(client: Path, week):
     if "next_steps" not in n or "keep_min_results" not in n["rules"]:
         print("An older version made that report. Run it again with --week-start %s." % folder.name, file=sys.stderr)
         return 2, None
-    write_all(client, folder, n, (m.load_json(client / "client.json", {}) or {}).get("name"))
+    write_all(client, folder, n, folders.facts(client).get("name"))
     return 0, folder
 
 
-def run(client: Path, api, act: str, records_path=None, week_start=None, now=None):
+def own_count(records: dict, given=None, from_kpis=None) -> dict:
+    """Your own weekly count of results, set beside Meta's. A records file wins; then --my-count; then kpis.json."""
+    if records.get("count") is not None:
+        return records
+    for value, where in ((given, "your own count, given with --my-count"), (from_kpis, "your own count, from my_weekly_counts in kpis.json")):
+        if value is None:
+            continue
+        try:
+            n = float(value)
+        except (TypeError, ValueError):
+            continue
+        if n >= 0:
+            return {**records, "count": n, "note": where.capitalize() + ".", "own_count_from": where}
+    return records
+
+
+def run(client: Path, api, act: str, records_path=None, week_start=None, now=None, my_count=None):
     """Returns (exit code, folder written or None). Nothing is written unless every core read worked."""
     cfg, why = load_cfg(client)
     if not cfg:
@@ -482,15 +512,17 @@ def run(client: Path, api, act: str, records_path=None, week_start=None, now=Non
     raw["dates"] = {"timezone": tz if known and tz else "UTC (the account time zone could not be read)"}
     records = {"file": None, "count": None, "rows_in_file": 0, "rows_skipped": None, "latest_date": None, "by_ad": {},
                "qualified": None, "customers": None, "note": "No customer records file was given."}
-    rp = Path(records_path) if records_path else client / "customer-records.csv"
+    rp = Path(records_path) if records_path else folders.place(client, "customer-records.csv")
     if rp.exists():
         records = read_records(rp, week[0], week[1], {a.get("name") for a in m.rows(raw["ads"])})
     elif records_path:
         print("Customer records file not found: %s" % records_path, file=sys.stderr)
         return 2, None
-    info = m.load_json(client / "client.json", {}) or {}
-    n = build_numbers(raw, cfg, week, prior, records, change_lines_for(client / "change-log.md", *week), today)
-    folder = client / "reports" / week[0].isoformat()
+    records = own_count(records, my_count, cfg["my_counts"].get(week[0].isoformat()))
+    info = folders.facts(client)
+    n = build_numbers(raw, cfg, week, prior, records, change_lines_for(folders.place(client, "change-log.md"), *week), today)
+    n["spend_split"] = breakdowns.summarize(raw, cfg["countries"])
+    folder = folders.reports(client) / week[0].isoformat()
     folder.mkdir(parents=True, exist_ok=True)
     write_all(client, folder, n, info.get("name"))
     return 0, folder
@@ -498,18 +530,19 @@ def run(client: Path, api, act: str, records_path=None, week_start=None, now=Non
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
-    p.add_argument("--records", help="customer records CSV (default: customer-records.csv in the client folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
+    p.add_argument("--records", help="customer records CSV (default: customer-records.csv in the ads folder)")
+    p.add_argument("--my-count", type=float, help="your own count of results this week (leads, calls or sales you saw), set beside Meta's")
     p.add_argument("--week-start", help="Monday of the week to report, YYYY-MM-DD (default: last full week)")
     p.add_argument("--redraw", action="store_true", help="rebuild the newest report (or --week-start) from its saved numbers. No pull")
     a = p.parse_args(argv)
-    client = Path(a.client)
+    client = folders.ads(a.client)
     if a.redraw:
         code, folder = redraw(client, a.week_start)
         if folder:
             print("Redrew %s from its saved numbers. Nothing was sent." % folder)
         return code
-    env = m.read_env(client)
+    env = m.read_env(folders.env_folder(a.client))
     if not env.get("META_ACCESS_TOKEN") or not env.get("META_AD_ACCOUNT_ID"):
         print("META_ACCESS_TOKEN and META_AD_ACCOUNT_ID must both be set in .env (names only shown, never values).",
               file=sys.stderr)
@@ -521,7 +554,7 @@ def main(argv=None) -> int:
     except ValueError:
         print("--week-start must look like 2026-12-07", file=sys.stderr)
         return 2
-    code, folder = run(client, api, act, a.records, ws)
+    code, folder = run(client, api, act, a.records, ws, my_count=a.my_count)
     if folder:
         print("Wrote %s/{numbers.json,report.md,report.html,report.csv,email-draft.txt}. Nothing was sent." % folder)
     return code

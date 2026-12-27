@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """jah-static-ads: make static Meta ad images from approved ideas. Standard library only (plus Chrome).
 
-Commands (all take --client <folder>):
+Commands (all take --folder <ads folder>; --client still works):
   doctor     which image engines are ready, the model ids, what you have spent
-  styles     the 13 ad styles (--id X prints one style's section)
-  choose     pick the best style for an idea, with the reason, the missing facts, the picture price and what is ruled out
-  refs       list your reference photos (brand/references/) and check the pack describes each one
+  winners    the picked ads in picked.md that every idea learns from (picture, days running, why, look)
+  styles     the ad styles (--id X prints one style's section)
+  choose     pick the route (photoshoot, native or card) and the style for an idea, starting from its picked ad
+  refs       list your reference material (photos folder) and check the pack describes each one
   from-url   pull the public photos and facts from a web address (saves photos only after --confirm-rights)
-  plan       read brief.json, write creative/<idea>/concept.json for each approved static idea
+  plan       read brief.json, write creative/<idea>/concept.json for each approved static idea (and one per variant)
   shotplan   show every picture to be made, with the engine, the price and anything that will be refused
   generate   make a NEW scene from the reference photos (free engine first; a paid one needs --yes and fits your cap)
   likeness   record the side-by-side check of a picture against the real photo, and a person's yes
-  render     draw every concept at 1x1, 4x5 and 9x16, then check every size
-  sheet      one contact sheet picture of every ad
+  render     draw every concept at 1x1, 4x5 and 9x16, then check every size, the brand rules and every claim
+  brandcheck check the brand design rules on the concepts without saving pictures
+  sheet      one contact sheet picture of every ad (--variants <idea>: every variant and size of one idea side by side)
   launch     write launch-sheet.json rows
   check      re-check the finished files and the launch sheet
 
@@ -35,19 +37,29 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":      # run as a script: "import ads" elsewhere must get THIS module, not a second copy with its own Fail class
+    sys.modules.setdefault("ads", sys.modules[__name__])
+import advertiser  # noqa: E402
+import brandkit  # noqa: E402
 import checks  # noqa: E402
 import choose  # noqa: E402
+import claims  # noqa: E402
 import engines  # noqa: E402
 import layouts  # noqa: E402
 import refs  # noqa: E402
 import rules  # noqa: E402
+import wsfiles  # noqa: E402
 
 # Meta's recommended sizes (checked 2026-12-19): 4:5 = 1440x1800, 9:16 = 1440x2560. No official 1:1 size was found: 1440x1440 keeps the same width.
 SIZES = {"1x1": (1440, 1440), "4x5": (1440, 1800), "9x16": (1440, 2560)}
 ASPECT = {"1x1": "1:1", "4x5": "4:5", "9x16": "9:16"}
 # 9:16 keeps about 14% top, 35% bottom and 6% each side free of text and logos (Meta Reels guide). Others: 6% all round.
-HEADLINE_MAX = 27   # Facebook feed headline length
+HEADLINE_MAX = 40   # fallback only: the real limits come from advertiser.defaults (headline_warn_chars, headline_max_chars)
 PRIMARY_MAX = 125   # Instagram feed primary text, before "more"
+
+
+class OwnPicture(Exception):
+    """This shape cannot be cut from the master picture of another shape: it needs its own picture. Not a design fault."""
 
 
 class Fail(Exception):
@@ -135,7 +147,10 @@ def measure_page(html_path: Path, w: int, h: int, notext_png: Path) -> dict:
         items = json.loads(attr("items") or "[]")
     except ValueError:
         items = []
-    return {"fit": int(fit), "outside": int(out), "hit": (attr("hit") or "").split(), "clash": (attr("clash") or "").split(), "items": items, "which": attr("which") or ""}
+    return {"fit": int(fit), "outside": int(out), "hit": (attr("hit") or "").split(), "clash": (attr("clash") or "").split(), "items": items, "which": attr("which") or "", "bg": attr("bg") or "",
+            "band": float(attr("band") or 0), "onshot": (attr("onshot") or "").split(),
+            "hlpx": int(float(attr("hlpx") or 0)), "need": int(float(attr("need") or 0)), "compact": attr("compact") == "1",
+            "hlrows": int(float(attr("hlrows") or 0))}
 
 
 # ---------- client folder ----------
@@ -159,45 +174,84 @@ def lum(hex_color: str) -> float:
 
 
 def load_brand(client: Path) -> dict:
-    cj = read_json(client / "client.json", "client.json")
-    bj_path = client / "brand" / "brand.json"
-    bj = json.loads(bj_path.read_text()) if bj_path.exists() else {}
-    colors = bj.get("colors") or {}
-    listed = (cj.get("brand") or {}).get("colors") or []
-    primary = colors.get("primary") or (listed[0] if listed else "#1f3a5f")
-    accent = colors.get("accent") or (listed[1] if len(listed) > 1 else "#f2a900")
-    ink = colors.get("ink") or "#14202e"
-    bg = colors.get("bg") or "#f4f7fa"
-    for k, v in (("primary", primary), ("accent", accent), ("ink", ink), ("bg", bg)):
-        if not re.fullmatch(r"#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}", v):
-            raise Fail(f"brand color {k} '{v}' is not a hex color like #1f3a5f")
-    font = bj.get("font") or ((cj.get("brand") or {}).get("fonts") or [""])[0]
-    fontface = ""
-    for f in sorted((client / "brand" / "fonts").glob("*")) if (client / "brand" / "fonts").exists() else []:
-        if f.suffix.lower() in (".ttf", ".otf", ".woff", ".woff2"):
-            fontface += f'@font-face{{font-family:"{f.stem.split("-")[0]}";src:url("{f.as_uri()}");font-weight:100 900}}'
-    stack = ", ".join(x for x in [f'"{font}"' if font else "", '"Helvetica Neue"', "Arial", "sans-serif"] if x)
-    if font and fontface and f'"{font}"' not in fontface:
-        fontface += ""
-    logo = None
-    for name in ("logo.svg", "logo.png", "logo.jpg"):
-        if (client / "brand" / name).exists():
-            logo = (client / "brand" / name).as_uri()
-            break
-    light = None
-    for name in ("logo-white.svg", "logo-white.png", "logo-light.svg", "logo-light.png"):
-        if (client / "brand" / name).exists():
-            light = (client / "brand" / name).as_uri()
-            break
-    return {"logo_light_url": light, "name": cj.get("name", "Your business"), "primary": primary, "accent": accent, "ink": ink, "bg": bg,
-            "accent_fg": "#101418" if lum(accent) > 0.35 else "#ffffff", "font_css": stack, "fontface": fontface,
-            "logo_url": logo}
+    try:
+        return brandkit.load_brand(client)
+    except brandkit.BrandError as e:
+        raise Fail(str(e))
 
 
-def concept_paths(client: Path, idea: str | None):
-    base = client / "creative"
+def facts(client: Path, required: bool = True) -> dict:
+    """advertiser.json (or an old client.json), through the shared loader."""
+    return wsfiles.load(client, required=required)
+
+
+def at(client: Path, rel: str) -> Path:
+    return wsfiles.at(client, rel)
+
+
+def head_limits(client: Path) -> dict:
+    d = advertiser.defaults(wsfiles.ws(client), facts(client, required=False))
+    return {"warn": int(d.get("headline_warn_chars", 27)), "max": int(d.get("headline_max_chars", HEADLINE_MAX)), "used": d["_used"]}
+
+
+def require_pick(client: Path, learns_from, who: str) -> dict:
+    """Every ad learns from a picked winner. No bypass: an advertiser with no competitor picks their own past winner or any ad."""
+    if not learns_from or not isinstance(learns_from, dict) or not any(learns_from.values()):
+        raise Fail(f"{who}: learns_from is empty. Every ad starts from a picked ad. Run: ads.py winners, then set learns_from "
+                   "to {\"pick\": \"<pick id>\"}. No competitor? Pick one of your own past winners, or any ad from the Ad Library, into picked.md.")
+    pick = advertiser.find_pick(wsfiles.ws(client), learns_from)
+    if not pick:
+        raise Fail(f"{who}: learns_from {json.dumps(learns_from)} does not match any pick in picked.md. Run: ads.py winners to see the picks.")
+    return pick
+
+
+def idea_id(i: dict) -> str:
+    return re.sub(r"[^a-z0-9-]+", "-", str(i.get("id") or "").lower()).strip("-")
+
+
+def check_brief_pick(client: Path, c: dict):
+    """The concept was made from brief.json at plan time. The idea must still be there today, and still name the same pick."""
+    brief = read_json(at(client, "brief.json"), "brief.json")
+    ideas = brief.get("ideas") if isinstance(brief, dict) else None
+    want = c.get("variant_of") or c["id"]
+    now = next((i for i in ideas or [] if isinstance(i, dict) and idea_id(i) == want), None)
+    if now is None:
+        raise Fail(f"{c['id']}: its idea is no longer in brief.json. Run plan again.")
+    ws = wsfiles.ws(client)
+    mine, theirs = advertiser.find_pick(ws, c.get("learns_from")), advertiser.find_pick(ws, now.get("learns_from"))
+    if (mine or {}).get("id") != (theirs or {}).get("id"):      # by pick id: a brief may name the same pick by its ad_id
+        raise Fail(f"{c['id']}: the pick changed in brief.json. Run plan again.")
+    require_pick(client, now.get("learns_from"), c["id"])
+
+
+def require_picks(client: Path, ideas: list):
+    """One stop that names every approved idea with no pick, and how to fix it."""
+    ws = wsfiles.ws(client)
+    bad = [idea_id(i) or str(i.get("name") or "?") for i in ideas if not advertiser.find_pick(ws, i.get("learns_from"))]
+    if bad:
+        raise Fail(f"These ideas name no picked ad: {', '.join(bad)}.\n"
+                   "1) Run the research skill and build the board.\n"
+                   "2) Pick the ads you want yours to be like (they go in picked.md).\n"
+                   "3) Add \"learns_from\": {\"pick\": \"pick-N\"} to each idea in brief.json.\n"
+                   "Run ads.py winners to see the pick ids.")
+
+
+def concept_paths(client: Path, idea: str | None, with_variants: bool = False):
+    base = at(client, "creative")
     out = sorted(base.glob("*/concept.json")) if base.exists() else []
-    return [p for p in out if not idea or p.parent.name == idea]
+    if not idea:
+        return out
+    keep = []
+    for p in out:
+        if p.parent.name == idea:
+            keep.append(p)
+        elif with_variants:
+            try:
+                if json.loads(p.read_text()).get("variant_of") == idea:
+                    keep.append(p)
+            except ValueError:
+                pass
+    return keep
 
 
 # ---------- commands ----------
@@ -205,9 +259,15 @@ def concept_paths(client: Path, idea: str | None):
 IO_FACTORY = engines.IO   # tests replace this with a fake network and a fake shell
 ITEMS = ("scene", "shape", "label_text", "logo", "colours", "hands", "face", "claims")
 COPY_KEYS = ("kicker", "cta_sub", "items", "footer", "badge", "compare", "quote_by", "proof", "stat", "source", "source_url", "thread",
-             "thread_title", "problem", "fix", "problem_title", "fix_title", "person_name", "person_role", "sub", "callouts")
-AI_NOTE = ("Background scene made with AI from your reference photos. Meta may add an 'AI info' label: leave it, never strip picture metadata. "
-           "The original untouched file is in creative/<idea>/source/.")
+             "thread_title", "problem", "fix", "problem_title", "fix_title", "person_name", "person_role", "sub", "callouts", "button_text",
+             "item_sources", "stat_label", "pins", "notifications", "post", "quote", "calendar", "date", "logo", "button", "name_card")
+ROUTES = ("photoshoot", "native", "card")
+CARD_LAYOUTS = ("offer", "checklist", "stat", "compare", "problemfix", "review", "typeled", "thread", "native", "split", "sentence")
+SCREEN_ROWS = {"screens-row": (2, 5), "labelled-screens": (2, 3)}     # how many real screenshots each look takes
+LABEL_MAX = 18                                                         # a screen label is one or two short words
+PREVIEW_NOTE = "PREVIEW. Not approved, not for launch."
+AI_NOTE = ("Picture made with AI from your reference photos. Meta may add an 'AI info' label: leave it, never strip picture metadata. "
+           "The original untouched file is in the idea's source/ folder.")
 
 
 def styles_dir() -> Path:
@@ -244,11 +304,52 @@ def cmd_doctor(a):
     print(f"  codex  {S['codex']['what']}  {S['codex']['source']}")
     print(f"  higgsfield {S['higgsfield']['model']} via CLI  {S['higgsfield']['source']}")
     t = engines.ledger_total(client)
-    print(f"Spent so far: ${t['usd']:.2f} and {t['credits']} credits. Caps: ${float(cfg['spend_cap_usd']):.2f} and {cfg['credit_cap']} credits.")
+    print(f"Spent so far: ${t['spent']['usd']:.2f} and {t['spent']['credits']} credits. Caps: ${float(cfg['spend_cap_usd']):.2f} and {cfg['credit_cap']} credits.")
+    for state, why_held in (("uncertain", "the provider may have charged for a picture that never arrived"), ("reserved", "a run is still going, or it was cut off")):
+        n = t[state]
+        if n["rows"]:
+            print(f"{state.capitalize()} spend: ${n['usd']:.2f} and {n['credits']} credits in {n['rows']} request(s) ({why_held}). It counts toward your caps. "
+                  "Check the provider. If it did not charge you, change \"status\" to \"released\" for that entry in spend.json in the creative folder.")
     print("(Which keys exist is shown by name only. No key value is ever printed.)")
-    for rel in ("client.json", "brief.json", "brand/logo.svg", "brand/references"):
-        print(f"{'ok     ' if (client / rel).exists() else 'missing'} {rel}")
+    w = wsfiles.ws(client)
+    print(f"Folder layout: {w.layout}. Facts file: {w.facts_kind or 'missing: make advertiser.json (or an old client.json)'}")
+    for rel in ("brief.json", "brand/references"):
+        print(f"{'ok     ' if at(client, rel).exists() else 'missing'} {wsfiles.rel(client, at(client, rel))}")
+    for line in logo_report(client):
+        print(line)
+    print(f"picks in picked.md: {len(advertiser.picks(w))}")
     return 0
+
+
+def logo_report(client: Path) -> list:
+    """The doctor's lines about the logo: which file each of brand.logo and brand.logo_light uses, or what to set."""
+    try:
+        b = (facts(client, required=False) or {}).get("brand") or {}
+    except STOPS:
+        b = {}
+    out, found = [], 0
+    for key, names in (("logo", brandkit.LOGO_NAMES), ("logo_light", brandkit.LOGO_LIGHT_NAMES)):
+        what = "the logo" if key == "logo" else "the light logo (for dark backgrounds)"
+        try:
+            hit = brandkit.find_logo(client, key, b.get(key))
+        except brandkit.BrandError as e:
+            out.append(f"missing {what}: {e}")
+            continue
+        if hit:
+            out.append(f"ok      {what}: {brandkit._short(client, hit)} (advertiser.json brand.{key})")
+            found += 1
+            continue
+        usual = next((at(client, f"brand/{n}") for n in names if at(client, f"brand/{n}").exists()), None)
+        if usual:
+            out.append(f"ok      {what}: {brandkit._short(client, usual)}")
+            found += 1
+        else:
+            out.append(f"missing {what}: set advertiser.json brand.{key} to the file's path, or save it as {names[0]} in the brand folder")
+    if found < 2:
+        cands = brandkit.logo_candidates(client)
+        if cands:
+            out.append("        logo files found in your brand folder (set the path yourself, nothing is picked for you): " + ", ".join(cands))
+    return out
 
 
 def style_section(sid: str) -> str:
@@ -287,17 +388,21 @@ def cmd_refs(a):
     client = Path(a.client)
     pack = refs.update_pack(client)
     n = len(pack["photos"])
+    where = wsfiles.rel(client, refs.photos_dir(client))
+    ask = ("What do you have? Photos of the people to show, the product or place, screenshots of the real thing, results, "
+           "member or customer wins, reviews. Drop them in " + where + "/.")
     if not n:
         if a.require:
-            raise Fail("0 reference photos in brand/references/. Add photos of the product, place, team, service or logo (or run from-url).")
-        print("0 reference photos in brand/references/. You can still make people, places and scenes from text, but never your product.")
+            raise Fail(f"0 reference files in {where}/. {ask}")
+        print(f"0 reference files in {where}/. {ask}")
+        print("Nothing real on file does not stop the run: the picture is made with AI (an AI photoshoot) from the scene you describe.")
         return 0
-    print(f"{n} reference photo(s) in brand/references/pack.json:")
+    print(f"{n} reference file(s) in {where}/pack.json:")
     for e in pack["photos"]:
         print(f"  {e['file']:44} kind={e.get('kind') or '?':8} shows: {e.get('shows') or '(empty: open the photo and write it)'}")
     bad = refs.pack_problems(pack)
     if bad:
-        print("\nFill these in brand/references/pack.json (open each photo first):")
+        print(f"\nFill these in {where}/pack.json (open each photo first). Kinds: {', '.join(refs.KINDS)}")
         for b in bad:
             print(" -", b)
         return 1
@@ -316,8 +421,26 @@ def cmd_from_url(a):
             print("  ", i["url"])
         print("Ask the owner: do you own these photos or have written permission to use them in ads? If yes, run again with --confirm-rights \"Their Name\".")
         return 0
-    print(f"Saved {r['saved']} photo(s) in brand/references/ and wrote brand/references/source.json (facts and where each photo came from).")
+    print(f"Saved {r['saved']} photo(s) in the photos folder and wrote source.json there (facts and where each photo came from).")
     print("Next: python3 scripts/ads.py refs   then open each photo and fill in what it shows and what must stay exact.")
+    return 0
+
+
+def cmd_winners(a):
+    client = Path(a.client)
+    w = wsfiles.ws(client)
+    found = advertiser.picks(w)
+    if not found:
+        print("No picked ads yet. Run the research skill, build the board and pick the ads you want yours to be like. Then come back.")
+        print(f"(picked.md lives at {wsfiles.rel(client, w.picked_file)}. No competitor? Pick one of your own past winners, or any ad from the Ad Library.)")
+        return 1
+    print(f"{len(found)} picked ad(s) in {wsfiles.rel(client, w.picked_file)}:")
+    for pk in found:
+        print(f"\n  {pk['id']}  ({pk.get('format') or 'format not given'}, {pk.get('days_running') or '?'} days running)")
+        print(f"    picture: {pk.get('picture') or '(none saved)'}")
+        print(f"    why:     {pk.get('why') or '(not written)'}")
+        print(f"    look:    {pk.get('look') or '(not written: say what the picture is, in your own words)'}")
+    print("\nEvery idea names one of these in learns_from: {\"pick\": \"<id>\"}.")
     return 0
 
 
@@ -326,78 +449,234 @@ def idea_ok(i: dict) -> bool:
     return i.get("status") == "approved" and str(i.get("format", "")).lower() == "static"
 
 
+def _route(client: Path, iid: str, d: dict, style: dict | None, layout: str, has_picture: bool, pick: dict) -> tuple:
+    route = d.get("route") or (style or {}).get("route") or ""
+    if not route:
+        if layout in layouts.NATIVE:
+            route = "native"
+        elif has_picture:
+            route = "photoshoot"
+        elif layout in CARD_LAYOUTS:
+            route = "card"
+        else:
+            route = "photoshoot"
+    if route not in ROUTES:
+        raise Fail(f"{iid}: static_design.route '{route}' is not one of {', '.join(ROUTES)}")
+    reason = str(d.get("route_reason") or "").strip()
+    if route == "card" and not reason:
+        if choose.pick_is_card(pick):
+            reason = f"the picked ad '{pick['id']}' is itself a text card"
+        else:
+            raise Fail(f"{iid}: a text card is the last choice, and the picked ad '{pick['id']}' is not a text card. Use the photoshoot or native route, "
+                       "or say why in static_design.route_reason (for example: you asked for a text card).")
+    return route, reason
+
+
+def _shot_from_spec(iid: str, d: dict) -> dict:
+    """The photoshoot spec: the picked ad's structure in words, never its picture. A new prompt is built from it with your own material."""
+    spec = d.get("spec") or {}
+    if not isinstance(spec, dict) or not spec.get("subject"):
+        return {}
+    scene = ". ".join(str(spec[k]).strip().rstrip(".") for k in ("subject", "framing", "light", "background") if spec.get(k))
+    return {"type": spec.get("type") or "scene", "scene": scene, "refs": list(d.get("refs") or []), "needs_product": bool(spec.get("product")),
+            "person": d.get("person") or {"type": "none"}, "compose": spec.get("compose") or d.get("compose") or "low",
+            "words": list(spec.get("words") or []), "symbols": list(spec.get("symbols") or [])}
+
+
+def _screens_from(iid: str, layout: str, screens) -> list:
+    """static_design.screens: a list of real screenshot files, each a path or {"file": ..., "label": ...}."""
+    lo, hi = SCREEN_ROWS[layout]
+    out = []
+    for x in screens or []:
+        x = {"file": x} if isinstance(x, str) else dict(x or {})
+        if not str(x.get("file") or "").strip():
+            raise Fail(f"{iid}: every entry in static_design.screens needs a file (a real screenshot in your photos folder)")
+        out.append({"file": str(x["file"]).strip(), "label": str(x.get("label") or "").strip()})
+    if not lo <= len(out) <= hi:
+        raise Fail(f"{iid}: the {layout} look needs {lo} to {hi} real screenshots in static_design.screens, and it has {len(out)}.")
+    if layout == "labelled-screens":
+        for x in out:
+            if not x["label"] or len(x["label"]) > LABEL_MAX or len(x["label"].split()) > 2:
+                raise Fail(f"{iid}: each screen in the labelled-screens look needs a label of one or two short words (up to {LABEL_MAX} characters). "
+                           f"'{x['file']}' has '{x['label']}'.")
+    return out
+
+
+def _founder(adv: dict) -> dict | None:
+    for pp in adv.get("people") or []:
+        if pp.get("may_appear") and (pp.get("is_owner") or str(pp.get("role", "")).lower() in ("founder", "owner")):
+            return pp
+    return None
+
+
 def cmd_plan(a):
     client = Path(a.client)
-    brief = read_json(client / "brief.json", "brief.json")
+    adv = facts(client)
+    brief = read_json(at(client, "brief.json"), "brief.json")
     ideas = brief.get("ideas") if isinstance(brief, dict) else None
     if not ideas:
         raise Fail("brief.json has no 'ideas' list. Run the brief skill first.")
     chosen = [i for i in ideas if idea_ok(i)]
     if not chosen:
         raise Fail('no approved static ideas in brief.json (an idea needs status "approved" and format "static")')
+    only = [x.strip() for x in str(getattr(a, "idea", "") or "").split(",") if x.strip()]
+    if only:                            # --idea touches that idea (and its variants) and nothing else in the batch
+        missing = [x for x in only if x not in [idea_id(i) for i in chosen]]
+        if missing:
+            raise Fail(f"--idea {', '.join(missing)}: no approved static idea with that id in brief.json. Approved ids: {', '.join(idea_id(i) for i in chosen)}")
+        chosen = [i for i in chosen if idea_id(i) in only]
+    label = str(brief.get("test") or "").lower()
+    if label and label not in ("hook", "angle"):
+        raise Fail('brief.json "test" must be "hook" (same picture, new words) or "angle" (a new idea)')
+    require_picks(client, chosen)
+    lim = head_limits(client)
+    print(f"headline limits: warn over {lim['warn']}, fail over {lim['max']} characters ({lim['used']})")
     styles = load_styles()
     made = 0
     for i in chosen:
-        iid = re.sub(r"[^a-z0-9-]+", "-", str(i.get("id") or "").lower()).strip("-")
+        iid = idea_id(i)
         if not iid:
             raise Fail(f"idea '{i.get('name', '?')}' has no id")
+        pick = require_pick(client, i.get("learns_from"), iid)
         cp = i.get("copy") or {}
-        d = i.get("static_design") or {}  # optional extras this skill reads: style, shot, layout, photo, items, badge, compare...
+        d = i.get("static_design") or {}
         style = d.get("style") or ""
         if style and style not in styles:
             raise Fail(f"{iid}: style '{style}' is not one of: {', '.join(styles)}")
         head = d.get("headline") or cp.get("on_image_line") or i.get("hook") or ""
         if not head:
             raise Fail(f"{iid}: no copy.on_image_line or hook for the image")
-        p = client / "creative" / iid / "concept.json"
+        p = at(client, f"creative/{iid}/concept.json")
         if p.exists() and not a.force:
             print(f"keep   {iid} (concept.json exists)")
             continue
         photo = d.get("photo") or ""
+        # a generated picture stays linked when the plan is written again, also when the brief still names an older photo
+        made_link = {} if (photo and getattr(a, "brief_photo", False)) else picture_on_record(client, iid, p, photo)
         shot = dict(d.get("shot") or {})
         if not shot and d.get("photo_prompt"):
             shot = {"type": "scene", "scene": d["photo_prompt"], "refs": [], "needs_product": False}
+        layout = d.get("layout") or (styles[style]["layout"] if style else ("photo" if photo or shot or d.get("spec") else "offer"))
+        route, reason = _route(client, iid, d, styles.get(style), layout, bool(photo or shot or d.get("spec")), pick)
+        if route == "photoshoot" and not shot and not photo:
+            shot = _shot_from_spec(iid, d)
+            if not shot and layout not in layouts.NATIVE:
+                raise Fail(f"{iid}: the photoshoot route needs static_design.spec: the picked ad's structure in words (subject, framing, light, "
+                           "where the words sit, what makes it work). See references/routes.md. Or give a real photo.")
+        if layout in ("founder", "founder-post"):
+            f = _founder(adv)
+            if f and not (shot.get("person") or {}).get("name"):
+                shot = shot or {"type": "team_at_work", "scene": "", "refs": [], "needs_product": False}
+                shot["person"] = {"type": "real", "name": f["name"], "role": f.get("role") or "founder", **({"stand_in": shot.get("person", {}).get("stand_in")} if (shot.get("person") or {}).get("stand_in") else {})}
         if shot:
             shot.setdefault("type", "scene")
             shot.setdefault("refs", [])
             shot.setdefault("needs_product", shot["type"] not in ("scene",) and bool(shot["refs"]))
             shot.setdefault("person", {"type": "none"})
-        point = str(i.get("main_point") or "")
-        sub = d["sub"] if "sub" in d else (point if len(point) <= 70 else "")
-        copy = {"headline": head, "sub": sub, "cta": cp.get("cta") or "Learn More", "kicker": "", "cta_sub": "", "items": [], "footer": "",
-                "badge": None, "compare": None, "quote_by": "", "proof": ""}
+        sub = str(d["sub"] if "sub" in d else (cp.get("sub") or "")).strip()     # only what the copy gives. main_point is a planning note: never drawn
+        copy = {"headline": head, "sub": sub, "cta": cp.get("cta") or "Learn More", "button_text": cp.get("button_text") or "", "kicker": "", "cta_sub": "",
+                "items": [], "footer": "", "badge": None, "compare": None, "quote_by": "", "proof": ""}
         for k in COPY_KEYS:
             if k in d:
                 copy[k] = d[k]
-        layout = d.get("layout") or (styles[style]["layout"] if style else ("photo" if photo or shot else "offer"))
+        person = shot.get("person") or {}
+        if person.get("type") == "real":
+            copy.setdefault("person_name", person.get("name", ""))
+            copy.setdefault("person_role", person.get("role", ""))
+        headlines = cp.get("headlines") or [head[:lim["max"]]]
+        for h in headlines:
+            if len(h) > lim["warn"]:
+                print(f"note   {iid}: headline '{h}' is {len(h)} characters; Facebook feed may cut it after {lim['warn']} (fails over {lim['max']})")
         concept = {
-            "id": iid, "style": style, "layout": layout, "copy": copy,
+            "id": iid, "style": style, "layout": layout, "route": route, "route_reason": reason, "copy": copy,
+            "learns_from": {"pick": pick["id"]}, "look": pick.get("look", ""), "pick_format": pick.get("format", ""),
+            "test": label or "angle", "spec": d.get("spec") or {},
             "photo": photo, "photo_by_size": d.get("photo_by_size") or {}, "photo_focus": d.get("photo_focus", ""), "photo_min": d.get("photo_min", 0.44),
             "photo_source": d.get("photo_source") or ("client" if photo else ""), "shot": shot,
-            "ad": {"primary_texts": cp.get("primary_texts") or [head], "headlines": cp.get("headlines") or [head[:HEADLINE_MAX]],
+            "ad": {"primary_texts": cp.get("primary_texts") or [head], "headlines": headlines,
                    "descriptions": cp.get("descriptions") or [], "cta": cta_enum(cp.get("cta"))}}
         for k in ("before_after", "sample"):
             if k in d:
                 concept[k] = d[k]
+        if layout in SCREEN_ROWS:
+            concept["screens"] = _screens_from(iid, layout, d.get("screens"))
+        if made_link:
+            concept.update(made_link)
+            print(f"kept   {iid}: the generated picture stays linked ({made_link['photo']})")
+            if photo and photo != made_link["photo"]:
+                print(f"note   {iid}: the brief names another photo ({photo}). It was not used, because this idea has a generated picture. "
+                      f"To switch to the brief's photo: ads.py plan --idea {iid} --force --brief-photo")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(concept, indent=2) + "\n")
         made += 1
-        print(f"wrote  creative/{iid}/concept.json  (style {style or '-'}, layout {layout})")
+        print(f"wrote  {wsfiles.rel(client, p)}  (route {route}, style {style or '-'}, layout {layout}, learns from {pick['id']})")
+        for v in d.get("variants") or []:
+            vid = re.sub(r"[^a-z0-9-]+", "-", str(v.get("id") or "").lower()).strip("-")
+            if not vid:
+                raise Fail(f"{iid}: every entry in static_design.variants needs an id (a, b, short-hook...)")
+            vc = json.loads(json.dumps(concept))
+            vc.update({"id": f"{iid}--{vid}", "variant_of": iid, "test": label or "hook"})
+            vc["copy"].update(v.get("copy") or {})
+            for k in ("style", "layout"):
+                if v.get(k):
+                    vc[k] = v[k] if k == "layout" else v[k]
+            if v.get("style") and not v.get("layout"):
+                vc["layout"] = styles[v["style"]]["layout"]
+            if v.get("edit"):
+                vc["edit"] = v["edit"]
+            if v.get("copy", {}).get("headline"):
+                vc["ad"]["headlines"] = [v["copy"]["headline"].replace("*", "")[:lim["max"]]] + headlines
+            vp = at(client, f"creative/{iid}--{vid}/concept.json")
+            # a variant that got its own picture (generate --edit) keeps it, unless --brief-photo moved the whole idea to the brief's photo
+            own = {} if (photo and getattr(a, "brief_photo", False)) else picture_on_record(client, f"{iid}--{vid}", vp)
+            if own:
+                vc.update(own)
+                vc["own_picture"] = True
+                print(f"kept   {iid}--{vid}: this variant's own picture stays linked ({own['photo']})")
+            vp.parent.mkdir(parents=True, exist_ok=True)
+            vp.write_text(json.dumps(vc, indent=2) + "\n")
+            made += 1
+            print(f"wrote  {wsfiles.rel(client, vp)}  (variant {vid} of {iid}, {vc['test']} test)")
     print(f"{made} concept(s) written, {len(chosen)} approved static idea(s) in brief.json")
     return 0
 
 
+def picture_on_record(client: Path, iid: str, concept_path: Path, brief_photo: str = "") -> dict:
+    """The picture link of an idea that already has a generated picture (its likeness.json has an attempt). Writing the plan again
+    never drops it: the link the old concept.json holds is kept, and a link that was lost is put back from the last attempt.
+    When the brief names its own photo and the old plan does not point at a generated picture, nothing generated is in use: {}."""
+    att = load_likeness(client, iid)["attempts"]
+    if not att:
+        return {}
+    old = {}
+    if concept_path.exists():
+        try:
+            old = json.loads(concept_path.read_text())
+        except ValueError:
+            old = {}
+    if old.get("photo") and old.get("photo_source") == "ai":
+        return {"photo": old["photo"], "photo_by_size": old.get("photo_by_size") or {}, "photo_source": "ai"}
+    if brief_photo:
+        return {}
+    files = att[-1].get("files") or {"4x5": att[-1]["file"]}
+    link = {"photo": files.get("4x5") or att[-1]["file"], "photo_source": "ai", "photo_by_size": {"9x16": files["9x16"]} if "9x16" in files else {}}
+    if (old.get("shot") or {}).get("use_tall") and "9x16" in files:
+        link["photo_by_size"] = {s: files["9x16"] for s in SIZES}
+    return link
+
+
 def refuse_checks(client: Path, c: dict, pack: dict):
     """Every refusal that can be decided before any picture is made."""
-    cj = read_json(client / "client.json", "client.json")
+    adv = facts(client)
+    ai = rules.ai_rules(client)
     shot = c.get("shot") or {}
     if shot.get("scene") or shot.get("refs"):
-        rules.check_scene_text(shot)
-        rules.check_product(shot, pack)
-        rules.check_person(client, shot.get("person"), True)
+        rules.check_scene_text(shot, ai)
+        rules.check_product(shot, pack, ai.get("product_real_photo_only", False))
+        rules.check_person(client, shot.get("person"), True, adv, ai)
     if c.get("layout") == "review" and (shot.get("person") or {}).get("type") == "ai":
         raise rules.Refuse("REFUSED: an AI person cannot be the reviewer. Use a scene with no person.")
-    return cj
+    return adv
 
 
 def cmd_shotplan(a):
@@ -426,199 +705,15 @@ def cmd_shotplan(a):
         except rules.Refuse as e:
             refused += 1
             lines.append(f"| {c['id']} | {c.get('style') or c['layout']} | {shot.get('type')} | - | - | {e} |")
-    out = client / "creative" / "shotplan.md"
+    out = at(client, "creative/shotplan.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
-    print(f"\nwrote {out.relative_to(client)}. Fallback order if the first engine fails: {' > '.join(chain[1:]) or 'none'}.")
+    print(f"\nwrote {wsfiles.rel(client, out)}. Fallback order if the first engine fails: {' > '.join(chain[1:]) or 'none'}.")
     return 1 if refused else 0
 
 
-def likeness_path(client: Path, iid: str) -> Path:
-    return client / "creative" / iid / "likeness.json"
-
-
-def load_likeness(client: Path, iid: str) -> dict:
-    p = likeness_path(client, iid)
-    return json.loads(p.read_text()) if p.exists() else {"attempts": []}
-
-
-def make_compare(client: Path, ref_paths: list, gens: list, out: Path, n: int):
-    """One picture: your real reference photos on the left, the new picture on the right. Open it and compare."""
-    left = "".join(f'<figure><img src="{r.as_uri()}"><figcaption>REAL reference: {r.name}</figcaption></figure>' for r in ref_paths[:3])
-    one = len(ref_paths) == 1
-    lw, lcols, lmax = (460, "1fr", 900) if one else (900, "1fr 1fr", 440)
-    page = (f'<!doctype html><meta charset="utf-8"><style>body{{margin:0;background:#222;color:#fff;font:700 22px Arial,sans-serif;width:1800px;height:1000px;display:flex;gap:20px;padding:20px;box-sizing:border-box}}'
-            f'.l{{width:{lw}px;display:grid;grid-template-columns:{lcols};gap:16px;align-content:start}}figure{{margin:0}}figure img{{width:100%;max-height:{lmax}px;object-fit:contain;background:#333}}'
-            f'.r{{flex:1;text-align:center}}.r img{{height:880px;max-width:48%;object-fit:contain;background:#333;margin:0 6px}}figcaption{{padding:6px 0;font-size:20px}}</style>'
-            f'<body><div class="l">{left}</div><div class="r">{"".join(f'<img src="{g.as_uri()}">' for g in gens)}<div>NEW, attempt {n}: does it match the real thing?</div></div></body>')
-    tmp = out.with_suffix(".html")
-    tmp.write_text(page)
-    screenshot(tmp, out, 1800, 1000)
-    tmp.unlink()
-
-
-def cmd_generate(a):
-    client = Path(a.client)
-    env = engines.load_env(client / ".env")
-    io = IO_FACTORY()
-    cfg = engines.load_cfg(client)
-    pack = refs.update_pack(client)
-    paths = concept_paths(client, a.idea)
-    if not paths:
-        raise Fail("no concepts. Run plan first.")
-    made = 0
-    for p in paths:
-        c = json.loads(p.read_text())
-        shot = c.get("shot") or {}
-        iid = c["id"]
-        if not shot.get("scene") and not shot.get("refs"):
-            print(f"skip   {iid}: no shot to generate ({c.get('photo_source') or 'no photo'})")
-            continue
-        if c.get("photo_source") == "client" and not a.redo:
-            print(f"skip   {iid}: uses the client's own photo")
-            continue
-        bad = refs.pack_problems(pack) if shot.get("refs") else []
-        if bad:
-            raise Fail("the reference pack is not finished: " + "; ".join(bad[:3]) + ". Run: ads.py refs")
-        refuse_checks(client, c, pack)
-        lk = load_likeness(client, iid)
-        att = lk["attempts"]
-        if att and att[-1]["status"] == "needs_check":
-            raise Fail(f"{iid}: attempt {att[-1]['n']} has not been checked yet. Open creative/{iid}/compare-{att[-1]['n']}.png, then run likeness.")
-        if att and att[-1]["status"] in ("passed", "confirmed") and not a.redo:
-            print(f"ok     {iid}: attempt {att[-1]['n']} already {att[-1]['status']}. Use --redo to make another.")
-            continue
-        if len(att) >= 1 + int(cfg["redos"]):
-            raise Fail(f"{iid}: {len(att)} attempts and none passed. Stop. Use a real photo for this ad, or change the shot.")
-        fixes = []
-        if att and att[-1]["status"] == "failed":
-            fixes = [f"{k.replace('_', ' ')} did not match the reference" for k, v in att[-1]["items"].items() if v == "fail"]
-            if att[-1].get("note"):
-                fixes.append(att[-1]["note"])
-        n = len(att) + 1
-        chain = engines.build_chain(env, cfg, io, first=a.engine)
-        ratios = ["9:16"] if shot.get("use_tall") else list(cfg["gen_aspects"])     # use_tall: one tall picture serves every size (a layout that crops hard)
-        print(f"{iid}: attempt {n} of {1 + int(cfg['redos'])}. Engines: {' > '.join(chain) or 'none'}. Pictures: {', '.join(ratios)}")
-        files, used, ref_paths = {}, None, []
-        for ratio in ratios:
-            key = ratio.replace(":", "x")
-            prompt, ref_paths = refs.build_prompt(client, shot, pack, fixes, ratio=ratio, layout=c.get("layout", "photo"))
-            job = {"prompt": prompt, "refs": ref_paths, "aspect": ratio}
-            out = client / "creative" / iid / "source" / f"attempt-{n}-{key}.png"
-            try:
-                res = engines.generate(client, chain, env, cfg, job, out, io, a.yes, iid, detail=(n > 1))
-            except engines.NeedYes as e:
-                print(f"Nothing made. {len(ratios)} pictures per attempt ({', '.join(ratios)}), so the price below counts twice.", e)
-                return 2
-            except (engines.OverCap, engines.AllFailed) as e:
-                raise Fail(str(e))
-            for l in res["log"]:
-                print(f"fallback: {l['engine']} {l['kind']}: {l['why']}")
-            print(f"made   {out.relative_to(client)} with {res['engine']} ({res['model']}). {res['price']}")
-            files[key] = str(out.relative_to(client))
-            used = res
-            chain = [res["engine"]] + [x for x in chain if x != res["engine"]]   # stay on the engine that worked
-        first = files[ratios[0].replace(":", "x")]
-        att.append({"n": n, "engine": used["engine"], "model": used["model"], "file": first, "files": files, "refs": shot.get("refs") or [],
-                    "fixes": fixes, "status": "needs_check", "items": {}, "confirmed_by": ""})
-        likeness_path(client, iid).write_text(json.dumps(lk, indent=2) + "\n")
-        wide = files.get("4x5") or first
-        c["photo"], c["photo_source"] = wide, "ai"
-        c["photo_by_size"] = ({s2: files["9x16"] for s2 in SIZES} if shot.get("use_tall") else {"9x16": files["9x16"]}) if "9x16" in files else {}
-        p.write_text(json.dumps(c, indent=2) + "\n")
-        try:
-            make_compare(client, ref_paths, [client / f for f in files.values()], client / "creative" / iid / f"compare-{n}.png", n)
-            print(f"open   creative/{iid}/compare-{n}.png  (real photos on the left, new pictures on the right)")
-        except Fail as e:
-            print("note: no side-by-side picture:", e)
-        print(f"next   check {', '.join(ITEMS)}, then: ads.py likeness --idea {iid} --attempt {n} --pass   (or --fail scene,shape,label_text,...)")
-        made += 1
-    print(f"{made} picture(s) made.")
-    return 0
-
-
-def cmd_likeness(a):
-    client = Path(a.client)
-    lk = load_likeness(client, a.idea)
-    att = [x for x in lk["attempts"] if x["n"] == a.attempt]
-    if not att:
-        raise Fail(f"{a.idea}: no attempt {a.attempt}. Run generate first.")
-    x = att[0]
-    if a.confirm:
-        if x["status"] != "passed":
-            raise Fail("a person can confirm only an attempt that passed the check. Run likeness --pass first.")
-        x["status"], x["confirmed_by"] = "confirmed", a.confirm
-        print(f"confirmed by {a.confirm}: {a.idea} attempt {a.attempt}")
-    else:
-        na = [s for s in (a.na or "").split(",") if s]
-        failed = [s for s in (a.fail or "").split(",") if s]
-        for s in na + failed:
-            if s not in ITEMS:
-                raise Fail(f"unknown item '{s}'. Items: {', '.join(ITEMS)}")
-        if not a.passed and not failed:
-            raise Fail("say --pass, or --fail <items>")
-        if a.passed and failed:
-            raise Fail("--pass and --fail together make no sense")
-        x["items"] = {i: ("n/a" if i in na else "fail" if i in failed else "pass") for i in ITEMS}
-        x["status"] = "failed" if failed else "passed"
-        x["note"] = a.note or ""
-        print(f"{a.idea} attempt {a.attempt}: {x['status']}")
-        if failed:
-            left = 1 + int(engines.load_cfg(client)["redos"]) - len(lk["attempts"])
-            print(f"redo: {left} left. Run generate again (it adds what failed to the prompt)." if left > 0 else "no redos left: use a real photo for this ad.")
-        else:
-            print("next: show the person the compare picture. Only after they say yes: ads.py likeness --idea %s --attempt %d --confirm \"Their Name\"" % (a.idea, a.attempt))
-    likeness_path(client, a.idea).write_text(json.dumps(lk, indent=2) + "\n")
-    return 0
-
-
-def cmd_box(a):
-    """Record where the whole product sits in a generated picture, and draw it on the picture so you can check it by eye."""
-    client = Path(a.client)
-    lk = load_likeness(client, a.idea)
-    if not lk["attempts"]:
-        raise Fail(f"{a.idea}: no picture yet. Run generate first.")
-    x = next((t for t in lk["attempts"] if t["n"] == a.attempt), None) if a.attempt else lk["attempts"][-1]
-    if not x:
-        raise Fail(f"{a.idea}: no attempt {a.attempt}")
-    if a.size not in (x.get("files") or {}):
-        raise Fail(f"{a.idea}: attempt {x['n']} has no {a.size} picture")
-    try:
-        box = [float(v) for v in a.box.split(",")]
-    except ValueError:
-        raise Fail("--box wants 4 numbers: x0,y0,x1,y1")
-    if not checks.box_valid(box):
-        raise Fail("--box wants 4 numbers between 0 and 1 with x0<x1 and y0<y1")
-    x.setdefault("box", {})[a.size] = box
-    likeness_path(client, a.idea).write_text(json.dumps(lk, indent=2) + "\n")
-    src = client / x["files"][a.size]
-    w, h = checks.image_size(src)
-    sc = 900.0 / h
-    page = (f'<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><div style="position:relative;width:{round(w * sc)}px;height:900px">'
-            f'<img src="{src.as_uri()}" style="width:100%;height:100%"><div style="position:absolute;border:4px solid #f0f;box-sizing:border-box;'
-            f'left:{box[0] * 100:.2f}%;top:{box[1] * 100:.2f}%;width:{(box[2] - box[0]) * 100:.2f}%;height:{(box[3] - box[1]) * 100:.2f}%"></div></div>')
-    out = client / "creative" / a.idea / f"box-{x['n']}-{a.size}.png"
-    tmp = out.with_suffix(".html")
-    tmp.write_text(page)
-    screenshot(tmp, out, round(w * sc), 900)
-    tmp.unlink()
-    print(f"saved the {a.size} product box for {a.idea} attempt {x['n']}. Open {out.relative_to(client)}: the pink frame must hug the WHOLE product, cap to base.")
-    return 0
-
-
-def gate_ai(client: Path, c: dict):
-    """An AI picture is used only after the likeness check passed and a person confirmed it, and it is still the same file."""
-    lk = load_likeness(client, c["id"])
-    last = lk["attempts"][-1] if lk["attempts"] else None
-    if not last or c.get("photo") not in (last.get("files") or {"x": last["file"]}).values():
-        raise Fail(f"{c['id']}: the AI picture has no likeness record. Run generate, check it against the real photo, then likeness.")
-    if last["status"] != "confirmed" or not last.get("confirmed_by"):
-        raise Fail(f"{c['id']}: attempt {last['n']} is '{last['status']}'. It needs a passed likeness check and a person's yes "
-                   f"(ads.py likeness --idea {c['id']} --attempt {last['n']} --confirm \"Name\").")
-    for rel in (last.get("files") or {"x": last["file"]}).values():
-        if not (client / rel).exists():
-            raise Fail(f"{c['id']}: {rel} is gone")
+from shoot import ITEMS, cmd_box, cmd_generate, cmd_likeness, gate_ai, load_likeness  # noqa: E402,F401
 
 
 def png_add_text(path: Path, key: str, text: str):
@@ -632,56 +727,258 @@ def png_add_text(path: Path, key: str, text: str):
 
 
 def proof_entries(client: Path) -> list[str]:
-    cj = read_json(client / "client.json", "client.json")
-    return [str(x).strip() for x in ((cj.get("offer") or {}).get("proof") or []) if str(x).strip()]
+    adv = facts(client)
+    return [str(x).strip() for x in ((adv.get("offer") or {}).get("proof") or []) if str(x).strip()]
 
 
 def check_proof(client: Path, cid: str, copy: dict):
-    """The review layout shows a quote and a proof line. Both must come word for word from client.json offer.proof."""
+    """The review layout shows a quote and a proof line. Both must come word for word from offer.proof in advertiser.json (or an old client.json)."""
     entries = proof_entries(client)
     if not entries:
-        raise Fail(f"{cid}: the review layout needs proof, and client.json has none in offer.proof. Add a real review or rating there first.")
+        raise Fail(f"{cid}: the review layout needs proof, and there is none in offer.proof. Add a real review or rating there first.")
     proof = str(copy.get("proof") or "").strip()
     if not proof:
-        raise Fail(f"{cid}: the review layout needs copy.proof (a proof line copied from client.json offer.proof)")
+        raise Fail(f"{cid}: the review layout needs copy.proof (a proof line copied from offer.proof in advertiser.json (or an old client.json))")
     if proof not in entries:
-        raise Fail(f"{cid}: copy.proof '{proof}' is not one of the lines in client.json offer.proof. Proof is never invented.")
+        raise Fail(f"{cid}: copy.proof '{proof}' is not one of the lines in offer.proof in advertiser.json (or an old client.json). Proof is never invented.")
     by = str(copy.get("quote_by") or "").strip()
     if by and not any(by in e for e in entries):
-        raise Fail(f"{cid}: quote_by '{by}' is not in client.json offer.proof next to the quote")
+        raise Fail(f"{cid}: quote_by '{by}' is not in offer.proof in advertiser.json (or an old client.json) next to the quote")
     quote = re.sub(r"\*", "", str(copy.get("headline") or "")).strip().strip("\"\u201c\u201d")
     if not any(quote and quote in e for e in entries):
-        raise Fail(f"{cid}: the quote '{quote}' does not appear in client.json offer.proof. Quotes are never invented.")
+        raise Fail(f"{cid}: the quote '{quote}' does not appear in offer.proof in advertiser.json (or an old client.json). Quotes are never invented.")
 
 
-def render_concept(client: Path, brand: dict, cpath: Path, sizes: list, check_only: bool = False):
+def check_member_win(client: Path, cid: str, copy: dict):
+    """A member win shows a real person's own words, copied from proof word for word, and their name only if that proof line has it."""
+    quote = str(copy.get("quote") or "").strip().strip("\"\u201c\u201d")
+    hit = [e for e in proof_entries(client) if quote and quote in e]
+    if not hit:
+        raise Fail(f"{cid}: the member win '{quote[:50]}' is not in offer.proof word for word. A win is copied from proof, never written for them.")
+    name = str(copy.get("person_name") or "").strip()
+    if name and not any(name in e for e in hit):
+        raise Fail(f"{cid}: the name '{name}' is not in the proof line with that win. Leave person_name empty, or add the name to the proof line if it is true.")
+
+
+def resolve_concept(client: Path, cpath: Path) -> dict:
+    """A variant without its own picture uses its parent's picture, and is checked against the parent's likeness record."""
     c = json.loads(cpath.read_text())
+    if c.get("variant_of") and not c.get("own_picture"):
+        pp = at(client, f"creative/{c['variant_of']}/concept.json")
+        if pp.exists():
+            parent = json.loads(pp.read_text())
+            for k in ("photo", "photo_by_size", "photo_source", "shot"):
+                c[k] = parent.get(k, c.get(k))
+            c["_likeness_owner"] = c["variant_of"]
+    return c
+
+
+BAND_KINDS = ("place", "product", "service", "team")
+
+
+def band_photo(client: Path) -> str:
+    """A photo of the advertiser's own for the 9:16 band under a text card: the first place, product, service or team photo with no named person."""
+    try:
+        pack = refs.load_pack(client)
+    except Exception:
+        return ""
+    for e in pack.get("photos", []):
+        if e.get("kind") in BAND_KINDS and not (e.get("person") or {}).get("present"):
+            p = at(client, e["file"])
+            if p.exists() and not wsfiles.is_research(client, p):
+                return p.as_uri()
+    return ""
+
+
+def drawn_copy(c: dict) -> dict:
+    """The copy as drawn: copy.button_text is the words on the picture; Meta's button name (copy.cta) is used only when it is blank."""
+    copy = dict(c.get("copy", {}))
+    if str(copy.get("button_text") or "").strip():
+        copy["cta"] = copy["button_text"]
+    return copy
+
+
+SCREEN_KINDS = ("screenshot", "result")
+
+
+def real_screen(client: Path, cid: str, rel: str, kinds: dict | None = None) -> tuple:
+    """A picture drawn as the advertiser's own real screen. It must be a picture file, not from the research folder, and listed in the
+    reference pack as a screenshot or a result. The pack is what a person filled in: the skill cannot see where a file came from,
+    so a generated picture is kept out by never being listed as a screenshot. Returns (the file, its width and height)."""
+    p = at(client, str(rel))
+    if not p.is_file():
+        raise Fail(f"{cid}: the screenshot {rel} not found")
+    if wsfiles.is_research(client, p):
+        raise Fail(f"{cid}: the screenshot {rel} sits in the research folder. Those are other advertisers' pictures: use a real screenshot of your own.")
+    if kinds is None:
+        kinds = {str(e.get("file")): e.get("kind") for e in refs.load_pack(client).get("photos", [])}
+    if kinds.get(str(rel)) not in SCREEN_KINDS:
+        raise Fail(f"{cid}: {rel} is not listed as a real screenshot. This look shows only real screens: put it in the photos folder, "
+                   "run python3 scripts/ads.py refs and set its kind to screenshot or result. A generated picture is never shown as a screen.")
+    try:
+        wh = checks.image_size(p)
+    except Exception:
+        wh = None
+    if not wh or not all(wh) or not whole_picture(p):
+        raise Fail(f"{cid}: the screenshot {rel} is not a whole PNG or JPEG picture (the file is cut short or is not a picture). Save it again.")
+    return p, tuple(wh)
+
+
+def png_text(path: Path, key: str) -> str | None:
+    """The note saved in a PNG under this key by png_add_text. None when the file has no such note."""
+    data = Path(path).read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    at_, want = 8, key.encode("latin-1")
+    while at_ + 8 <= len(data):
+        n, kind = struct.unpack(">I", data[at_:at_ + 4])[0], data[at_ + 4:at_ + 8]
+        name, _, text = data[at_ + 8:at_ + 8 + n].partition(b"\0")
+        if kind == b"tEXt" and name == want:
+            return text.decode("latin-1")
+        at_ += 12 + n
+    return None
+
+
+def is_preview(path: Path) -> bool:
+    """True for a picture made by render --preview, whatever it is named now. The mark counts even with no words after it."""
+    try:
+        return png_text(path, "preview") is not None
+    except OSError:
+        return False
+
+
+def whole_picture(path: Path) -> bool:
+    """A PNG that ends with its closing chunk, or a JPEG that ends with its end marker. A file cut short, or only a header, is not
+    a picture the page can draw: it would leave an empty frame."""
+    data = Path(path).read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return len(data) > 57 and data[-8:-4] == b"IEND" and b"IDAT" in data
+    if data[:2] == b"\xff\xd8":
+        return len(data) > 128 and data.rstrip(b"\0\r\n")[-2:] == b"\xff\xd9"
+    return False
+
+
+def work_names(preview: bool) -> tuple:
+    """The build folder and the temporary picture ending for one run. A preview has its own, so it can never hand its picture to
+    a real render of the same ad that is running at the same time, or remove that render's files."""
+    return ("_build-preview", ".preview-rendering") if preview else ("_build", ".rendering")
+
+
+def has_person(c: dict) -> bool:
+    person = (c.get("shot") or {}).get("person") or c.get("person") or {}
+    return isinstance(person, dict) and str(person.get("type") or "none") not in ("none", "")
+
+
+def person_box_needed(c: dict) -> bool:
+    """A generated picture of a person under code-drawn words: the render must know where the person is, so the words go beside them."""
+    return bool(has_person(c) and c.get("layout") in layouts.ZONE_LAYOUTS)     # also when they hold a product: mark both
+
+
+def own_picture_line(iid: str, size: str) -> str:
+    return (f"skipped. The {size} shape is cut from the tall 9x16 master here, and no cut of it keeps the head in the frame with room for the words. "
+            f"It needs its own picture: after the yes, run ads.py generate --idea {iid} --variants, then render again.")
+
+
+def box_command(iid: str, key: str) -> str:
+    return (f"ads.py box --idea {iid} --size {key} --auto (it guesses on a plain background), or --box x0,y0,x1,y1 with fractions of the picture; "
+            "several boxes with ; between them. Then open the box picture: the pink frames must cover the head, face, hands and body, and the product when they hold one")
+
+
+def preview_attempt(client: Path, c: dict, owner: str = "") -> dict:
+    """The newest attempt for a preview: it needs a record and its files, but not the likeness yes (that is what a preview is for)."""
+    iid = owner or c["id"]
+    lk = load_likeness(client, iid)
+    last = lk["attempts"][-1] if lk["attempts"] else None
+    files = (last.get("files") or {"x": last["file"]}) if last else {}
+    if not last or c.get("photo") not in files.values():
+        raise Fail(f"{c['id']}: there is no generated picture to preview yet. Run generate first.")
+    for rel in files.values():
+        if not at(client, rel).exists():
+            raise Fail(f"{c['id']}: {rel} is gone")
+    return last
+
+
+def render_concept(client: Path, brand: dict, cpath: Path, sizes: list, check_only: bool = False, ad_problems: list | None = None,
+                   preview: bool = False):
+    """ad_problems: what is already known to be wrong with the whole ad (a headline over the limit). It fails every size.
+    preview: draw the newest picture inside the layout before it is approved (a stand-in, or a picture still waiting for its yes).
+    A preview is stamped, saved as <size>.preview.png, and never takes the name <size>.png, so it cannot be launched."""
+    c = resolve_concept(client, cpath)
     layout = c.get("layout", "offer")
     if layout not in layouts.LAYOUTS:
         raise Fail(f"{c['id']}: layout '{layout}' is not one of {layouts.LAYOUTS}")
-    copy = dict(c.get("copy", {}))
+    copy = drawn_copy(c)
     if not copy.get("headline"):
         raise Fail(f"{c['id']}: copy.headline is empty")
-    cj = read_json(client / "client.json", "client.json")
+    require_pick(client, c.get("learns_from"), c["id"])
+    check_brief_pick(client, c)
+    route = c.get("route") or ""
+    if route == "card" and not str(c.get("route_reason") or "").strip():
+        raise Fail(f"{c['id']}: a text card needs route_reason (the picked ad is a text card, or you asked for one). Run plan again.")
+    cj = facts(client)
+    w = wsfiles.ws(client)
+    ai = rules.ai_rules(client)
     is_ai = c.get("photo_source") == "ai"
     shot = c.get("shot") or {}
+    if route == "photoshoot" and not c.get("photo"):
+        iid = c.get("_likeness_owner") or c["id"]              # a photoshoot ad is never drawn without its picture
+        last = (load_likeness(client, iid)["attempts"] or [None])[-1]
+        if not last and (layout in layouts.NATIVE or c.get("before_after") or cj.get("sample") or c.get("sample")):
+            pass        # nothing was ever generated: a native look draws itself, and a sample (made-up business) shows a drawn stand-in marked SAMPLE
+        elif last:      # a lost link stops every layout, the native looks too: they would draw initials where the portrait belongs
+            raise Fail(f"{c['id']}: this photoshoot idea has a generated picture on record (attempt {last['n']}) but concept.json no longer points at it, "
+                       f"so it would be drawn with no picture. Put the link back: ads.py plan --idea {iid} --force (it keeps the picture), then render again.")
+        else:
+            raise Fail(f"{c['id']}: this is a photoshoot idea and it has no picture yet. Make it first: ads.py generate --idea {iid} --master "
+                       "(or give a real photo in static_design.photo and run plan again).")
     person = shot.get("person") or c.get("person")
+    attempt = None
+    stamp = "PREVIEW" if preview else ""
     if is_ai:
-        gate_ai(client, c)
+        attempt = preview_attempt(client, c, c.get("_likeness_owner", "")) if preview else gate_ai(client, c, c.get("_likeness_owner", ""))
+        stand_in = attempt.get("kind") == "design" and bool((person or {}).get("stand_in"))
+        if stand_in and not preview:
+            raise Fail(f"{c['id']}: this picture shows the described stand-in. Run generate --person-pass to put the real person in (step two). "
+                       f"To see the stand-in inside the layout with the words first, run: ads.py render --idea {c['id']} --preview")
+        if preview:
+            stamp = "PREVIEW, STAND-IN" if stand_in else ("PREVIEW" if attempt.get("status") == "confirmed" else "PREVIEW, NOT APPROVED")
         pack = refs.load_pack(client)
         if shot.get("scene") or shot.get("refs"):
-            rules.check_scene_text(shot)
-            rules.check_product(shot, pack)
-    if person or layout == "founder":
-        rules.check_person(client, person, is_ai)
-    if layout == "founder":
-        if is_ai or (person or {}).get("type") != "real":
-            raise rules.Refuse("REFUSED: the founder style needs a REAL photo of a real person with their written OK, never an AI picture or an AI person.")
+            rules.check_scene_text(shot, ai)
+            rules.check_product(shot, pack, ai.get("product_real_photo_only", False))
+    if person or layout in ("founder", "founder-post"):
+        rules.check_person(client, person, is_ai, cj, ai)
+    if layout in ("founder", "founder-post"):
+        if (person or {}).get("type") != "real":
+            raise rules.Refuse("REFUSED: the founder looks show the real founder listed in advertiser.json people: a real photo of them, or an AI photoshoot "
+                               "made from their own reference photos. Never an invented person.")
         copy.setdefault("person_name", person.get("name", ""))
         copy.setdefault("person_role", person.get("role", ""))
+        if layout == "founder" and copy.get("name_card") is not True:      # the name card is drawn only when the idea asks for it (name_card true)
+            copy.pop("person_name", None)
+            copy.pop("person_role", None)
+    if layout == "member-win":
+        check_member_win(client, c["id"], copy)
+    if layout == "dashboard":
+        if not c.get("photo") or is_ai:
+            raise Fail(f"{c['id']}: the dashboard look shows a REAL screenshot of the product, tool or numbers (kind screenshot or result in the photos folder). Never an AI picture.")
+        for rel in dict.fromkeys([c["photo"], *(c.get("photo_by_size") or {}).values()]):      # every file a size may draw
+            real_screen(client, c["id"], rel)
+    if layout in SCREEN_ROWS:
+        shots = _screens_from(c["id"], layout, c.get("screens"))
+        copy["_screens"] = []
+        kinds = {str(e.get("file")): e.get("kind") for e in refs.load_pack(client).get("photos", [])}
+        for x in shots:
+            f, wh = real_screen(client, c["id"], x["file"], kinds)
+            copy["_screens"].append({"url": f.as_uri(), "wh": wh, "label": x["label"]})
+        if layout == "labelled-screens":
+            copy["screen_labels"] = [x["label"] for x in shots]
+    if layout == "messages":
+        rules.check_thread(copy)
+    probs0 = list(ad_problems or []) + claims.problems(w, cj, copy, c["id"])
     if layout == "review" and (person or {}).get("type") == "ai":
         raise rules.Refuse("REFUSED: an AI person cannot be the reviewer. Use a scene with no person.")
-    if layout == "stat":
+    if layout == "stat" or copy.get("stat"):
         rules.check_claims(copy, cj)
     if layout == "thread":
         rules.check_thread(copy)
@@ -689,15 +986,19 @@ def render_concept(client: Path, brand: dict, cpath: Path, sizes: list, check_on
         rules.check_before_after(client, c, cj)
         ba = c["before_after"]
         c = {**c, "photo": ba["before"]}
-        copy["_photo2"] = (client / ba["after"]).as_uri()
+        copy["_photo2"] = at(client, ba["after"]).as_uri()
         copy["footer"] = copy.get("footer") or f"Real client photos, {ba['date']}. Results vary."
     if cj.get("sample") or c.get("sample"):
         copy["_sample"] = True
     if layout in layouts.TOP_LAYOUTS and c.get("photo") and (is_ai or c.get("text_top")) and c.get("text_top", True):
         copy["_top"] = True
+    if not c.get("photo"):
+        bp = band_photo(client)
+        if bp:
+            copy["_band_photo"] = bp
     photo = ""
     if c.get("photo"):
-        pp = client / c["photo"]
+        pp = at(client, c["photo"])
         if not pp.exists():
             raise Fail(f"{c['id']}: photo {c['photo']} not found")
         photo = pp.as_uri()
@@ -707,24 +1008,63 @@ def render_concept(client: Path, brand: dict, cpath: Path, sizes: list, check_on
     for s, rel in (c.get("photo_by_size") or {}).items():
         if s not in SIZES:
             raise Fail(f"{c['id']}: photo_by_size has an unknown size {s}")
-        if not (client / rel).exists():
+        if not at(client, rel).exists():
             raise Fail(f"{c['id']}: photo {rel} not found")
-        by_size[s] = (client / rel).as_uri()
+        by_size[s] = at(client, rel).as_uri()
     if layout in layouts.NEEDS_PROOF:
         check_proof(client, c["id"], copy)
     bd = brand
     if c.get("brand"):
         bd = {**brand, **c["brand"]}
+    if copy.get("logo") is False:             # static_design.logo false: this ad carries no logo
+        bd = {**bd, "logo_url": None, "logo_light_url": None}
+    if stamp:
+        copy["_preview"] = stamp
     out_dir = cpath.parent
-    build = out_dir / "_build"
+    build = out_dir / work_names(preview)[0]
     build.mkdir(exist_ok=True)
-    attempt = load_likeness(client, c["id"])["attempts"][-1] if is_ai else None
-    needs_box = bool(is_ai and shot.get("needs_product"))
+    needs_keep = bool(is_ai and person_box_needed(c))        # a person in the picture: the words go in the empty zone beside them
+    needs_box = bool(is_ai and shot.get("needs_product") and not needs_keep)      # a person holding a product: one set of boxes covers both
+    want_side = checks.wanted_side(shot.get("compose") if isinstance(shot.get("compose"), str) else "", (c.get("spec") or {}).get("words_at") or shot.get("words_at") or "")
     closeup = bool(shot.get("closeup"))
     rel_main = c.get("photo") or ""
     rel_by_size = dict(c.get("photo_by_size") or {})
 
     def one(s):
+        """Draw one size under a temporary name, run every check, and only then give it its normal name. The launch step and the
+        ad builder take any <size>.png they find, so a picture that failed must never have that name."""
+        png, failed, tmp = (out_dir / f"{s}{end}.png" for end in ("", ".failed", work_names(preview)[1]))
+        try:
+            line, probs, bad = draw(s, tmp)
+            if check_only:
+                return line, probs
+            if preview:                # a preview never takes or removes the real names
+                pv = out_dir / f"{s}.preview.png"
+                os.replace(tmp, pv)
+                return line.replace(f"{s}.png", f"{s}.preview.png") + f"  preview saved: {wsfiles.rel(client, pv)}", probs
+            if bad:
+                png.unlink(missing_ok=True)
+                os.replace(tmp, failed)
+                line += f"  kept to look at: {wsfiles.rel(client, failed)}"
+            else:
+                os.replace(tmp, png)
+                failed.unlink(missing_ok=True)
+            return line, probs
+        except OwnPicture as e:         # the master of another shape has no crop for this one: say so in one line, draw nothing
+            if preview:
+                (out_dir / f"{s}.preview.png").unlink(missing_ok=True)      # an older preview of this shape would mislead
+                return f"skip   {c['id']}/{s}  {e}", []
+            if not check_only:
+                png.unlink(missing_ok=True)
+            return f"FAIL   {c['id']}/{s}.png  not drawn", [f"{c['id']}/{s}: {e}"]
+        except BaseException:
+            if not check_only and not preview:
+                png.unlink(missing_ok=True)
+            raise
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def draw(s, png):
         W, H = SIZES[s]
         cp, probs = dict(copy), []
         focus = c.get("photo_focus") or ""
@@ -732,68 +1072,180 @@ def render_concept(client: Path, brand: dict, cpath: Path, sizes: list, check_on
             focus = focus.get(s, "")
         pm = c.get("photo_min", 0.44)
         pm = float(pm.get(s, 0.44) if isinstance(pm, dict) else pm)
+        used_rel = rel_by_size.get(s) or rel_main
+        if used_rel:
+            try:
+                cp["_photo_wh"] = checks.image_size(at(client, used_rel))
+            except Exception:
+                cp["_photo_wh"] = None
+        bx = None
         if needs_box:
-            used = rel_by_size.get(s) or rel_main
+            used = used_rel
             key = next((k for k, v in (attempt.get("files") or {}).items() if v == used), None)
             bx = (attempt.get("box") or {}).get(key or "")
-            if not bx or not checks.box_valid(bx):
+            if preview and not (bx and checks.box_valid(bx)):
+                bx = None                # a preview may come before the product box is marked
+                probs.append(f"{c['id']}/{s}: no product box yet, so the preview does not keep the words off the product")
+            elif not bx or not checks.box_valid(bx):
                 raise Fail(f"{c['id']}: no product box for the {key} picture. Open it, then run: ads.py box --idea {c['id']} --size {key} --box x0,y0,x1,y1 (fractions of the picture)")
+        if bx:
             pos, zoom, _ = layouts.parse_focus(focus)
             if float(zoom) != 1.0:
                 raise Fail(f"{c['id']}: photo_focus zoom cannot be used with a product box")
             if not closeup and checks.touches_edge(bx):
                 probs.append(f"{c['id']}/{s}: the product touches the edge of the picture. Make the picture again with room around it, or set shot.closeup for a planned close-up")
-            cb, cut = checks.map_box(bx, checks.image_size(client / used), layouts.photo_rect(layout, W, H), pos)
+            cb, cut = checks.map_box(bx, checks.image_size(at(client, used)), layouts.photo_rect(layout, W, H), pos)
             if cut and not closeup:
                 probs.append(f"{c['id']}/{s}: the frame cuts off the product at this size. Change photo_focus for {s}, or use a picture composed for it")
             cp["_box"] = cb
+        zones, from_master = [None], False
+        if needs_keep:
+            key = next((k for k, v in (attempt.get("files") or {}).items() if v == used_rel), None)
+            boxes = checks.boxes_of((attempt.get("box") or {}).get(key or ""))
+            if not boxes and preview:
+                probs.append(f"{c['id']}/{s}: nobody marked where the person is in the {key} picture, so this preview may put words on them. "
+                             f"Mark it: {box_command(c.get('_likeness_owner') or c['id'], key)}")
+            elif not boxes:
+                raise Fail(f"{c['id']}: nobody marked where the person is in the {key} picture, so the words cannot be kept off them. "
+                           f"Mark it: {box_command(c.get('_likeness_owner') or c['id'], key)}")
+            else:
+                src_wh, rect, gap = checks.image_size(at(client, used_rel)), layouts.photo_rect(layout, W, H), round(W * 0.03)
+                # only the tall master exists so far (the other shapes come from generate --variants after the yes), and nobody set a crop by hand
+                from_master = (s != "9x16" and set(attempt.get("files") or {}) == {"9x16"} and not shot.get("use_tall") and not focus)
+                if focus:
+                    pos, zoom, _ = layouts.parse_focus(focus)
+                    if float(zoom) != 1.0:
+                        raise Fail(f"{c['id']}: photo_focus zoom cannot be used on a picture of a person")
+                    cbs = checks.map_boxes(boxes, src_wh, rect, pos)
+                    found, head_cut = checks.text_zones(cbs, safe_box(s), gap, want_side), checks.head_is_cut(cbs, rect)
+                else:
+                    focus, found, head_cut = checks.best_crop(boxes, src_wh, rect, safe_box(s), gap, want_side)
+                    cbs = checks.map_boxes(boxes, src_wh, rect, focus)
+                if from_master and (head_cut or not found):
+                    raise OwnPicture(own_picture_line(c.get("_likeness_owner") or c["id"], s))
+                if head_cut:
+                    probs.append(f"{c['id']}/{s}: the frame cuts off the top of the person at this size. Give this size its own picture (generate --variants), or set photo_focus for {s}")
+                cp["_keep"] = cbs
+                if found:
+                    zones = found[:2]
+                else:
+                    probs.append(f"{c['id']}/{s}: there is no empty space beside the person for the words at this size. Give this size its own picture "
+                                 "(generate --variants), make the picture again with empty space where the words go, or mark only the face and hands as the box")
         hp = build / f"{s}.html"
-        darkened = 0
-        for boost in (0, 1, 2):         # words hard to read: darken the picture a little, then more, before giving up
-            cp["_boost"] = boost
-            page = layouts.build(layout, (W, H), safe_box(s), bd, cp, by_size.get(s, photo), focus, pm)
-            hp.write_text(page)
-            m = measure_page(hp, W, H, build / f"{s}-notext.png")
-            con = checks.contrast_problems(m["items"], build / f"{s}-notext.png", W, H, label=f"{c['id']}/{s}: ")
-            darkened = boost
-            if not con:
+        shade = "gradient under the words darkened" if cp.get("_keep") else "picture darkened"
+
+        def try_zone(zone):
+            """Draw with the words in this zone. Words hard to read: darken a little, then more, before giving up."""
+            cp["_zone"] = zone
+            for boost in (0, 1, 2):
+                cp["_boost"] = boost
+                hp.write_text(layouts.build(layout, (W, H), safe_box(s), bd, cp, by_size.get(s, photo), focus, pm))
+                m = measure_page(hp, W, H, build / f"{s}-notext.png")
+                con = checks.contrast_problems(m["items"], build / f"{s}-notext.png", W, H, label=f"{c['id']}/{s}: ")
+                if not con or not m["fit"] or m["hit"]:      # a darker gradient cannot fix words that do not fit or that sit on the person
+                    break
+            return m, con, boost
+
+        m, con, darkened = try_zone(zones[0])
+        for z in zones[1:]:
+            if m["fit"] and not m["hit"] and not m["outside"] and not con:
                 break
-        png = out_dir / f"{s}.png"
+            m2, con2, d2 = try_zone(z)
+            if m2["fit"] and not m2["hit"] and not m2["outside"] and not con2:
+                m, con, darkened = m2, con2, d2
+                break
+        else:
+            if len(zones) > 1 and cp.get("_zone") is not zones[0] and not (m["fit"] and not m["hit"] and not m["outside"] and not con):
+                m, con, darkened = try_zone(zones[0])       # no zone passed: show the first choice
+        if from_master and (not m["fit"] or m["hit"]):       # a crop was found, but the words still do not fit beside the person in it
+            raise OwnPicture(own_picture_line(c.get("_likeness_owner") or c["id"], s))
+        bprobs = brandkit.problems(bd, m["items"], build / f"{s}-notext.png", m.get("bg", ""), bool(by_size.get(s, photo) or cp.get("_band_photo")), label=f"{c['id']}/{s}: ")
         if not check_only:
             screenshot(hp, png, W, H)
             if is_ai:
                 png_add_text(png, "ai-disclosure", f"Background picture made with AI ({attempt['engine']}) from reference photos. Words and layout drawn by code.")
-        bad = (not m["fit"]) or m["outside"] or m["hit"] or m["clash"] or con or probs
+            if stamp:
+                png_add_text(png, "preview", f"{stamp}. {PREVIEW_NOTE}")
+        bad = (not m["fit"]) or m["outside"] or m["hit"] or m["clash"] or m.get("onshot") or con or probs or bprobs or probs0
         line = (f"{'FAIL' if bad else 'ok':4}   {c['id']}/{s}.png  {W}x{H}  text fits: {bool(m['fit'])}  outside safe box: {m['outside']}"
-                f"  on product: {len(m['hit'])}  text clashes: {len(m['clash'])}  contrast fails: {len(con)}" + (f"  (picture darkened, step {darkened})" if darkened else ""))
-        if not m["fit"]:
+                f"  on product: {len(m['hit'])}  text clashes: {len(m['clash'])}  contrast fails: {len(con)}  brand: {len(bprobs)}" + (f"  ({shade}, step {darkened})" if darkened else ""))
+        if s == "9x16" and m.get("band", 0) < 0.8:
+            probs.append(f"{c['id']}/9x16: the band under the safe box is empty")
+            bad = True
+        if not m["fit"] and cp.get("_zone") and cp["_zone"]["side"] in ("top", "bottom") and m.get("need"):
+            zr, side = cp["_zone"]["rect"], cp["_zone"]["side"]
+            have, need, gap = round(zr[3] - zr[1]), int(m["need"]), round(W * 0.03)
+            ends = (f"The person has to end above {max(0, int((zr[3] - need - gap) * 100 / H))}% of the height" if side == "bottom"
+                    else f"The person has to start below {min(100, int((zr[1] + need + gap) * 100 / H) + 1)}% of the height")
+            probs.append(f"{c['id']}/{s}: the words need a band about {need} pixels tall and the empty band {'under' if side == 'bottom' else 'above'} the person "
+                         f"is {have} pixels (from {round(zr[1] * 100 / H)}% to {round(zr[3] * 100 / H)}% of the height). {ends}. "
+                         "Make this picture again with the person ending there, or shorten the words")
+        elif not m["fit"] and cp.get("_zone"):
+            zr = cp["_zone"]["rect"]
+            probs.append(f"{c['id']}/{s}: the words do not fit in the empty space beside the person ({round(zr[2] - zr[0])} x {round(zr[3] - zr[1])} pixels, "
+                         f"{cp['_zone']['side']}). Shorten the words, give this size its own picture (generate --variants), or make the picture again with more empty space")
+        elif not m["fit"]:
             probs.append(f"{c['id']}/{s}: text too long for its box")
         if m["outside"]:
             probs.append(f"{c['id']}/{s}: {m['outside']} item(s) outside the safe box ({m['which']})")
         if m["hit"]:
-            probs.append(f"{c['id']}/{s}: words or logo sit on the product ({', '.join(sorted(set(m['hit'])))}). Plan more empty space in the shot, or move the text")
+            probs.append(f"{c['id']}/{s}: words or logo sit on the {'person' if cp.get('_keep') else 'product'} ({', '.join(sorted(set(m['hit'])))}). "
+                         "Plan more empty space in the shot, or move the text")
         if m["clash"]:
             probs.append(f"{c['id']}/{s}: text blocks overlap each other ({', '.join(m['clash'])})")
-        return line, probs + con
+        if m.get("onshot"):
+            probs.append(f"{c['id']}/{s}: the {' and the '.join('logo' if x == 'logo' else x + ' words' for x in sorted(set(m['onshot'])))} "
+                         "sit on top of the framed screenshot. Nothing may cover a real screenshot")
+        return line, probs + con + bprobs, bool(bad)
 
-    return build, [(f"{c['id']}/{s}", (lambda s=s: one(s))) for s in sizes]
+    return build, [(f"{c['id']}/{s}", (lambda s=s: one(s))) for s in sizes], probs0
 
 
-def cmd_render(a):
+STOPS = (Fail, ValueError, RuntimeError, rules.Refuse, advertiser.AdvertiserError, brandkit.BrandError)
+
+
+def set_aside(folder: Path) -> str:
+    """An ad that is stopped before it is drawn must not leave an older picture that can still be launched. Returns what to tell the person."""
+    old = [folder / f"{s}.png" for s in SIZES if (folder / f"{s}.png").exists()]
+    for f in old:
+        os.replace(f, f.with_name(f"{f.stem}.failed.png"))
+    return f" The older pictures for {folder.name} were set aside as *.failed.png." if old else ""
+
+
+def cmd_render(a, check_only: bool | None = None):
     client = Path(a.client)
-    brand = load_brand(client)
+    only = a.check_only if check_only is None else check_only
+    preview = bool(getattr(a, "preview", False)) and not only
+    keep = only or preview            # these two never touch the real <size>.png files
+    try:
+        brand = load_brand(client)
+    except STOPS as e:
+        raise Fail(str(e) + ("" if keep else "".join(set_aside(p.parent) for p in concept_paths(client, a.idea, with_variants=True))))
     sizes = a.sizes.split(",")
     for s in sizes:
         if s not in SIZES:
             raise Fail(f"unknown size {s}. Use 1x1, 4x5 or 9x16")
-    paths = concept_paths(client, a.idea)
+    paths = concept_paths(client, a.idea, with_variants=True)
     if not paths:
         raise Fail("0 concepts to render. Run plan first. (Zero ads is a failure, not a pass.)")
-    problems, tasks, builds = [], [], []
+    lim = head_limits(client)
+    print(f"defaults: {lim['used']}")
+    problems, tasks, builds, stops = [], [], [], []
     for p in paths:
-        bd, t = render_concept(client, brand, p, sizes, a.check_only)
+        try:
+            ad = json.loads(p.read_text()).get("ad") or {}
+            long = [f"{p.parent.name}: headline '{h}' is {len(h)} characters, over the {lim['max']} limit" for h in ad.get("headlines") or [] if len(h) > lim["max"]]
+            bd, t, p0 = render_concept(client, brand, p, sizes, only, long, preview)
+        except STOPS as e:              # look at every ad before stopping, so no stopped ad keeps an older picture
+            stops.append(str(e) + ("" if keep else set_aside(p.parent)))
+            continue
         builds.append(bd)
         tasks += t
+        problems += p0
+    if stops:
+        for bd in builds:
+            shutil.rmtree(bd, ignore_errors=True)
+        raise Fail("\n".join(stops))
     jobs = a.jobs or min(4, os.cpu_count() or 2)
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
@@ -804,18 +1256,39 @@ def cmd_render(a):
     for line, probs in results:
         print(line)
         problems += probs
+    for n in brandkit.note(brand):
+        print(n)
+    if preview:
+        skipped = sum(1 for line, _ in results if line.startswith("skip"))
+        print(f"\nPreview only: {len(results) - skipped} picture(s) saved as <size>.preview.png, each stamped PREVIEW"
+              + (f" ({skipped} shape(s) skipped: they need their own picture first)" if skipped else "") + ". "
+              "A preview is for looking at the design. It is never launched: launch and check take only <size>.png from a real render.")
+        if problems:
+            print("\nA real render would stop on these:")
+            for x in dict.fromkeys(problems):
+                print(" -", x)
+        return 1 if problems else 0
     if problems:
         print("\nFix these, then render again:")
-        for x in problems:
+        for x in dict.fromkeys(problems):
             print(" -", x)
+        if not only:
+            print("\nEach size that failed is saved as <size>.failed.png so you can look at it. It has no <size>.png, so it cannot be launched by mistake.")
         return 1
-    print(f"\nRendered {len(paths)} ad(s) x {len(sizes)} size(s). All checks passed.")
+    print(f"\nRendered {len(paths)} ad(s) x {len(sizes)} size(s). All checks passed." if not only else
+          f"\nChecked {len(paths)} ad(s) x {len(sizes)} size(s). All checks passed (no pictures saved).")
     return 0
 
 
-def cmd_sheet(a):
-    client = Path(a.client)
-    paths = concept_paths(client, None)
+def cmd_brandcheck(a):
+    """The brand and claim checks on every concept, without saving pictures. It cannot be skipped: there is no flag for that."""
+    return cmd_render(a, check_only=True)
+
+
+RH = 560
+
+
+def _sheet_rows(paths: list, label) -> list:
     rows = []
     for p in paths:
         c = json.loads(p.read_text())
@@ -823,7 +1296,23 @@ def cmd_sheet(a):
         if not all(f.exists() for _, f in imgs):
             raise Fail(f"{c['id']}: missing a size. Render first.")
         cells = "".join(f'<div class="c"><img src="{f.as_uri()}" style="height:{RH}px"><span>{s}</span></div>' for s, f in imgs)
-        rows.append(f'<div class="r"><div class="n">{c["id"]}</div><div class="cs">{cells}</div></div>')
+        rows.append(f'<div class="r"><div class="n">{htmllib.escape(label(c))}</div><div class="cs">{cells}</div></div>')
+    return rows
+
+
+def cmd_sheet(a):
+    client = Path(a.client)
+    idea = getattr(a, "variants", None) or getattr(a, "idea", None)
+    if idea:
+        paths = concept_paths(client, idea, with_variants=True)
+        if not paths:
+            raise Fail(f"no concepts for idea '{idea}'. Run plan first.")
+        label = lambda c: f"{c['id']}  " + (f"(variant of {c['variant_of']}: {c['copy'].get('headline', '').replace('*', '')})" if c.get("variant_of")
+                                            else f"(version 1: {c['copy'].get('headline', '').replace('*', '')})")
+    else:
+        paths = concept_paths(client, None)
+        label = lambda c: c["id"]
+    rows = _sheet_rows(paths, label)
     if not rows:
         raise Fail("0 ads to put on a sheet")
     zone = ""
@@ -836,7 +1325,9 @@ def cmd_sheet(a):
             f'.r{{padding:20px 30px 0}}.n{{font-weight:700;font-size:22px;margin-bottom:8px;color:#222}}.cs{{display:flex;gap:24px;align-items:flex-end}}'
             f'.c{{display:flex;flex-direction:column;gap:6px;font-size:16px;color:#555}}.c img{{display:block;box-shadow:0 2px 10px rgba(0,0,0,.25)}}</style>{zone}'
             f'<body><div style="height:10px"></div>{"".join(rows)}</body>')
-    out = Path(a.out).resolve() if a.out else client / "creative" / "contact-sheet.png"
+    name = f"variants-{idea}.png" if idea else "contact-sheet.png"
+    out = Path(a.out).resolve() if a.out else at(client, f"creative/{name}")
+    out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".html")
     tmp.write_text(page)
     screenshot(tmp, out, W, H)
@@ -845,20 +1336,17 @@ def cmd_sheet(a):
     return 0
 
 
-RH = 560
-
-
 def cmd_launch(a):
     client = Path(a.client)
-    cj = read_json(client / "client.json", "client.json")
-    url = cj.get("website") or ""
-    if not url:
-        raise Fail("client.json has no website: the ads need a link")
+    adv = facts(client)
+    url = adv.get("website") or ""
     if a.url:
         url = a.url
-    key = cj.get("client_key") or re.sub(r"[^a-z0-9]+", "-", cj.get("name", "client").lower()).strip("-")
-    campaign = a.campaign or f"{key}-{(cj.get('goal') or {}).get('result', 'leads')}".lower().replace(" ", "-")
-    sheet_p = client / "launch-sheet.json"
+    if not url:
+        raise Fail(f"{wsfiles.FACTS_NAME} has no website: the ads need a link (or pass --url)")
+    key = adv.get("key") or adv.get("client_key") or re.sub(r"[^a-z0-9]+", "-", adv.get("name", "ads").lower()).strip("-")
+    campaign = a.campaign or f"{key}-{(adv.get('goal') or {}).get('result') or 'leads'}".lower().replace(" ", "-")
+    sheet_p = at(client, "launch-sheet.json")
     sheet = json.loads(sheet_p.read_text()) if sheet_p.exists() else []
     if not isinstance(sheet, list):
         raise Fail("launch-sheet.json must be a list of rows")
@@ -866,32 +1354,42 @@ def cmd_launch(a):
     if not paths:
         raise Fail("0 concepts: nothing to add to the launch sheet")
     for p in paths:
-        c = json.loads(p.read_text())
+        c = resolve_concept(client, p)
         files = {}
         for s in SIZES:
             f = p.parent / f"{s}.png"
             if not f.exists():
                 raise Fail(f"{c['id']}/{s}.png is missing. Render first.")
-            files[s] = f"creative/{c['id']}/{s}.png"
+            if is_preview(f):
+                raise Fail(f"{c['id']}/{s}.png is a preview picture (it carries the PREVIEW mark). A preview is never launched. Render first.")
+            files[s] = wsfiles.rel(client, f)
         ad = c.get("ad", {})
         is_ai = c.get("photo_source") == "ai"
-        lk = (load_likeness(client, c["id"])["attempts"] or [{}])[-1] if is_ai else {}
+        lk = (load_likeness(client, c.get("_likeness_owner") or c["id"])["attempts"] or [{}])[-1] if is_ai else {}
         if is_ai and lk.get("status") != "confirmed":
             raise Fail(f"{c['id']}: the AI picture was never confirmed by a person. Run likeness --confirm first.")
-        person_ai = ((c.get("shot") or {}).get("person") or {}).get("type") == "ai"
-        name = f"{c['id']} | static | v1"
-        row = {"ad_name": name, "idea": c["id"], "format": "static", "files": files,
+        person = (c.get("shot") or {}).get("person") or {}
+        person_ai = person.get("type") == "ai"
+        version = c["id"].split("--", 1)[1] if c.get("variant_of") else "v1"
+        name = f"{c.get('variant_of') or c['id']} | static | {version}"
+        note = ""
+        if is_ai:
+            note = AI_NOTE + (" It shows an AI-made person: never present them as a real customer." if person_ai else "")
+            if person.get("type") == "real":
+                note += f" It is an AI photoshoot of {person.get('name')}, made from their own reference photos."
+        row = {"ad_name": name, "idea": c.get("variant_of") or c["id"], "format": "static", "files": files,
                "primary_texts": ad.get("primary_texts", []), "headlines": ad.get("headlines", []),
                "descriptions": ad.get("descriptions", []), "cta": ad.get("cta", "LEARN_MORE"), "url": url,
                "utm": {"source": "meta", "medium": "paid", "campaign": campaign, "term": a.adset, "content": name},
-               "approved": False,
-               "ai": {"generated": is_ai, "engine": lk.get("engine", ""), "model": lk.get("model", ""), "people": "ai" if person_ai else "none_or_real",
-                      "likeness_confirmed_by": lk.get("confirmed_by", ""), "references": lk.get("refs", []),
-                      "note": (AI_NOTE + (" It shows an AI-made person: never present them as a real customer." if person_ai else "")) if is_ai else ""}}
+               "approved": False, "learns_from": (c.get("learns_from") or {}).get("pick", ""), "route": c.get("route", ""), "test": c.get("test", ""),
+               "ai": {"generated": is_ai, "engine": lk.get("engine", ""), "model": lk.get("model", ""),
+                      "people": "ai" if person_ai else ("real_person_ai_photoshoot" if (is_ai and person.get("type") == "real") else "none_or_real"),
+                      "likeness_confirmed_by": lk.get("confirmed_by", ""), "references": lk.get("refs", []), "note": note}}
         sheet = [r for r in sheet if r.get("ad_name") != name] + [row]
         print("row    ", name)
+    sheet_p.parent.mkdir(parents=True, exist_ok=True)
     sheet_p.write_text(json.dumps(sheet, indent=2) + "\n")
-    print(f"wrote launch-sheet.json ({len(sheet)} row(s)). approved stays false until you approve each ad.")
+    print(f"wrote {wsfiles.rel(client, sheet_p)} ({len(sheet)} row(s)). approved stays false until {advertiser.approver(adv)} approve(s) each ad.")
     if a.adset == "ADSET-TBD":
         print("note: utm term is ADSET-TBD. Replace it with the real ad set name before launch (the ad-builder skill does this).")
     return 0
@@ -899,23 +1397,31 @@ def cmd_launch(a):
 
 def cmd_check(a):
     client = Path(a.client)
-    sheet = read_json(client / "launch-sheet.json", "launch-sheet.json")
+    sheet = read_json(at(client, "launch-sheet.json"), "launch-sheet.json")
     static = [r for r in sheet if r.get("format") == "static"]
     if not static:
         raise Fail("0 static rows in launch-sheet.json")
+    lim = head_limits(client)
+    print(f"headline limits: {lim['used']}")
     bad = []
     for r in static:
         for s, rel in (r.get("files") or {}).items():
-            f = client / rel
-            if not f.exists():
+            f = at(client, rel)
+            if Path(str(rel)).name != f"{s}.png":
+                bad.append(f"{r['ad_name']}: {rel} is not a finished picture (a finished one is named {s}.png). A preview or a failed picture is never launched")
+            elif not f.exists():
                 bad.append(f"{r['ad_name']}: {rel} missing")
+            elif is_preview(f):
+                bad.append(f"{r['ad_name']}: {rel} is a preview picture (it carries the PREVIEW mark). A preview is never launched")
             elif png_size(f) != SIZES[s]:
                 bad.append(f"{r['ad_name']}: {rel} is {png_size(f)}, wanted {SIZES[s]}")
         if set(r.get("files", {})) != set(SIZES):
             bad.append(f"{r['ad_name']}: needs all of 1x1, 4x5, 9x16")
         for h in r.get("headlines", []):
-            if len(h) > HEADLINE_MAX:
-                bad.append(f"{r['ad_name']}: headline '{h}' is {len(h)} characters, Facebook feed shows {HEADLINE_MAX}")
+            if len(h) > lim["max"]:
+                bad.append(f"{r['ad_name']}: headline '{h}' is {len(h)} characters, over the {lim['max']} limit")
+            elif len(h) > lim["warn"]:
+                print(f"note   {r['ad_name']}: headline '{h}' is {len(h)} characters; Facebook feed may cut it after {lim['warn']}")
         pt = r.get("primary_texts") or []
         if not pt:
             bad.append(f"{r['ad_name']}: no primary text")
@@ -939,30 +1445,37 @@ def cmd_check(a):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("doctor", cmd_doctor), ("styles", cmd_styles), ("choose", cmd_choose), ("refs", cmd_refs), ("from-url", cmd_from_url), ("plan", cmd_plan),
-                     ("shotplan", cmd_shotplan), ("generate", cmd_generate), ("likeness", cmd_likeness), ("box", cmd_box), ("render", cmd_render),
-                     ("sheet", cmd_sheet), ("launch", cmd_launch), ("check", cmd_check)):
+    for name, fn in (("doctor", cmd_doctor), ("winners", cmd_winners), ("styles", cmd_styles), ("choose", cmd_choose), ("refs", cmd_refs), ("from-url", cmd_from_url),
+                     ("plan", cmd_plan), ("shotplan", cmd_shotplan), ("generate", cmd_generate), ("likeness", cmd_likeness), ("box", cmd_box),
+                     ("render", cmd_render), ("brandcheck", cmd_brandcheck), ("sheet", cmd_sheet), ("launch", cmd_launch), ("check", cmd_check)):
         sp = sub.add_parser(name)
-        sp.add_argument("--client", default=".", help="the client folder (default: this folder)")
+        sp.add_argument("--folder", "--client", dest="client", default=".", help="the ads folder: advertiser.json (or an old client.json) is there (default: this folder)")
         sp.set_defaults(fn=fn)
-        if name in ("plan", "shotplan", "generate", "render", "launch", "choose"):
+        if name in ("plan", "shotplan", "generate", "render", "brandcheck", "launch", "choose", "sheet"):
             sp.add_argument("--idea", help="only this idea id")
         if name == "choose":
             sp.add_argument("--json", action="store_true", help="print the answer as JSON")
-            sp.add_argument("--apply", action="store_true", help="write the best style into brief.json (only where the idea has no style yet)")
+            sp.add_argument("--apply", action="store_true", help="write the route and style into brief.json (only where the idea has none yet)")
         if name == "styles":
             sp.add_argument("--id", help="print only this style's section of references/styles.md")
         if name == "plan":
-            sp.add_argument("--force", action="store_true", help="overwrite concept.json files")
+            sp.add_argument("--force", action="store_true", help="overwrite concept.json files (a generated picture stays linked)")
+            sp.add_argument("--brief-photo", action="store_true", dest="brief_photo",
+                            help="with --force: use the photo the brief names instead of the generated picture, for the idea and its variants")
         if name == "refs":
-            sp.add_argument("--require", action="store_true", help="fail when there are 0 reference photos")
+            sp.add_argument("--require", action="store_true", help="fail when there are 0 reference files")
         if name == "from-url":
             sp.add_argument("url")
             sp.add_argument("--confirm-rights", help="the owner's name, after they say they may use these photos")
         if name == "generate":
             sp.add_argument("--yes", action="store_true", help="yes, spend the money shown")
             sp.add_argument("--engine", choices=["codex", "gemini", "fal", "higgsfield"], help="try this engine first")
-            sp.add_argument("--redo", action="store_true", help="make another attempt")
+            sp.add_argument("--redo", action="store_true", help="make another attempt (never for an approved picture)")
+            sp.add_argument("--master", action="store_true", help="make ONE master picture first; after its yes, run --variants")
+            sp.add_argument("--variants", action="store_true", help="make the other shapes from the approved master picture")
+            sp.add_argument("--person-pass", action="store_true", help="step two for a real person: the picked design, then their own photo")
+            sp.add_argument("--photo-ok", help="the person's name, after they say yes to sending their photo to an image service")
+            sp.add_argument("--edit", action="store_true", help="a hook test edit of an approved picture (one reference and a keep-list)")
         if name == "likeness":
             sp.add_argument("--idea", required=True)
             sp.add_argument("--attempt", type=int, required=True)
@@ -971,18 +1484,23 @@ def main(argv=None) -> int:
             sp.add_argument("--na", help="comma list of items that do not apply (no hands in the picture, say)")
             sp.add_argument("--note")
             sp.add_argument("--confirm", help="the person's name, only after they looked and said yes")
-        if name == "render":
+        if name in ("render", "brandcheck"):
             sp.add_argument("--sizes", default="1x1,4x5,9x16")
             sp.add_argument("--jobs", type=int, default=0, help="pages drawn at the same time (default: up to 4)")
             sp.add_argument("--check-only", action="store_true", help="run every check but do not save the pictures (fast)")
+        if name == "render":
+            sp.add_argument("--preview", action="store_true", help="draw the newest picture inside the layout before it is approved (a stand-in too). "
+                            "Saved as <size>.preview.png with a PREVIEW stamp; never launched")
         if name == "box":
             sp.add_argument("--idea", required=True)
             sp.add_argument("--attempt", type=int)
             sp.add_argument("--size", required=True, choices=["4x5", "9x16"], help="which generated picture the box is for")
-            sp.add_argument("--box", required=True, help="x0,y0,x1,y1 as fractions of the picture, around the whole product")
+            sp.add_argument("--box", help="x0,y0,x1,y1 as fractions of the picture: around the whole product, or around the person (several boxes with ; between them)")
+            sp.add_argument("--auto", action="store_true", help="guess the boxes from the picture (plain background only). Look at the box picture after")
         if name == "sheet":
             sp.add_argument("--out")
             sp.add_argument("--zones", action="store_true", help="draw the 9:16 safe box on the last size")
+            sp.add_argument("--variants", help="this idea id: every variant and size of it side by side")
         if name == "launch":
             sp.add_argument("--campaign")
             sp.add_argument("--adset", default="ADSET-TBD", help="utm_term: the ad set name. The ad-builder skill fills it when it picks the ad set")
@@ -991,7 +1509,7 @@ def main(argv=None) -> int:
     a.client = str(Path(a.client).resolve())
     try:
         return a.fn(a)
-    except (Fail, ValueError, RuntimeError, rules.Refuse, choose.ChooseError) as e:
+    except (Fail, ValueError, RuntimeError, rules.Refuse, choose.ChooseError, advertiser.AdvertiserError, brandkit.BrandError) as e:
         print("STOP:", e, file=sys.stderr)
         return 1
 

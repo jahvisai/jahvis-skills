@@ -1,31 +1,28 @@
-# Is the idea worth making?
+# A reason to act, by business type
 
-The look is the easy part. The idea decides whether anyone clicks. Check each approved idea here before you spend a picture on it. This is a check, not a new idea source: the brief skill writes the ideas.
+An ad needs a reason for someone to act now. That reason must be true. It comes from one of four places, in this order:
 
-## 1. Start from what already worked
+1. **Proof.** A real result, a real count, a real customer or member win copied from `offer.proof`. "212 members write here every week" (when 212 is in your proof).
+2. **Curiosity.** A question your buyers really ask, a surprising true fact, a look inside how you work. "The question we get most."
+3. **A free resource.** A guide, a checklist, a free call or a sample, when you really give one.
+4. **A real event or date.** A launch, a class start, a deadline, a season, an opening, only when it is in `offer.deadline` or `offer.reason_to_act`.
 
-Look at the client's own ads first: which ones brought leads or sales, and at what cost. Work out WHY the winner won, not only which one it was. A plain ad about a real event often beats a pretty lifestyle photo with a clever line, because the reader has a reason to act now.
+When `offer.deadline` and `offer.reason_to_act` are both blank, there is no true reason to act now. Then none is invented: no "this week only", no made-up date, no "spots are filling up". The idea leads with proof or the result instead.
 
-## 2. A reason to act that is true right now
+## What tends to work, by business type
 
-Every idea needs one. "Nice photo plus a clever line" is not a reason.
-
-| Type | Example | Watch for |
+| Business type | Reasons that usually work | Looks that usually fit |
 |---|---|---|
-| Event | "The storm has passed. Now get it checked." | Never treat the reader as a victim. Meta can reject it. No damage pictures. |
-| Calendar date | "Season ends Nov 30." | It goes stale on the date. Write the swap date in the launch notes. |
-| Next season | "Season starts June 1. Members are booked first." | Only if the offer really covers it. |
-| Place | "[Town] and [Town], your local supplier." | Give it its own ad set with that place as the target, or Meta shows a town name to the wrong towns. |
-| Real limit | "The first 100 customers lock this price." | Only if the limit is published and real. No countdowns, no "only 3 left". |
-| Real numbers | "$450 to $700 a year, one at a time" vs "$485" | Only numbers the client publishes. Do not strike through an old price. |
+| Local service (trades, cleaning, repair) | Proof (jobs done, ratings you hold), a free estimate you really give, a real season | photoshoot of the work or team, phone photo, calendar for a real date |
+| Health, dental, beauty | A clear price, a real opening or new hours, a question patients ask | photoshoot of the place and team, offer, FAQ thread (no before and after made with AI) |
+| Shop or product | The product itself, a real launch or restock, a true feature | product photoshoot, feature callout, notes list |
+| Coach, consultant, agency, software | A result with a named source, a free resource, a look at the real tool | dashboard screenshot, founder post, compare |
+| Creator, community or membership | Member wins in their own words, the founder's story, a look inside, a real start date | founder post, dashboard screenshot of the community, member win, AI photoshoot of the founder |
+| Nonprofit | A real count with a source, a real event | stat with source, photoshoot of the work, calendar for a real date |
 
-## 3. Red flags
+## Checks before an idea is made
 
-- Lifestyle scene with a clever line and no reason to act. It looks premium and tests badly.
-- Coupons and dollars off, unless it is a real live promo. Judge it fast.
-- A claim nobody can prove: job counts, response times, "best in town". Get the real number or drop the claim.
-- An idea the client already killed. Check the brief for "killed".
-
-## 4. Test looks against each other
-
-When you want to compare two looks, make both for the same idea with the same words (a pair, "twins") and run them in the same ad set. Then the look is the only thing that changed. After the test, check who responded per look (lead place, sales), not only cost per lead.
+- The reason is in the advertiser's facts. If it is not, ask the person, or lead with proof.
+- The number or date on the picture is in `offer` or `proof`. The render fails otherwise.
+- The idea names its pick (`learns_from`). The reason to act may differ from the pick's: copy the structure, never the claim.
+- Ask the person when an idea depends on something only they know (a date, a free offer, a member's OK to be named).

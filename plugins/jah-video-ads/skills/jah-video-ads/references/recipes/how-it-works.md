@@ -6,7 +6,7 @@ People hesitate because they do not know what happens next. Good for health, leg
 
 ## You need
 
-- The 3 real steps, in the client's own words.
+- The 3 real steps, in the advertiser's own words.
 - What the buyer has at the end. Not a promised result.
 
 ## Steps

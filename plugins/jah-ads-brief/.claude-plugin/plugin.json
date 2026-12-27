@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-brief",
-  "version": "1.0.0",
-  "description": "Score the client's offer on 4 parts, show the weak part with 3 fixes, then write 8 to 10 Meta ad ideas with full copy, learned from competitor ads. A script checks proof, deadlines, banned words and copy length.",
+  "version": "1.1.0",
+  "description": "After you pick the competitor ads you want yours to be like, score your offer on 4 parts and write 8 to 10 Meta ad ideas with full copy, each learning from one pick. A script checks picks, claims, deadlines and banned words.",
   "author": {
     "name": "JAHVIS AI"
   },

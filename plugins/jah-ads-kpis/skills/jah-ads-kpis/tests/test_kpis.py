@@ -124,7 +124,8 @@ class TestNewNumbers(ClientDir):
         self.assertEqual(k["rules"], {
             "stop_base_multiple": 5, "stop_per_result_multiple": 1.5, "min_days": 3, "ignore_recent_days": 2, "keep_min_results": 20,
             "keep_multiple": 1.2, "scale_min_results": 30, "scale_window_days": 28, "scale_step_pct": 20, "scale_every_days": 7,
-            "fatigue_frequency": 3, "fatigue_ctr_drop_pct": 20, "fatigue_cost_rise_pct": 25})
+            "fatigue_frequency": 3, "fatigue_ctr_drop_pct": 20, "fatigue_cost_rise_pct": 25, "watch_multiple": 2})
+        self.assertEqual(set(k["rules_why"]), set(k["rules"]))
         self.assertEqual((k["break_even_roas"], k["max_cost_per_qualified_lead"]), (1.71, 291.67))
         md = (self.d / "kpis.md").read_text()
         self.assertIn("our starting rules", md)
@@ -232,6 +233,266 @@ class TestBuild(ClientDir):
         self.assertIn("under half", out)
 
 
+THREE_ADS = [  # made up: $668 / 30 results = $22.27, while the first ad alone costs $15
+    {"ad": "Ad A", "spend": 300, "results": 20, "cost_per_result": 15, "impressions": 20000, "link_clicks": 300, "link_ctr_pct": 1.5},
+    {"ad": "Ad B", "spend": 208, "results": 8, "cost_per_result": 26, "impressions": 15000, "link_clicks": 150, "link_ctr_pct": 1},
+    {"ad": "Ad C", "spend": 160, "results": 2, "cost_per_result": 80, "impressions": 15000, "link_clicks": 50, "link_ctr_pct": 0.33},
+]
+
+
+class TestOwnAccountCost(ClientDir):
+    def own(self, numbers):
+        rows, _ = kpis.own_entries(numbers, date(2026, 12, 19))
+        return {r["metric"]: r["value"] for r in rows}
+
+    def build(self, numbers):
+        (self.d / "reference").mkdir(exist_ok=True)
+        (self.d / "reference" / "numbers.json").write_text(json.dumps(numbers))
+        code, out = run(kpis.main, ["build", "--dir", str(self.d), "--today", TODAY])
+        self.assertEqual(code, 0, out)
+        return out
+
+    def test_ads_are_added_up_then_divided(self):
+        for numbers in (THREE_ADS, {"ads": THREE_ADS}, {"ads": {a["ad"]: a for a in THREE_ADS}},
+                        {"campaigns": [{"name": "One", "ads": THREE_ADS[:1]}, {"name": "Two", "ads": THREE_ADS[1:]}]},
+                        {"top_ad": THREE_ADS[0], "ads": THREE_ADS}):
+            self.assertEqual(self.own(numbers)["cost_per_result"], 22.27)
+        out = self.build({"ads": THREE_ADS})
+        self.assertIn("Your own cost per result was $22.27", out)
+        self.assertNotIn("$15", out)
+        self.assertIn("30 results in the period, added up from 3 rows", (self.d / "kpis.md").read_text())
+
+    def test_every_row_counts_and_ads_are_not_added_to_campaigns(self):
+        self.assertEqual(self.own({"ads": THREE_ADS + [{"ad": "Ad D", "spend": 332, "results": 10}]})["cost_per_result"], 25)
+        campaigns = [{"name": "One", "spend": 500, "results": 10}, {"name": "Two", "spend": 500, "results": 10}]
+        self.assertEqual(self.own({"ads": THREE_ADS[:2], "campaigns": campaigns})["cost_per_result"], 50)
+
+    def test_other_account_numbers_come_from_all_rows_not_the_first_ad(self):
+        got = self.own({"ads": THREE_ADS})
+        self.assertEqual((got["link_ctr"], got["cost_per_link_click"], got["cpm"]), (1.0, 1.34, 13.36))
+        self.assertNotIn("frequency", got)  # it cannot be added up
+
+    def test_an_account_total_wins_wherever_it_sits(self):
+        total = {"spend": 900, "results": 30, "cost_per_result": 30, "frequency": 2.1}
+        for numbers in ({"ads": THREE_ADS, "account": total}, {"account_90d": total, "ads": THREE_ADS}, {**total, "ads": THREE_ADS},
+                        [*THREE_ADS, {"level": "account", **total}], {"ads": THREE_ADS, "account": {"cost_per_result": 30}}):
+            self.assertEqual(self.own(numbers)["cost_per_result"], 30)
+        self.assertEqual(self.own({"spend": {"total_spend": 668, "total_results": 30, "items": THREE_ADS}})["cost_per_result"], 22.27)
+
+    def test_missing_spend_or_results_is_not_returned(self):
+        no_results = [{"ad": "Ad A", "spend": 300}, {"ad": "Ad B", "spend": 200, "cost_per_result": 20}]
+        one_gap = THREE_ADS[:2] + [{"ad": "Ad C", "spend": 160, "results": None}]
+        spend_only = THREE_ADS[:2] + [{"ad": "Ad C", "spend": 160}]  # must not be skipped: its money counts
+        no_spend = [{"ad": "Ad A", "results": 5, "cost_per_result": 9}, {"ad": "Ad B", "results": 5, "cost_per_result": 9}]
+        audit = {"spend": {"total_spend": 668, "total_results": None, "items": [{**a, "results": None, "cost_per_result": None} for a in THREE_ADS]}}
+        for numbers in ({"ads": no_results}, {"ads": one_gap}, {"ads": spend_only}, {"ads": no_spend}, audit):
+            self.assertNotIn("cost_per_result", self.own(numbers))
+            out = self.build(numbers)
+            self.assertIn("Your own cost per result: not returned", out)
+            self.assertNotIn("Your own cost per result was", out)
+            self.assertIn("not returned", (self.d / "kpis.md").read_text())
+
+    def test_a_top_ads_list_or_one_ad_alone_is_never_the_account(self):
+        top = [{"ad": "Ad A", "spend": 100, "results": 10}, {"ad": "Ad B", "spend": 90, "results": 9}]
+        for numbers in ({"top_ads": top}, {"best_ads": top}, {"spend": {"top_ads": top}}, {"top_ad": top[0]}, {"ad": top[0]},
+                        {"top_ads": {"ads": top}}, {"top_ads": {"spend": 190, "results": 19}}, {"best": {"campaigns": {"items": top}}}):
+            self.assertNotIn("cost_per_result", self.own(numbers))
+            out = self.build(numbers)
+            self.assertIn("Your own cost per result: not returned", out)
+            self.assertIn("only some of the ads", out)
+            self.assertNotIn("$10", out)
+        self.assertEqual(self.own({"top_ads": top, "ads": THREE_ADS})["cost_per_result"], self.own({"ads": THREE_ADS})["cost_per_result"])
+        self.assertEqual(self.own({"top_ads": top, "account": {"spend": 900, "results": 30}})["cost_per_result"], 30)
+
+    def test_a_list_with_one_ad_says_it_is_one_ad(self):
+        self.build({"ads": [{"ad_id": "1", "spend": 100, "results": 2}]})
+        self.assertIn("from the 1 ad or campaign in the file: check that it is the whole account", (self.d / "kpis.md").read_text())
+
+    def test_zero_results_is_not_a_cost_of_zero(self):
+        out = self.build({"ads": [{"ad": "Ad A", "spend": 50, "results": 0}, {"ad": "Ad B", "spend": 40, "results": 0}]})
+        self.assertIn("not returned. The account shows 0 results", out)
+
+
+class TestKeptRules(ClientDir):
+    def build(self, *extra):
+        return run(kpis.main, ["build", "--dir", str(self.d), "--today", TODAY, *extra])
+
+    def saved(self):
+        return json.loads((self.d / "kpis.json").read_text())
+
+    def edit(self, **rules):
+        k = self.saved()
+        k["rules"].update(rules)
+        (self.d / "kpis.json").write_text(json.dumps(k))
+
+    def test_first_build_uses_the_starting_rules(self):
+        code, out = self.build()
+        self.assertEqual((code, self.saved()["rules"]), (0, kpis.DEFAULT_RULES))
+        self.assertEqual(self.saved()["rules_why"], {k: kpis.RULE_WHY[k] for k in kpis.DEFAULT_RULES})
+        self.assertNotIn("Kept your rule", out)
+
+    def test_an_edited_rule_survives_every_rebuild(self):
+        self.build()
+        self.edit(stop_base_multiple=4, min_days=5)
+        for _ in range(2):
+            code, out = self.build()
+            self.assertEqual(code, 0, out)
+            self.assertEqual(self.saved()["rules"], {**kpis.DEFAULT_RULES, "stop_base_multiple": 4, "min_days": 5})
+            self.assertIn("Kept your rule: stop_base_multiple = 4 (the starting rule is 5).", out)
+            self.assertIn("Kept your rule: min_days = 5 (the starting rule is 3).", out)
+        self.assertIn("start with 4 times your target", (self.d / "kpis.md").read_text())
+        self.assertIn("Your own number", self.saved()["rules_why"]["stop_base_multiple"])
+
+    def test_reset_rules_goes_back_to_the_start(self):
+        self.build()
+        self.edit(stop_base_multiple=4)
+        code, out = self.build("--reset-rules")
+        self.assertEqual((code, self.saved()["rules"]), (0, kpis.DEFAULT_RULES))
+        self.assertNotIn("Kept your rule", out)
+
+    def test_a_changed_goal_is_not_taken_for_an_edit(self):
+        self.build()
+        code, out = self.build("--goal-event", "sale")
+        self.assertEqual((code, self.saved()["rules"]["ignore_recent_days"]), (0, 3))
+        self.assertNotIn("Kept your rule", out)
+
+    def test_bad_edits_are_named_and_old_rules_are_replaced(self):
+        self.build()
+        self.edit(min_days="soon")
+        code, out = self.build()
+        self.assertEqual((code, self.saved()["rules"]["min_days"]), (0, 3))
+        self.assertIn("Did not keep your rule min_days", out)
+        self.edit(stop_spend_multiple=2, scale_every_days=4)
+        code, out = self.build()
+        self.assertEqual((code, self.saved()["rules"]), (0, {**kpis.DEFAULT_RULES, "scale_every_days": 4}))  # only the old rule goes
+        self.assertIn("Dropped the old kind of rule (stop_spend_multiple)", out)
+        self.assertIn("Kept your rule: scale_every_days = 4", out)
+        self.assertNotIn("stop_spend_multiple", self.saved()["rules"])
+
+    def test_a_broken_kpis_json_is_never_overwritten(self):
+        (self.d / "kpis.json").write_text('{"rules": {')
+        code, out = self.build()
+        self.assertEqual((code, (self.d / "kpis.json").read_text()), (1, '{"rules": {'))
+        self.assertIn("--reset-rules", out)
+        self.assertEqual(self.build("--reset-rules")[0], 0)
+
+
+def write_folder(root, facts, staged=False, name="advertiser.json"):
+    root = Path(root)
+    ads = root / "marketing" / "ads" if staged else root
+    if staged:
+        for st in ("1-research", "2-creative", "3-launches", "4-reports"):
+            (ads / st).mkdir(parents=True, exist_ok=True)
+    ads.mkdir(parents=True, exist_ok=True)
+    (ads / name).write_text(json.dumps(facts))
+    return ads
+
+
+MEMBERSHIP = {"type": "own", "name": "Calm Coders Club", "goal": {"result": "paid community joins"},
+              "offer": {"what": "A coding membership", "price": "$25 a month", "billing": "monthly"},
+              "economics": {"price_per_month": 25, "months_kept": 6}, "budget": {"monthly": 900}}
+STORE = {"type": "own", "name": "Rye Bakery Shop", "goal": {"result": "online sales"},
+         "offer": {"what": "A sourdough starter kit", "price": "$34", "billing": "one_time"},
+         "economics": {"cost_to_deliver": 14}}
+
+
+class TestThreeKindsOfBusiness(unittest.TestCase):
+    def test_membership_25_a_month_kept_6_months_is_150_and_needs_no_close_rate(self):
+        w = kpis.work_out(MEMBERSHIP, kpis.goal_event_from(MEMBERSHIP, None))
+        self.assertEqual((w["business_kind"], w["goal_event"]), ("membership", "sale"))
+        self.assertEqual(w["value_per_customer"], 150)
+        self.assertEqual(w["max_cost_per_result"], 150)
+        self.assertIsNone(w["close_rate"])
+        self.assertTrue(any("no close rate" in s for s in w["steps"]))
+
+    def test_membership_monthly_cost_is_taken_off_each_month(self):
+        c = json.loads(json.dumps(MEMBERSHIP))
+        c["economics"]["cost_to_deliver"] = 5
+        self.assertEqual(kpis.work_out(c, "sale")["max_cost_per_result"], 120)  # (25 - 5) x 6
+
+    def test_membership_without_months_kept_asks_and_never_guesses(self):
+        c = json.loads(json.dumps(MEMBERSHIP))
+        del c["economics"]["months_kept"]
+        with self.assertRaises(kpis.Fail) as e:
+            kpis.work_out(c, "sale")
+        self.assertIn("months_kept", str(e.exception))
+        self.assertIn("never guessed", str(e.exception))
+        floor = kpis.work_out(c, "sale", months_floor=True)
+        self.assertTrue(floor["estimate"])
+        self.assertEqual(floor["max_cost_per_result"], 25)
+        self.assertTrue(any("ESTIMATE" in s for s in floor["steps"]))
+
+    def test_membership_with_a_free_trial_asks_for_the_trial_to_paid_rate(self):
+        c = json.loads(json.dumps(MEMBERSHIP))
+        c["goal"]["result"] = "free trial signups"
+        with self.assertRaises(kpis.Fail) as e:
+            kpis.work_out(c, kpis.goal_event_from(c, None))
+        self.assertIn("trial_to_paid_rate", str(e.exception))
+        c["economics"]["trial_to_paid_rate"] = 0.4
+        self.assertEqual(kpis.work_out(c, "lead")["max_cost_per_result"], 60)  # 150 x 0.4
+
+    def test_one_time_34_product_with_14_cost_gives_20_and_no_close_rate(self):
+        w = kpis.work_out(STORE, kpis.goal_event_from(STORE, None))
+        self.assertEqual((w["business_kind"], w["max_cost_per_result"], w["close_rate"]), ("direct", 20, None))
+
+    def test_a_lead_business_still_needs_close_rate(self):
+        c = json.loads(json.dumps(CLIENT))
+        del c["economics"]["close_rate"]
+        c["offer"] = {"price": "$1,200", "billing": "one_time"}
+        with self.assertRaises(kpis.Fail) as e:
+            kpis.work_out(c, kpis.goal_event_from(c, None))
+        self.assertIn("close_rate", str(e.exception))
+
+    def test_a_lower_max_cost_per_result_wins_and_is_named(self):
+        c = json.loads(json.dumps(CLIENT))
+        c["economics"]["max_cost_per_result"] = 100
+        w = kpis.work_out(c, "lead")
+        self.assertEqual((w["max_cost_per_result"], w["target_cost_per_result"], w["max_cost_source"]), (100, 50, "advertiser"))
+        self.assertTrue(any("lower than the math ($175)" in s and "$100 is used" in s for s in w["steps"]))
+        c["economics"]["max_cost_per_result"] = 500
+        w = kpis.work_out(c, "lead")
+        self.assertEqual((w["max_cost_per_result"], w["max_cost_source"]), (175, "math"))
+        self.assertTrue(any("the math is used" in s for s in w["steps"]))
+
+    def test_own_business_staged_folder_builds_into_1_research(self):
+        with tempfile.TemporaryDirectory() as t:
+            ads = write_folder(t, MEMBERSHIP, staged=True)
+            code, out = run(kpis.main, ["build", "--folder", t, "--today", TODAY])
+            self.assertEqual(code, 0, out)
+            k = json.loads((ads / "1-research" / "kpis.json").read_text())
+            self.assertEqual((k["business_kind"], k["max_cost_per_result"], k["target_cost_per_result"]), ("membership", 150, 75))
+            self.assertEqual(k["rules"]["watch_multiple"], 2)
+            md = (ads / "1-research" / "kpis.md").read_text()
+            self.assertIn("monthly membership", md)
+            self.assertIn("change any number in kpis.json", md)
+            self.assertNotIn("the client", md.lower())
+            self.assertNotIn(chr(0x2014), md)
+            self.assertFalse((ads / "kpis.json").exists())
+            self.assertEqual(run(V.main, [str(ads / "1-research" / "kpis.json"), "--today", TODAY])[0], 0)
+
+    def test_build_says_which_defaults_it_used(self):
+        with tempfile.TemporaryDirectory() as t:
+            write_folder(t, STORE)
+            code, out = run(kpis.main, ["build", "--client", t, "--today", TODAY])
+            self.assertEqual(code, 0, out)
+            self.assertIn("Defaults used:", out)
+            self.assertIn("change them there", out)
+
+    def test_old_flat_client_json_folder_still_works(self):
+        with tempfile.TemporaryDirectory() as t:
+            write_folder(t, CLIENT, name="client.json")
+            code, out = run(kpis.main, ["build", "--dir", t, "--today", TODAY])
+            self.assertEqual(code, 0, out)
+            k = json.loads((Path(t) / "kpis.json").read_text())
+            self.assertEqual((k["business_kind"], k["max_cost_per_result"]), ("lead", 175.0))
+
+    def test_missing_facts_message_names_both_files(self):
+        with tempfile.TemporaryDirectory() as t:
+            code, out = run(kpis.main, ["math", "--folder", t])
+            self.assertEqual(code, 1)
+            self.assertIn("advertiser.json (or an old client.json)", out)
+
+
 class TestValidator(unittest.TestCase):
     def good(self):
         return {"goal_event": "lead", "target_cost_per_result": 50, "max_cost_per_result": 100,
@@ -270,6 +531,20 @@ class TestValidator(unittest.TestCase):
         self.assertTrue(any("break_even_roas" in e for e in self.check(k)[0]))
         k["break_even_roas"] = None
         self.assertEqual(self.check(k)[0], [])
+
+    def test_new_shapes(self):
+        k = self.good()
+        k.update(business_kind="membership", close_rate=None, months_kept=6, price_per_month=25, value_per_customer=150)
+        k["rules"]["watch_multiple"] = 2
+        self.assertEqual(self.check(k)[0], [])
+        k["business_kind"] = "shop"
+        self.assertTrue(any("business_kind" in e for e in self.check(k)[0]))
+        k = self.good()
+        k.update(business_kind="lead", close_rate=None)
+        self.assertTrue(any("close_rate" in e for e in self.check(k)[0]))
+        k = self.good()
+        k["rules"]["watch_multiple"] = 0
+        self.assertTrue(any("watch_multiple" in e for e in self.check(k)[0]))
 
     def test_empty_fails(self):
         self.assertTrue(self.check({})[0])

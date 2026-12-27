@@ -3,8 +3,10 @@
 
 Usage:
   python3 check_research.py research.md
-  python3 check_research.py research.md --ads research/ads-raw.json --today 2026-12-19
+  python3 check_research.py research.md --ads research/ads-raw.json --today 2026-12-19 [--folder .]
 With --ads, every ranked line's "ID <ad id>" and "<n> days" is compared with the pulled data.
+Research is not done until picked.md holds at least one pick (the ads the user wants theirs to be like).
+The folder is found from research.md (or --folder); old flat folders and new staged folders both work.
 """
 from __future__ import annotations
 
@@ -14,6 +16,9 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import advertiser  # noqa: E402
 
 LABEL = re.compile(r"\[(VERIFIED|ESTIMATE)\]")
 URL = re.compile(r"https?://\S+\.\S+")
@@ -50,6 +55,11 @@ def check(text: str, ads: list[dict] | None, today: date) -> tuple[list[str], li
             errs.append(f"missing section: ## {need}")
     by_id = {str(a.get("ad_archive_id")): a for a in (ads or [])}
     if ranked_key:
+        subs = [l[4:].strip().lower() for l in secs[ranked_key] if l.startswith("### ")]
+        if not any("image" in t for t in subs):
+            errs.append("Ranked ads has no '### Image ads' list. Rank image ads and video ads apart so an image winner is never buried")
+        if not any("video" in t for t in subs):
+            warns.append("Ranked ads has no '### Video ads' list. Add one (write 'none found' when there are none)")
         lines = [l for l in secs[ranked_key] if re.match(r"^\d+\.\s", l)]
         if not lines:
             errs.append("Ranked ads has no numbered lines")
@@ -113,11 +123,21 @@ def check(text: str, ads: list[dict] | None, today: date) -> tuple[list[str], li
     return errs, warns
 
 
+def check_picks(folder) -> list[str]:
+    """An error when picked.md has no pick. Research ends with the user's picks."""
+    ws = advertiser.locate(folder)
+    if advertiser.picks(ws):
+        return []
+    return [f"no picks in {ws.picked_file}. Research is not done: build the board (adlib.py board), show it to the user, "
+            "ask which ads they want theirs to be like and why, then save each with adlib.py pick"]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Check research.md against its rules.")
     ap.add_argument("research")
     ap.add_argument("--ads", help="research/ads-raw.json, to verify ids and days")
     ap.add_argument("--today", help="YYYY-MM-DD, for tests")
+    ap.add_argument("--folder", "--dir", "--client", dest="folder", help="the ads folder (default: found from research.md)")
     a = ap.parse_args(argv)
     p = Path(a.research)
     if not p.exists():
@@ -134,6 +154,7 @@ def main(argv=None) -> int:
             print("ERROR ads-raw.json has 0 ads. A check on 0 items is not a pass")
             return 1
     errs, warns = check(p.read_text(), ads, date.fromisoformat(a.today) if a.today else date.today())
+    errs += check_picks(a.folder or p.resolve().parent)
     for w in warns:
         print("WARN  " + w)
     for e in errs:

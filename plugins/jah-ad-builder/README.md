@@ -1,15 +1,17 @@
 # jah-ad-builder
 
-Takes your finished ads and gets them into Meta **paused**. It checks the offer and the copy, decides where each ad
-goes (an existing ad set, a new ad set or a new campaign) and says why, writes `launch/ad-package.json`, validates it,
-and drafts everything through the `jah-meta` skill. It does not design ads and it never turns an ad on.
+Takes your finished ads and gets them into Meta **paused**, for your own business, a student project or a client. It
+checks the offer and the copy, decides where each ad goes (an existing ad set, a new ad set or a new campaign) and says
+why, writes the ad package, checks it, and drafts everything through the `jah-meta` skill. It does not design ads and
+it never turns an ad on.
 
 ![Example session: drafting paused ads](assets/demo.svg)
 
 ## What it produces
 
-- `launch/ad-package.json`: the structure decision with the reason, the copy, the links and the money.
-- `launch/draft-commands.md` and `.json`: the exact commands, in order, every create with `--status PAUSED`.
+- `ad-package.json` in the launch folder (`launch/` in an old flat folder, `3-launches/` in a staged one): the structure decision with the reason, the copy, the links, the money and what your yes covered.
+- `draft-commands.md` and `.json`: the exact commands, in order, every create with `--status PAUSED`.
+- `build-record.json`: the Meta id of everything built, and anything sent with no id yet. A retry never prints a second create until that item is looked up and recorded.
 - Paused campaign, ad set, creatives and ads in your Meta account, read back to confirm they say PAUSED.
 - A short list of the steps only Ads Manager can do.
 
@@ -26,8 +28,8 @@ Skip it for turning ads on: that is the go-live step in `jah-meta`, with your Ap
 
 | Level | Folder | Use it when |
 |---|---|---|
-| **Global (recommended)** | `~/.claude/skills/jah-ad-builder/` | You run ads for several clients. |
-| Project | `<your-project>/.claude/skills/jah-ad-builder/` | One project holds all clients. Commit the folder. |
+| **Global (recommended)** | `~/.claude/skills/jah-ad-builder/` | You run ads for more than one business, or want it everywhere. |
+| Project | `<your-project>/.claude/skills/jah-ad-builder/` | One project holds your ads folder. Commit the folder. |
 
 ## Install
 
@@ -53,21 +55,22 @@ Run it with `/jah-ad-builder:jah-ad-builder`. Plugin files are replaced on updat
 You need:
 
 - The `jah-meta` skill installed and `jah-meta check` showing OK, and Meta's official ads CLI that it uses [1].
-- A client folder with `client.json`, `kpis.json`, `launch-sheet.json` and the `creative/` files.
-- `META_PAGE_ID` and `META_PIXEL_ID` in the client `.env` file. The skill reads only those 2 IDs from `.env`, never a token.
+- An ads folder with `advertiser.json` (or an old `client.json`), an approved `brief.json` and the finished pictures. `kpis.json` is advised: without it you get a warning that there is no stop rule yet.
+- Optional: a `rules.md` next to `advertiser.json` with your own rules. It can change the default headline limits, dashes and hype words.
+- `META_AD_ACCOUNT_ID`, `META_PAGE_ID` and `META_PIXEL_ID` in the ads folder's `.env` file. The skill reads only those 3 IDs from `.env`, never a token.
 - Python 3.9 or newer.
 
 ## How to use it
 
 ```
-/jah-ad-builder Draft the ads in this client folder in Meta, paused. Tell me where each one goes first.
+/jah-ad-builder Draft the ads in this folder in Meta, paused. Tell me where each one goes first.
 ```
 
 1. It reads the folder and scores the offer (4 parts).
 2. It looks at the account (read only) and decides where each ad goes.
 3. It asks: is this about housing, credit, employment, politics, gambling or financial products?
-4. It writes and validates the package, then the commands.
-5. It runs the commands one at a time through `jah-meta`, and reads every ad back as PAUSED.
+4. It writes and validates the package, then the commands. It builds only when your recorded yes says "build, switched off".
+5. It checks every place the ad account is written agrees, puts that account on every command (`jah-meta --account act_...`), runs the commands one at a time, records each new id, and reads every ad back as PAUSED.
 6. You do the Ads Manager steps it lists.
 
 ## Customize it
@@ -77,7 +80,8 @@ Edit your copy of the skill:
 - **Naming:** the pattern in `references/copy-guide.md`.
 - **Your rules of thumb:** `references/structure-rules.md` (50 results a week, add ads in batches) and `references/launch-and-scale.md` (the 20 percent step is our own rule, change it).
 - **Offer check:** the 4 parts in `references/offer-and-money.md`.
-- **Defaults:** `advantage_audience`, `billing_event` and `countries` in `templates/ad-package.example.json`.
+- **Copy limits for one advertiser:** add lines to their `rules.md` under `## Defaults changed`, for example `- Headline max characters: 60`. No skill edit needed.
+- **Package defaults:** `advantage_audience`, `billing_event`, `countries` and `start_time` in `templates/ad-package.example.json`.
 - **Limits:** `LEARNING_RESULTS_PER_WEEK` in `scripts/ad_package.py`.
 
 ## Troubleshooting
@@ -85,8 +89,10 @@ Edit your copy of the skill:
 | Problem | Fix |
 |---|---|
 | `special_ad_categories is missing` | Answer the question, then write `[]` for none or the category name. |
-| `ids.page_id is missing` | Add `META_PAGE_ID` and `META_PIXEL_ID` to the client `.env`. |
-| `file not found` | The path in `files` is relative to the client folder. Check the name. |
+| `ids.page_id is missing` | Add `META_PAGE_ID` and `META_PIXEL_ID` to the ads folder's `.env`. |
+| `ad account mismatch` | Two files name different ad accounts. Fix the wrong one before anything is built. |
+| `REFUSED. The recorded yes is ...` | Write `"approval": {"covers": "build, switched off", ...}` only after the approver said exactly that. |
+| `file not found` | The path in `files` is relative to the ads folder. Check the name. |
 | "Not approved" from `jah-meta` | Stop. Ask the person. Do not retry unless they say so. |
 | An ad shows ACTIVE | Pause it with `jah-meta ad update <id> --status PAUSED`, then find out how it was turned on. This skill never does it. |
 | Meta rejects the ad set | Read the CLI's own help for ad set creation and compare. The package keys follow that help text. |

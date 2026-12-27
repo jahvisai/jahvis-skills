@@ -1,5 +1,5 @@
 {
-  "about": "Data for scripts/choose.py. Edit the numbers and words here, not the code. Every rule adds points to a style when its condition is true. The style with the most points wins; a tie goes to the style listed first in styles.json.",
+  "about": "Data for scripts/choose.py. The first signal is the picked ad the idea learns from (its look, format and why, matched by pick_signals). The second is the reference pack (what real material is on file). The points in rules only break a tie. A requirement rules a style out only when using it would be dishonest (no real review, no sourced number, no real date) or when the advertiser's own rules.md says so. A missing photo or consent file never rules a picture style out: the picture is made with AI from the scene.",
   "awareness": {
     "cold": [
       "cold",
@@ -59,9 +59,6 @@
       "kind": "service",
       "flags": [],
       "words": [
-        "roof",
-        "roofer",
-        "roofing",
         "plumber",
         "plumbing",
         "hvac",
@@ -76,7 +73,10 @@
         "handyman",
         "gutter",
         "siding",
-        "flooring"
+        "flooring",
+        "garage door",
+        "locksmith",
+        "window cleaning"
       ]
     },
     "dental": {
@@ -269,6 +269,25 @@
         "fundraiser",
         "fundraising"
       ]
+    },
+    "creator": {
+      "name": "creator, community or membership",
+      "kind": "service",
+      "flags": [],
+      "words": [
+        "community",
+        "membership",
+        "members",
+        "creator",
+        "newsletter",
+        "paid group",
+        "subscribers",
+        "subscription",
+        "academy",
+        "club",
+        "content creator",
+        "skool group"
+      ]
     }
   },
   "flag_notes": {
@@ -279,36 +298,28 @@
     "employment": "employment ads: Meta limits targeting for job ads, and no before and after pictures"
   },
   "requirements": {
-    "product_photo": {
-      "reason": "no product photo in brand/references (kind product in pack.json)",
-      "unlock": "add a real photo of the product to brand/references/ and run: python3 scripts/ads.py refs"
-    },
     "real_review": {
-      "reason": "no real review in client.json offer.proof (a quote word for word with its source)",
-      "unlock": "ask the client for a real review and add it to offer.proof"
-    },
-    "founder_ok": {
-      "reason": "no written OK saved in brand/references/consent/ for a real person",
-      "unlock": "get the person's written OK, save it there, and add their photo to brand/references/"
+      "reason": "no real review in advertiser.json offer.proof (a quote word for word with its source)",
+      "unlock": "ask for a real review and add it to offer.proof"
     },
     "sourced_stat": {
       "reason": "no number with a named source and an https link",
       "unlock": "add static_design.stat, source and source_url to the idea"
     },
     "offer_basis": {
-      "reason": "no true price, deadline or guarantee in client.json offer",
+      "reason": "no true price, deadline or guarantee in advertiser.json offer",
       "unlock": "add offer.price, offer.deadline or offer.guarantee"
     },
     "real_question": {
-      "reason": "no real buyer question in client.json faq or static_design.thread",
-      "unlock": "add a question buyers really ask and the true answer to client.json faq"
+      "reason": "no real buyer question in advertiser.json faq or static_design.thread",
+      "unlock": "add a question buyers really ask and the true answer to advertiser.json faq"
     },
     "three_items": {
-      "reason": "fewer than 3 true items for a list (client.json facts, offer.proof or static_design.items)",
-      "unlock": "add 3 or more true facts to client.json facts"
+      "reason": "fewer than 3 true items for a list (advertiser.json facts, offer.proof or static_design.items)",
+      "unlock": "add 3 or more true facts to advertiser.json facts"
     },
     "differences": {
-      "reason": "no true differences to compare (static_design.compare, or 3 or more client.json facts)",
+      "reason": "no true differences to compare (static_design.compare, or 3 or more advertiser.json facts)",
       "unlock": "add static_design.compare with true lines for the usual way and for you"
     },
     "ba_allowed": {
@@ -316,46 +327,69 @@
       "unlock": ""
     },
     "ba_rule": {
-      "reason": "client.json rules say no before and after",
+      "reason": "advertiser.json rules say no before and after",
       "unlock": ""
     },
     "ba_photos": {
-      "reason": "no two real before and after photos with the client's written OK (static_design.before_after)",
-      "unlock": "get two real photos and the client's written OK, then add static_design.before_after"
+      "reason": "no two real before and after photos with the customer's written OK (static_design.before_after)",
+      "unlock": "get two real photos and the customer's written OK, then add static_design.before_after"
+    },
+    "product_photo_if_rules": {
+      "reason": "your rules.md says the product only comes from a real photo of it, and there is no product photo (kind product in pack.json)",
+      "unlock": "add a real photo of the product to the photos folder and run: python3 scripts/ads.py refs"
+    },
+    "listed_person": {
+      "reason": "nobody is listed in people in advertiser.json (or an old client.json), and no written OK is on file",
+      "unlock": "list the person: \"people\": [{\"name\": \"Your Name\", \"role\": \"founder\", \"is_owner\": true}]"
+    },
+    "screenshot": {
+      "reason": "no real screenshot or result in the photos folder (kind screenshot or result in pack.json)",
+      "unlock": "add a real screenshot and run: python3 scripts/ads.py refs"
+    },
+    "member_proof": {
+      "reason": "no member or customer win in offer.proof (a quote word for word)",
+      "unlock": "copy a real win, word for word, into offer.proof"
+    },
+    "real_date": {
+      "reason": "no real date in offer.deadline or offer.reason_to_act",
+      "unlock": "add the true date to offer.deadline. Never invent one"
     }
   },
   "styles": {
     "product-hero": {
       "requires": [
-        "product_photo"
+        "product_photo_if_rules"
       ],
       "picture": "scene",
       "soft": [
         "scene"
       ],
-      "pick_if": "you want the product to look premium and the picture to do the selling"
+      "pick_if": "you want the product to look premium and the picture to do the selling",
+      "route": "photoshoot"
     },
     "bold-type": {
       "requires": [
-        "product_photo"
+        "product_photo_if_rules"
       ],
       "picture": "scene",
       "soft": [
         "scene",
         "short_fact"
       ],
-      "pick_if": "the headline itself is the strongest thing you have"
+      "pick_if": "the headline itself is the strongest thing you have",
+      "route": "photoshoot"
     },
     "feature-callout": {
       "requires": [
-        "product_photo"
+        "product_photo_if_rules"
       ],
       "picture": "scene",
       "soft": [
         "scene",
         "callouts"
       ],
-      "pick_if": "two or three details of the product need pointing out"
+      "pick_if": "two or three details of the product need pointing out",
+      "route": "photoshoot"
     },
     "offer-card": {
       "requires": [
@@ -363,7 +397,8 @@
       ],
       "picture": "none",
       "soft": [],
-      "pick_if": "the price, deadline or guarantee is the main reason to act now"
+      "pick_if": "the price, deadline or guarantee is the main reason to act now",
+      "route": "card"
     },
     "problem-fix": {
       "requires": [],
@@ -371,7 +406,8 @@
       "soft": [
         "problem_fix"
       ],
-      "pick_if": "buyers feel a clear problem and your fix takes one line to say"
+      "pick_if": "buyers feel a clear problem and your fix takes one line to say",
+      "route": "card"
     },
     "us-vs-them": {
       "requires": [
@@ -379,7 +415,8 @@
       ],
       "picture": "optional",
       "soft": [],
-      "pick_if": "buyers are comparing you with the usual way"
+      "pick_if": "buyers are comparing you with the usual way",
+      "route": "card"
     },
     "review-quote": {
       "requires": [
@@ -387,17 +424,19 @@
       ],
       "picture": "optional",
       "soft": [],
-      "pick_if": "buyers need to hear it from a real customer first"
+      "pick_if": "buyers need to hear it from a real customer first",
+      "route": "card"
     },
     "phone-photo": {
       "requires": [
-        "product_photo"
+        "product_photo_if_rules"
       ],
       "picture": "scene",
       "soft": [
         "scene"
       ],
-      "pick_if": "you want it to look like a post from a friend, mostly in Stories"
+      "pick_if": "you want it to look like a post from a friend, mostly in Stories",
+      "route": "photoshoot"
     },
     "text-thread": {
       "requires": [
@@ -405,7 +444,8 @@
       ],
       "picture": "none",
       "soft": [],
-      "pick_if": "buyers keep asking the same question before they buy"
+      "pick_if": "buyers keep asking the same question before they buy",
+      "route": "native"
     },
     "checklist": {
       "requires": [
@@ -413,15 +453,17 @@
       ],
       "picture": "optional",
       "soft": [],
-      "pick_if": "buyers ask what they get for the money"
+      "pick_if": "buyers ask what they get for the money",
+      "route": "card"
     },
     "founder": {
       "requires": [
-        "founder_ok"
+        "listed_person"
       ],
-      "picture": "real",
+      "picture": "scene",
       "soft": [],
-      "pick_if": "buyers want to know who they are dealing with"
+      "pick_if": "buyers want to know who they are dealing with",
+      "route": "photoshoot"
     },
     "stat": {
       "requires": [
@@ -429,7 +471,8 @@
       ],
       "picture": "optional",
       "soft": [],
-      "pick_if": "one sourced number makes the point faster than words"
+      "pick_if": "one sourced number makes the point faster than words",
+      "route": "card"
     },
     "before-after": {
       "requires": [
@@ -439,7 +482,103 @@
       ],
       "picture": "real",
       "soft": [],
-      "pick_if": "two real photos show the result better than words"
+      "pick_if": "two real photos show the result better than words",
+      "route": "native"
+    },
+    "notes": {
+      "requires": [
+        "three_items"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "the picked ad looks like a note or a quick list typed on a phone"
+    },
+    "calendar": {
+      "requires": [
+        "real_date"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "a real date is the reason to act"
+    },
+    "pinned": {
+      "requires": [],
+      "picture": "scene",
+      "soft": [
+        "scene"
+      ],
+      "route": "photoshoot",
+      "pick_if": "the place matters and the picked ad shows a place"
+    },
+    "messages": {
+      "requires": [
+        "real_question"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "the picked ad is a chat or DM screen"
+    },
+    "lockscreen": {
+      "requires": [],
+      "picture": "optional",
+      "soft": [],
+      "route": "native",
+      "pick_if": "the picked ad looks like a phone notification"
+    },
+    "founder-post": {
+      "requires": [
+        "listed_person"
+      ],
+      "picture": "scene",
+      "soft": [],
+      "route": "native",
+      "pick_if": "the owner is the reason people buy and the picked ad is a personal post"
+    },
+    "dashboard": {
+      "requires": [
+        "screenshot"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "a real screen or result is the proof"
+    },
+    "member-win": {
+      "requires": [
+        "member_proof"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "a real member or customer win in their own words sells it"
+    },
+    "screens-row": {
+      "requires": [
+        "screenshot"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "several real screens together show how much is inside"
+    },
+    "labelled-screens": {
+      "requires": [
+        "screenshot"
+      ],
+      "picture": "none",
+      "soft": [],
+      "route": "native",
+      "pick_if": "two or three real screens each stand for one named part of the offer"
+    },
+    "sentence-card": {
+      "requires": [],
+      "picture": "none",
+      "soft": [],
+      "route": "card",
+      "pick_if": "one plain sentence says it better than any picture"
     }
   },
   "soft_needs": {
@@ -827,13 +966,285 @@
       "add": {
         "before-after": 3
       },
-      "because": "there are two real before and after photos with the client's written OK"
+      "because": "there are two real before and after photos with the customer's written OK"
+    },
+    {
+      "if": {
+        "industry": [
+          "creator"
+        ]
+      },
+      "add": {
+        "founder-post": 6,
+        "dashboard": 5,
+        "member-win": 5,
+        "founder": 4,
+        "notes": 3,
+        "messages": 2,
+        "checklist": 1
+      },
+      "because": "people join a creator, community or membership for the person and for proof that members get results"
+    },
+    {
+      "if": {
+        "industry": [
+          "coach",
+          "saas"
+        ]
+      },
+      "add": {
+        "founder-post": 3,
+        "dashboard": 3,
+        "notes": 2
+      },
+      "because": "a real person or a real screen makes a service you cannot hold easier to trust"
+    },
+    {
+      "if": {
+        "industry": [
+          "home-services",
+          "dental",
+          "medical",
+          "fitness",
+          "restaurant"
+        ]
+      },
+      "add": {
+        "pinned": 3,
+        "messages": 2
+      },
+      "because": "local buyers want to see the real place and ask a quick question"
     }
   ],
   "ask": {
-    "industry": "What kind of business is this? Add \"industry\" to client.json (for example roofing, dental, software, nonprofit).",
+    "industry": "What kind of business is this? Add \"business_type\" to advertiser.json (for example plumber, dental, software, membership community, nonprofit).",
     "awareness": "How much do the buyers already know? Add \"awareness\" to the idea in brief.json: cold, knows-problem, knows-options or ready. Without it the choice uses the business type only.",
     "audience": "Who is this ad for? Add \"audience\" to the idea in brief.json (one plain line). It is shown in the answer and never guessed.",
-    "offer": "What is the offer? Add offer.what to client.json."
-  }
+    "offer": "What is the offer? Add offer.what to advertiser.json."
+  },
+  "pick_signals": [
+    {
+      "words": [
+        "text card",
+        "text only",
+        "plain text",
+        "typography",
+        "all text",
+        "text-on-color",
+        "quote card",
+        "bold text"
+      ],
+      "card": true,
+      "styles": [
+        "offer-card",
+        "checklist",
+        "stat",
+        "problem-fix",
+        "us-vs-them",
+        "review-quote"
+      ]
+    },
+    {
+      "words": [
+        "selfie",
+        "founder",
+        "talking to camera",
+        "portrait",
+        "face",
+        "person",
+        "owner",
+        "creator",
+        "coach",
+        "headshot"
+      ],
+      "styles": [
+        "founder-post",
+        "founder",
+        "phone-photo"
+      ]
+    },
+    {
+      "words": [
+        "screenshot",
+        "dashboard",
+        "app screen",
+        "analytics",
+        "stripe",
+        "numbers on screen",
+        "results screen",
+        "software"
+      ],
+      "styles": [
+        "dashboard",
+        "stat"
+      ]
+    },
+    {
+      "words": [
+        "member",
+        "win",
+        "student",
+        "community post",
+        "shoutout",
+        "testimonial post",
+        "result post"
+      ],
+      "styles": [
+        "member-win",
+        "review-quote"
+      ]
+    },
+    {
+      "words": [
+        "notes app",
+        "note",
+        "checklist on phone",
+        "list"
+      ],
+      "styles": [
+        "notes",
+        "checklist"
+      ]
+    },
+    {
+      "words": [
+        "imessage",
+        "text message",
+        "chat",
+        "dm",
+        "messages",
+        "whatsapp"
+      ],
+      "styles": [
+        "messages",
+        "text-thread"
+      ]
+    },
+    {
+      "words": [
+        "notification",
+        "lock screen",
+        "lockscreen"
+      ],
+      "styles": [
+        "lockscreen"
+      ]
+    },
+    {
+      "words": [
+        "calendar",
+        "date",
+        "countdown",
+        "event"
+      ],
+      "styles": [
+        "calendar",
+        "offer-card"
+      ]
+    },
+    {
+      "words": [
+        "location",
+        "pin",
+        "map",
+        "place",
+        "storefront"
+      ],
+      "styles": [
+        "pinned",
+        "phone-photo"
+      ]
+    },
+    {
+      "words": [
+        "review",
+        "stars",
+        "rating",
+        "quote"
+      ],
+      "styles": [
+        "review-quote",
+        "member-win"
+      ]
+    },
+    {
+      "words": [
+        "before and after",
+        "before/after",
+        "side by side"
+      ],
+      "styles": [
+        "before-after",
+        "us-vs-them"
+      ]
+    },
+    {
+      "words": [
+        "versus",
+        "vs",
+        "compare",
+        "comparison"
+      ],
+      "styles": [
+        "us-vs-them"
+      ]
+    },
+    {
+      "words": [
+        "product",
+        "packshot",
+        "flat lay",
+        "bottle",
+        "box",
+        "close-up",
+        "studio shot"
+      ],
+      "styles": [
+        "product-hero",
+        "feature-callout",
+        "bold-type"
+      ]
+    },
+    {
+      "words": [
+        "lifestyle",
+        "ugc",
+        "phone photo",
+        "candid",
+        "hands",
+        "in use",
+        "photo"
+      ],
+      "styles": [
+        "phone-photo",
+        "product-hero",
+        "pinned"
+      ]
+    },
+    {
+      "words": [
+        "price",
+        "offer",
+        "discount",
+        "sale",
+        "deal",
+        "coupon"
+      ],
+      "styles": [
+        "offer-card"
+      ]
+    },
+    {
+      "words": [
+        "stat",
+        "number",
+        "percent",
+        "%"
+      ],
+      "styles": [
+        "stat",
+        "dashboard"
+      ]
+    }
+  ]
 }

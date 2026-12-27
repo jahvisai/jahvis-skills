@@ -112,7 +112,7 @@
        "name": "Dana and Luis",
        "jobs": [
         {
-         "t": "Roof check",
+         "t": "Boiler check",
          "where": "41 Oak St",
          "s": 0,
          "l": 2,
@@ -167,7 +167,7 @@
       }
      ],
      "card": {
-      "title": "Roof check, 41 Oak St",
+      "title": "Boiler check, 41 Oak St",
       "rows": [
        [
         "Customer",

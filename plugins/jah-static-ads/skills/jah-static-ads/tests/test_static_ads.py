@@ -156,7 +156,8 @@ class TestOfficialBriefTemplate(Workspace):
         t = json.loads((HERE / "tests" / "fixtures" / "brief-template.json").read_text())
         i = t["ideas"][0]
         i.update({"id": "price-first", "name": "Price first", "status": "approved", "format": "static", "hook": "Your first visit costs $99",
-                  "main_point": "A clear price before you come in."})
+                  "main_point": "A clear price before you come in.", "learns_from": {"pick": "office-photo-offer"},
+                  "static_design": {"photo": "brand/photos/front-desk.jpg"}})
         i["copy"].update({"primary_texts": ["New patients pay $99 for an exam, X-rays and a cleaning.", "See the price before you book.", "Pick a time online."],
                           "headlines": ["New patient visit, $99", "See the price first", "Book online"], "descriptions": ["Book online", "Same-week visits"],
                           "cta": "Book Now", "on_image_line": "Your first visit costs *$99*"})
@@ -197,11 +198,19 @@ class TestLayouts(Workspace):
                 "items": ["Same-week visits", "Price before we start"], "badge": {"top": "Total", "big": "$99", "bottom": "New patients"},
                 "compare": {"left": ["a", "b"], "right": ["c", "d"]}, "proof": "Rated 4.9 from 212 Google reviews"}
         copy.update(extra.pop("copy", {}))
-        c = {"id": cid, "layout": layout, "copy": copy, "photo": extra.pop("photo", "brand/photos/front-desk.jpg"), "photo_source": "client"}
+        c = {"id": cid, "layout": layout, "copy": copy, "photo": extra.pop("photo", "brand/photos/front-desk.jpg"), "photo_source": "client",
+             "learns_from": {"pick": "office-photo-offer"}, "route": "photoshoot"}
+        if not c["photo"]:
+            c["route"] = ""                   # a photoshoot idea is never drawn without its picture; these check the layout alone
         c.update(extra)
         d = self.client / "creative" / cid
         d.mkdir(parents=True, exist_ok=True)
         (d / "concept.json").write_text(json.dumps(c))
+        bp = self.client / "brief.json"         # render checks that the idea behind a concept is still in brief.json with the same pick
+        brief = json.loads(bp.read_text())
+        if not any(i.get("id") == cid for i in brief["ideas"]):
+            brief["ideas"].append({"id": cid, "name": cid, "status": "proposed", "format": "static", "learns_from": c["learns_from"]})
+            bp.write_text(json.dumps(brief))
         return d
 
     def test_layout_list_has_photo_led_layouts_and_a_review_layout(self):
@@ -223,9 +232,13 @@ class TestLayouts(Workspace):
         extra = {"stat": {"stat": "1 in 3", "source": "Example Survey 2025", "source_url": "https://example.org/s"},
                  "thread": {"thread": [{"from": "them", "text": "Do I need insurance?"}, {"from": "us", "text": "No. Same price for everyone."}]},
                  "problemfix": {"problem": "You find out the price at the desk.", "fix": "We tell you the price before you book."},
-                 "compare": {"compare": {"left": ["Price after", "Weeks to wait", "One size"], "right": ["Price before", "Same week", "Your plan"]}},
+                 "compare": {"compare": {"left": ["Price after", "Weeks to wait", "One size"], "right": ["Price before", "Same week", "Text us, we reply"]}},
                  "checklist": {"items": ["Full exam", "X-rays", "Cleaning", "Price first"], "sub": "No surprise bill."},
                  "offer": {"items": ["Exam", "X-rays", "Cleaning"]}}
+        cj = self.client / "client.json"
+        d = json.loads(cj.read_text())
+        d["offer"]["proof"].append("1 in 3 adults skip the dentist (Example Survey 2025)")       # a stat must be in the proof too
+        cj.write_text(json.dumps(d))
         for layout in ("stat", "thread", "problemfix", "native", "offer", "compare", "checklist"):
             for photo in ("brand/photos/front-desk.jpg", ""):
                 with self.subTest(layout=layout, photo=bool(photo)):

@@ -1,6 +1,6 @@
 """The KPI section in plain words: each number, our target, the average elsewhere, when we step in, the money math, and the rules.
 
-Everything comes from kpis.json and client.json. Nothing is invented: with no number, the cell says so.
+Everything comes from kpis.json and the facts (advertiser.json, or an old client.json). Nothing is invented: with no number, the cell says so.
 """
 import re
 
@@ -101,7 +101,7 @@ def number_rows(client, kpi):
 
 
 def money_rows(client, kpi):
-    """Question and answer pairs, or [] when client.json does not have the 3 numbers."""
+    """Question and answer pairs, or [] when the facts do not have the 3 numbers."""
     e = client.get("economics") or {}
     earn, cost, rate = num(e.get("revenue_per_customer")), num(e.get("cost_to_deliver")), close_rate(client, kpi)
     target, most = num(kpi["target_cost_per_result"]), num(kpi["max_cost_per_result"])

@@ -178,7 +178,7 @@ class Cards(unittest.TestCase):
         x["snapshot"]["cards"] = [{"body": "Card words", "title": "T", "original_image_url": "https://cdn.example/1.jpg"},
                                   {"video_hd_url": "https://cdn.example/2.mp4", "video_preview_image_url": "https://cdn.example/2.jpg"}, {"title": "no media"}, None]
         row = adlib.normalize(x, {"name": "R", "page_id": "1", "tier": "direct"}, TODAY)
-        self.assertEqual(row["media"], [{"type": "image", "url": "https://cdn.example/1.jpg", "card": 1}, {"type": "video", "url": "https://cdn.example/2.mp4", "card": 2}])
+        self.assertEqual(row["media"], [{"type": "image", "url": "https://cdn.example/1.jpg", "card": 1}, {"type": "video", "url": "https://cdn.example/2.mp4", "card": 2, "thumb": "https://cdn.example/2.jpg"}])
         self.assertEqual(row["primary_text"], "Card words")
         self.assertTrue(adlib.usable(row))
 

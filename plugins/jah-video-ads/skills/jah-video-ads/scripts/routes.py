@@ -23,13 +23,17 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = HERE.parent / "settings.json"
 LIKENESS_ITEMS = ["shape", "color", "marks", "parts", "text", "scale"]  # what the person compares
-REFUSED_WORDS = re.compile(r"\b(child|children|kid|kids|baby|babies|toddler|minor|teen|teenager|boy|girl)\b", re.I)
+sys.path.insert(0, str(HERE))
+import policy  # noqa: E402
+
+REFUSED_WORDS = policy.CHILD_WORDS   # kept for old imports; the choice is the advertiser's (policy.child_problem)
 
 
 class Stop(Exception):
@@ -113,27 +117,34 @@ def http(method: str, url: str, headers: dict, body: bytes | None = None, timeou
         raise Stop(f"could not reach the provider: {e.reason}")
 
 
-def data_uri(path: Path) -> str:
-    mt = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
-    return f"data:{mt};base64," + base64.b64encode(path.read_bytes()).decode()
+@dataclass(frozen=True)
+class Outgoing:
+    """A file that passed the gate: its real name and the bytes read from the one file that was checked."""
+    name: str
+    data: bytes
 
 
-def fal_upload(path: Path, key: str) -> str:
+def data_uri(item: Outgoing) -> str:
+    mt = mimetypes.guess_type(item.name)[0] or "application/octet-stream"
+    return f"data:{mt};base64," + base64.b64encode(item.data).decode()
+
+
+def fal_upload(item: Outgoing, key: str) -> str:
     """Put a file in fal's own storage and return its web address. Some models (HeyGen) answer 500 to a file packed
     inside the request, so their route sets upload_files: true. The file is only readable through the address."""
-    mt = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+    mt = mimetypes.guess_type(item.name)[0] or "application/octet-stream"
     base = base_url("https://rest.alpha.fal.ai", "VIDEO_ADS_FAL_STORAGE_BASE")
     init = json.loads(http("POST", f"{base}/storage/upload/initiate?storage_type=fal-cdn-v3",
                            {"Authorization": f"Key {key}", "Content-Type": "application/json"},
-                           json.dumps({"content_type": mt, "file_name": path.name}).encode()))
+                           json.dumps({"content_type": mt, "file_name": item.name}).encode()))
     if not init.get("upload_url") or not init.get("file_url"):
         raise Stop("fal storage did not return an upload address")
-    http("PUT", init["upload_url"], {"Content-Type": mt}, path.read_bytes())
+    http("PUT", init["upload_url"], {"Content-Type": mt}, item.data)
     return init["file_url"]
 
 
-def file_ref(path: Path, r: dict, key: str) -> str:
-    return fal_upload(path, key) if r.get("upload_files") else data_uri(path)
+def file_ref(item: Outgoing, r: dict, key: str) -> str:
+    return fal_upload(item, key) if r.get("upload_files") else data_uri(item)
 
 
 # ---------- price gate and ledger ----------
@@ -253,15 +264,64 @@ def find_still(d: dict, sid: str) -> dict | None:
     return next((i for i in d["items"] if i["id"] == sid), None)
 
 
-def check_prompt(prompt: str) -> None:
-    if REFUSED_WORDS.search(prompt):
-        raise Stop("the prompt shows a child or minor. This skill does not make that. Remove it")
+def check_prompt(prompt: str, client: Path | None = None) -> None:
+    """Children are this advertiser's choice (rules.md), off by default."""
+    p = policy.child_problem(prompt, client or Path("."))
+    if p:
+        raise Stop("the prompt " + p)
+
+
+def check_refs(client: Path, refs: list[str]) -> None:
+    """A competitor's picture or video is never a reference: anything under the research folder is refused."""
+    p = policy.competitor_ref_problem(client, refs, client)
+    if p:
+        raise Stop(p)
+
+
+def outgoing(client: Path, rel) -> Outgoing:
+    """The one gate every file passes right before it leaves this machine for a model. A competitor's file never does.
+    Check and read are one step on one open file: open it, find where it really is (links followed), confirm the open file is
+    that same file, refuse it if it is in the research folder, then read the bytes from the open file. Nothing opens it again."""
+    p = policy.competitor_ref_problem(client, [str(rel)], client)
+    if p:
+        raise Stop(p)
+    path = client / rel
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError as e:
+        raise Stop(f"{rel} could not be opened ({e.strerror})")
+    try:
+        real = os.path.realpath(path)
+        opened, there = os.fstat(fd), os.stat(real)
+        if (opened.st_dev, opened.st_ino) != (there.st_dev, there.st_ino):
+            raise Stop(f"{rel} changed while it was being opened. Check it, then run again")
+        p = policy.competitor_ref_problem(client, [real], client)
+        if p:
+            raise Stop(p)
+        with os.fdopen(os.dup(fd), "rb") as f:
+            data = f.read()
+    finally:
+        os.close(fd)
+    return Outgoing(Path(real).name, data)
+
+
+def check_outgoing(client: Path, rels: list) -> None:
+    for rel in rels:
+        outgoing(client, rel)
+
+
+def person_tries(it: dict | None, person_ref: bool, limit: int) -> int:
+    """A picture of a real person gets fewer tries: after two misses, better reference photos beat more rolls."""
+    return min(limit, policy.PERSON_TRIES) if person_ref or (it or {}).get("person_ref") else limit
 
 
 def register_still(client: Path, sid: str, file: str, refs: list[str], prompt: str, route_name: str, person_ref: bool = False,
-                   permission: str = "") -> dict:
-    """Add a made still (from any route) to the registry. Each call for the same id is one attempt, up to the redo limit."""
-    check_prompt(prompt)
+                   permission: str = "", person: str = "") -> dict:
+    """Add a made still (from any route) to the registry. Each call for the same id is one attempt, up to the redo limit.
+    A real person in the picture: listed in advertiser.json people (or a written permission file, the old way), two tries,
+    and only that person approves the likeness."""
+    check_prompt(prompt, client)
+    check_refs(client, [*refs, file])
     if not refs:
         raise Stop("a still needs at least one reference photo (--ref). AI shows the product only from a reference")
     for rf in refs:
@@ -269,11 +329,13 @@ def register_still(client: Path, sid: str, file: str, refs: list[str], prompt: s
             raise Stop(f"reference {rf} not found")
     if not (client / file).exists():
         raise Stop(f"{file} not found. Save the picture there first")
-    if person_ref and not (permission and (client / permission).exists()):
-        raise Stop("a real person's photo as a reference needs their written permission file (--permission). No file, no still")
+    if person_ref:
+        p = policy.person_problem(client, person, permission, client, "a real person's photo as a reference", "written permission file (--permission)")
+        if p:
+            raise Stop(p)
     d = load_stills(client)
     it = find_still(d, sid)
-    limit = settings()["redo_limit"]["still"]
+    limit = person_tries(it, person_ref, settings()["redo_limit"]["still"])
     if it is None:
         it = {"id": sid, "attempt": 0, "history": []}
         d["items"].append(it)
@@ -281,7 +343,7 @@ def register_still(client: Path, sid: str, file: str, refs: list[str], prompt: s
         raise Stop(f"still '{sid}' already used its {limit} attempts. Change the references or the idea instead of rolling again")
     it["attempt"] += 1
     it.update({"file": file, "refs": refs, "prompt": prompt, "route": route_name, "status": "pending", "person_ref": person_ref,
-               "permission": permission, "likeness": {"sheet": "", "checked": {}}, "approved_by": "", "approved_at": ""})
+               "person": person, "permission": permission, "likeness": {"sheet": "", "checked": {}}, "approved_by": "", "approved_at": ""})
     it["history"].append({"attempt": it["attempt"], "file": file, "route": route_name, "at": now()})
     save_stills(client, d)
     return it
@@ -321,6 +383,8 @@ def approve_still(client: Path, sid: str, by: str, passed: list[str], note: str 
         raise Stop("a person must approve a still: pass --by with their name")
     if not it["likeness"].get("sheet") or not (client / it["likeness"]["sheet"]).exists():
         raise Stop("make the comparison sheet first (still check) and look at it")
+    if it.get("person_ref") and it.get("person") and by.strip().lower() != it["person"].strip().lower():
+        raise Stop(f"only {it['person']} judges a likeness of {it['person']}. Show them the sheet and approve with --by \"{it['person']}\"")
     missing = [i for i in LIKENESS_ITEMS if i not in passed]
     if missing:
         raise Stop("approval needs every likeness item checked by a person. Missing: " + ", ".join(missing)
@@ -340,7 +404,7 @@ def reject_still(client: Path, sid: str, reason: str) -> dict:
     it["status"] = "rejected"
     it["reason"] = reason
     save_stills(client, d)
-    left = settings()["redo_limit"]["still"] - it["attempt"]
+    left = person_tries(it, False, settings()["redo_limit"]["still"]) - it["attempt"]
     print(f"rejected. {left} attempt(s) left for this still." if left > 0 else "rejected. No attempts left: change the references or the idea.")
     return it
 
@@ -348,24 +412,32 @@ def reject_still(client: Path, sid: str, reason: str) -> dict:
 # ---------- paid still ----------
 
 def make_still(client: Path, sid: str, route_name: str, refs: list[str], prompt: str, aspect: str, yes: bool, cap, price, env_file: Path,
-               person_ref: bool = False, permission: str = "") -> int:
+               person_ref: bool = False, permission: str = "", person: str = "", send_ok: bool = False) -> int:
     st = settings()
     r = route(route_name, st)
     if r["kind"] != "fal_image":
         raise Stop(f"route {route_name} is not a paid image route here ({r['kind']}). For the free route run the Codex command in the guide, then 'still add'")
-    check_prompt(prompt)
+    check_prompt(prompt, client)
+    check_refs(client, refs)
+    if person_ref and not send_ok:
+        raise Stop(f"this sends a photo of {person or 'a real person'} to an image service. Ask {person or 'them'} once, then add --send-photo-ok")
     if len(refs) > r["max_refs"]:
         raise Stop(f"{route_name} takes up to {r['max_refs']} reference photos")
     d = load_stills(client)
     it = find_still(d, sid)
-    if it and it["attempt"] >= st["redo_limit"]["still"]:
-        raise Stop(f"still '{sid}' already used its {st['redo_limit']['still']} attempts")
+    if it and it["attempt"] >= person_tries(it, person_ref, st["redo_limit"]["still"]):
+        raise Stop(f"still '{sid}' already used its {person_tries(it, person_ref, st['redo_limit']['still'])} attempts")
     for rf in refs:
         if not (client / rf).exists():
             raise Stop(f"reference {rf} not found")
+    if person_ref:          # every person check runs before any upload; register_still checks again after
+        p = policy.person_problem(client, person, permission, client, "a real person's photo as a reference", "written permission file (--permission)")
+        if p:
+            raise Stop(p)
+    check_outgoing(client, refs)
     amount = gate(client, route_name, r, 1, price, yes, cap, f"still '{sid}'")
     key = read_key(st["env_keys"]["fal"], env_file)
-    payload = {"prompt": prompt, "image_urls": [data_uri(client / x) for x in refs], **r["payload"]}
+    payload = {"prompt": prompt, "image_urls": [data_uri(outgoing(client, x)) for x in refs], **r["payload"]}
     if r["model"].startswith("fal-ai/nano-banana"):
         payload["aspect_ratio"] = aspect
     else:
@@ -381,7 +453,7 @@ def make_still(client: Path, sid: str, route_name: str, refs: list[str], prompt:
         print(fallback_hint("still", route_name, st))
         raise Stop(str(e))
     record(client, route_name, amount, f"still {sid}")
-    register_still(client, sid, f"stills/{sid}.png", refs, prompt, route_name, person_ref, permission)
+    register_still(client, sid, f"stills/{sid}.png", refs, prompt, route_name, person_ref, permission, person)
     print(f"saved stills/{sid}.png. Next: still check, look at the sheet, then still approve")
     return 0
 
@@ -462,21 +534,22 @@ def make_clip(client: Path, role: str, still_id: str, prompt: str, seconds: int,
         raise Stop("--prompt is needed. references/prompts.md has the pattern for each tool")
     if not out_rel:
         raise Stop("--out is needed, for example clips/hook.mp4")
-    check_prompt(prompt)
+    check_prompt(prompt, client)
     if not r["min_seconds"] <= seconds <= r["max_seconds"]:
         raise Stop(f"{role} makes {r['min_seconds']} to {r['max_seconds']} second clips")
     clips_left = st["redo_limit"]["clip"]
     n_made = sum(1 for x in ledger(client)["spent"] if x["what"].startswith(f"clip {still_id} "))
     if n_made > clips_left:
         raise Stop(f"clips from still '{still_id}' reached the redo limit ({clips_left} redos)")
+    check_outgoing(client, [it["file"], *it.get("refs", [])])     # checked again here: a still re-pointed after approval is caught
     amount = gate(client, role, r, seconds, price, yes, cap, f"clip from still '{still_id}'")
     key = read_key(st["env_keys"]["fal"], env_file)
     dur = seconds if r["duration_as"] == "int" else str(seconds)
     if r.get("image_list_field"):
         pics = [it["file"], *[x for x in it["refs"] if (client / x).exists()]][:r["max_refs"]]
-        payload = {"prompt": reference_prompt(prompt, len(pics)), r["image_list_field"]: [data_uri(client / x) for x in pics], "duration": dur, **r["payload"]}
+        payload = {"prompt": reference_prompt(prompt, len(pics)), r["image_list_field"]: [data_uri(outgoing(client, x)) for x in pics], "duration": dur, **r["payload"]}
     else:
-        payload = {"prompt": prompt, r["image_field"]: data_uri(client / it["file"]), "duration": dur, **r["payload"]}
+        payload = {"prompt": prompt, r["image_field"]: data_uri(outgoing(client, it["file"])), "duration": dur, **r["payload"]}
     try:
         fetch_video(client, fal_run(r["model"], payload, key), out_rel)
     except Stop as e:
@@ -515,9 +588,10 @@ def make_presenter(client: Path, still_id: str, audio_rel: str, out_rel: str, ye
     n_made = sum(1 for x in ledger(client)["spent"] if x["what"].startswith(f"presenter {out_rel} "))
     if n_made > st["redo_limit"]["clip"]:
         raise Stop(f"{out_rel} reached the redo limit ({st['redo_limit']['clip']} redos). Change the still or the voice instead")
+    check_outgoing(client, [it["file"], audio_rel])
     amount = gate(client, role, r, seconds, price, yes, cap, f"talking presenter from still '{still_id}'")
     key = read_key(st["env_keys"]["fal"], env_file)
-    payload = {"image_url": file_ref(client / it["file"], r, key), "audio_url": file_ref(client / audio_rel, r, key), **r["payload"]}
+    payload = {"image_url": file_ref(outgoing(client, it["file"]), r, key), "audio_url": file_ref(outgoing(client, audio_rel), r, key), **r["payload"]}
     try:
         fetch_video(client, fal_run(r["model"], payload, key), out_rel)
     except Stop as e:

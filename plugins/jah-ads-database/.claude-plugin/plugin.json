@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-database",
   "version": "1.0.0",
-  "description": "Keep the history of every Meta ads client in one Postgres database: save client files, pull daily numbers, save lead tags, ask questions with read-only SQL, export or delete one client.",
+  "description": "Keep the ads history of your own business or every business you run ads for in one Postgres database: save the ads folder, pull daily numbers, save lead tags, ask with read-only SQL, export or delete one advertiser.",
   "author": {
     "name": "JAHVIS AI"
   },

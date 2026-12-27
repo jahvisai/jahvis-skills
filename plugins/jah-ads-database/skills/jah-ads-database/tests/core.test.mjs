@@ -127,12 +127,13 @@ test('sync refuses a broken file and writes nothing; a file for another client i
   writeJson(path.join(dir, 'brief.json'), { ...b, client_key: 'someone-else' });
   const ok = await run(['sync', '--client', dir], { env });
   assert.equal(ok.code, 0, ok.all);
-  assert.match(ok.stdout, /brief\.json: skipped, it is for client "someone-else"/);
+  assert.match(ok.stdout, /brief\.json: skipped, it is for "someone-else"/);
   assert.equal(await count(d, 'ad_ideas'), 0);
   const empty = path.join(tmp(), 'empty'); fs.mkdirSync(empty);
   const nokey = await run(['sync', '--client', empty], { env });
   assert.equal(nokey.code, 1);
-  assert.match(nokey.stderr, /No client\.json/);
+  assert.match(nokey.stderr, /No advertiser\.json \(or old client\.json\)/);
+  assert.match(nokey.stderr, /jah-meta-client-intake/);
 }));
 
 test('leads refuses columns and cells that look like a person, and saves only tags and money', async () => withDb(async (d) => {

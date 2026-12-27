@@ -4,7 +4,7 @@
   python3 render.py --client . --format pdf          # newest report, as a PDF (needs Chrome, Edge or Chromium)
   python3 render.py --client . --format html --week 2026-12-07
 
-public_view() is the one shape a client may see: no account IDs, no ad IDs, no file names. The HTML page, the plan page
+public_view() is the one shape a reader outside your team (a client, a partner) may see: no account IDs, no ad IDs, no file names. The HTML page, the plan page
 and the portal all use it. The PDF is the HTML page printed by the browser already on this computer.
 Exit codes: 0 written, 1 the PDF could not be made, 2 no report found.
 """
@@ -25,7 +25,10 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
-NO = "no data"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import folders  # noqa: E402
+
+NO = "not returned"  # a number Meta did not send. Never shown as 0
 ACCENT = "#1f4b3f"  # used when delivery.json has no look.accent
 SCHEMA = "ads-report/1"
 # What the status color means. Words always sit beside the color.
@@ -139,7 +142,7 @@ def meanings(n):
 
 
 def public_view(n):
-    """The client-safe report. This is also reports/latest.json, the file a plan page or portal shows."""
+    """The report safe for any reader. This is also reports/latest.json, the file a plan page or portal shows."""
     me, pr, ru, rec = n["meta"], n["prior"], n["rules"], n["client_records"]
     cur, g = n["account"]["currency"], label(n["goal"]["action_type"])
     st, weeks = status_of(n), n.get("weeks_added_up") or 1
@@ -307,7 +310,7 @@ def readable_on(hex_color):
 
 
 def logo_tag(look, client):
-    """The logo, built into the page so the file works alone. Only an image inside the client folder is read."""
+    """The logo, built into the page so the file works alone. Only an image inside the ads folder is read."""
     if not look.get("logo") or client is None:
         return ""
     root = Path(client).resolve()
@@ -395,7 +398,7 @@ def counts_line(v):
 
 
 def quality_line(v):
-    """Leads that were real buyers, and leads that became customers, from the client's own list."""
+    """Leads that were real buyers, and leads that became customers, from the advertiser's own list."""
     x, cur, bits = v["numbers"], v["currency"], []
     for key, one, many, cost in (("qualified", "was a real buyer", "were real buyers", "cost_per_qualified_lead"),
                                  ("customers", "became a customer", "became customers", "cost_per_customer")):
@@ -503,7 +506,7 @@ def to_pdf(html: Path, pdf: Path, browser=None, wait=60):
 
 
 def newest(client: Path, week=None):
-    found = sorted((Path(client) / "reports").glob("%s/numbers.json" % (week or "????-??-??")))
+    found = sorted(folders.reports(client).glob("%s/numbers.json" % (week or "????-??-??")))
     return found[-1].parent if found else None
 
 
@@ -519,11 +522,11 @@ def make_file(folder: Path, fmt: str):
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
     p.add_argument("--week", help="Monday of the report, YYYY-MM-DD (default: the newest)")
     p.add_argument("--format", choices=["pdf", "html", "csv", "md"], default="pdf")
     a = p.parse_args(argv)
-    folder = newest(Path(a.client), a.week)
+    folder = newest(folders.ads(a.client), a.week)
     if not folder or not (folder / "report.html").exists():
         print("No report found. Run report.py first.", file=sys.stderr)
         return 2

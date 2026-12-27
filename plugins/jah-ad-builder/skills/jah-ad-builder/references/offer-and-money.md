@@ -7,11 +7,11 @@ Better copy does not rescue a weak offer. Check the offer before you write a wor
 1. **Who it is for.** Could the right person see the ad and think "that is me"?
 2. **A promise with a number and a time.** "Whiter teeth in 1 visit" has both. "Great service" has neither.
 3. **A way to take the risk off the buyer.** A refund, a free redo, or pay after.
-4. **Proof.** A real number or a real name: 212 reviews, 2,400 visits, a before-and-after the client may use.
+4. **Proof.** A real number or a real name: 212 reviews, 2,400 visits, a real before-and-after photo the advertiser may use (never an AI-made one).
 
-A score under 4 means: say which part is missing and suggest the fix before building ads. Use only facts the client gave you. If there is no proof, drop the proof line. Do not invent one.
+A score under 4 means: say which part is missing and suggest the fix before building ads. Use only facts the advertiser gave you. If there is no proof, drop the proof line. Do not invent one.
 
-## The money math (do this with the client's real numbers)
+## The money math (do this with the advertiser's real numbers)
 
 - **Profit per customer** = what one customer pays minus what it costs to serve them. Example: pays $450, costs $120, profit $330.
 - **Most you can pay for a customer** = profit per customer. At $330 you lose money above $330 a customer.

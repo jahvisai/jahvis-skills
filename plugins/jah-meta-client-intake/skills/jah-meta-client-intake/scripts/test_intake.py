@@ -53,12 +53,15 @@ class InitAndCheck(Base):
         d = Path(self._t.name) / "new"
         code, out, _ = run("init", d, "--key", "acme-co", "--name", "Acme Co")
         self.assertEqual(code, 0)
-        self.assertTrue((d / "client.json").exists() and (d / "form.config.json").exists())
+        # a new client folder gets advertiser.json (type client), not client.json
+        self.assertTrue((d / "advertiser.json").exists() and (d / "form.config.json").exists())
+        self.assertFalse((d / "client.json").exists())
+        self.assertEqual(json.loads((d / "advertiser.json").read_text())["type"], "client")
         self.assertRegex((d / ".gitignore").read_text(), r"(?m)^\.env$")
         code, _, err = run("init", d, "--key", "acme-co", "--name", "Other")
         self.assertEqual(code, 1)
         self.assertIn("already exists", err)
-        self.assertEqual(json.loads((d / "client.json").read_text())["name"], "Acme Co")
+        self.assertEqual(json.loads((d / "advertiser.json").read_text())["name"], "Acme Co")
 
     def test_init_rejects_a_bad_key(self):
         code, _, err = run("init", Path(self._t.name) / "x", "--key", "Bad Key!", "--name", "X")
@@ -329,6 +332,184 @@ console.log(Object.values(store)[0]);
         code, out, err = run("import-answers", self.dir, p)
         self.assertEqual(code, 0, err)
         self.assertEqual(self.client()["tools"]["website_host"], "Wix")
+
+
+OWN_EXAMPLE = SKILL / "examples" / "own-business"
+DESIGN_MD = """---
+name: Test Studio
+colors:
+  canvas: "#0a0c14"
+  text: "#f4eee1"
+  hero: "#2e9bff"
+  accent: "#d99a30"
+fonts:
+  headline: Outfit
+  body: Outfit
+---
+
+# Design
+
+## Never
+
+- Never put the accent color on a headline.
+"""
+OFFER_MD = "# Offer\n\n## What we sell\n\nA monthly membership for home cooks.\n\n## Price\n\n$25 a month\n\n## Proof we may use\n\n- 212 members (counted 2026-01-05)\n"
+
+
+class Setup(unittest.TestCase):
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.addCleanup(self._t.cleanup)
+        self.root = Path(self._t.name)
+        self.dir = self.root / "mine"
+        self.dir.mkdir()
+
+    def facts(self):
+        return json.loads((self.dir / "advertiser.json").read_text())
+
+    def own(self, *extra):
+        return run("setup", "--folder", self.dir, "--type", "own", "--name", "Home Cook Club", *extra)
+
+    def test_own_setup_in_an_empty_folder_makes_advertiser_json_and_no_client_files(self):
+        code, out, err = self.own("--owner", "Sam Rivera", "--result", "sales", "--max-cost", "40",
+                                  "--competitors", "Kitchen Crew, Supper School", "--reason-to-act", "none")
+        self.assertEqual(code, 0, err)
+        d = self.facts()
+        self.assertEqual(d["type"], "own")
+        self.assertEqual(d["name"], "Home Cook Club")
+        self.assertEqual(d["people"], [{"name": "Sam Rivera", "role": "founder", "is_owner": True, "may_appear": True}])
+        self.assertEqual(d["budget"]["approver"], "Sam Rivera")
+        self.assertEqual(d["goal"]["result"], "sales")
+        self.assertEqual(d["economics"]["max_cost_per_result"], 40)
+        self.assertEqual(d["competitors"], ["Kitchen Crew", "Supper School"])
+        self.assertEqual(d["offer"]["reason_to_act"], "")  # "none" never becomes an invented reason
+        for stage in ("1-research", "2-creative", "3-launches", "4-reports"):
+            self.assertTrue((self.dir / stage).is_dir(), stage)
+        self.assertTrue((self.dir / "rules.md").is_file())
+        self.assertFalse((self.dir / "client.json").exists())
+        self.assertFalse((self.dir / "form.config.json").exists())
+        self.assertIn("Still blank", out)
+        self.assertIn("No form", out)
+
+    def test_reason_to_act_none_stores_an_empty_string_and_a_real_one_is_kept(self):
+        self.own("--reason-to-act", "None.")
+        self.assertEqual(self.facts()["offer"]["reason_to_act"], "")
+        self.own("--reason-to-act", "Doors close March 1 for the spring group")
+        self.assertEqual(self.facts()["offer"]["reason_to_act"], "Doors close March 1 for the spring group")
+
+    def test_setup_twice_never_wipes_a_filled_field(self):
+        self.own("--owner", "Sam Rivera", "--result", "sales", "--max-cost", "40", "--competitors", "Kitchen Crew")
+        d = self.facts()
+        d["offer"]["price"] = "$25 a month"
+        d["audience"] = "Busy parents who cook at home"
+        (self.dir / "advertiser.json").write_text(json.dumps(d))
+        code, _, err = run("setup", "--folder", self.dir, "--type", "own", "--competitors", "Supper School", "--owner", "Sam Rivera")
+        self.assertEqual(code, 0, err)
+        d = self.facts()
+        self.assertEqual(d["name"], "Home Cook Club")
+        self.assertEqual(d["offer"]["price"], "$25 a month")
+        self.assertEqual(d["audience"], "Busy parents who cook at home")
+        self.assertEqual(d["goal"]["result"], "sales")
+        self.assertEqual(d["economics"]["max_cost_per_result"], 40)
+        self.assertEqual(d["competitors"], ["Kitchen Crew", "Supper School"])
+        self.assertEqual(len(d["people"]), 1)
+
+    def test_setup_with_a_brand_folder_fills_colors_and_design_rules(self):
+        brand = self.root / "brand"
+        brand.mkdir()
+        (brand / "DESIGN.md").write_text(DESIGN_MD)
+        (brand / "OFFER.md").write_text(OFFER_MD)
+        code, out, err = self.own("--brand", brand, "--result", "sales")
+        self.assertEqual(code, 0, err)
+        d = self.facts()
+        self.assertEqual(d["type"], "own")
+        self.assertEqual(d["goal"]["result"], "sales")
+        self.assertIn("#2e9bff", d["brand"]["colors"])
+        self.assertEqual(d["brand"]["design"]["mode"], "dark")
+        self.assertTrue(d["brand"]["design"]["never"])
+        self.assertIn("Outfit", d["brand"]["fonts"])
+        self.assertEqual(d["offer"]["price"], "$25 a month")
+        self.assertIn("212 members (counted 2026-01-05)", d["offer"]["proof"])
+        self.assertIn("Read the brand files", out)
+
+    def test_a_missing_brand_folder_is_a_plain_error(self):
+        code, _, err = self.own("--brand", self.root / "nope")
+        self.assertEqual(code, 1)
+        self.assertIn("is not a folder", err)
+
+    def test_check_on_an_own_folder_passes_with_no_agency_id(self):
+        self.own("--owner", "Sam Rivera")
+        code, out, err = run("check", self.dir)
+        self.assertEqual(code, 0, err)
+        self.assertIn("type own", out)
+        self.assertNotIn("portfolio", out + err)
+        self.assertEqual(run("check", self.dir, "--require-complete")[0], 2)
+
+    def test_build_form_save_test_and_import_are_refused_on_an_own_folder(self):
+        self.own()
+        for args in (("build-form", self.dir), ("build-form", self.dir, "--offline"),
+                     ("save-test", "https://example.com", "--client-folder", self.dir),
+                     ("import-answers", self.dir, self.dir / "x.json")):
+            code, _, err = run(*args)
+            self.assertEqual(code, 1, args)
+            self.assertIn("client steps", err)
+            self.assertIn("setup", err)
+        self.assertFalse((self.dir / "intake").exists())
+
+    def test_client_setup_adds_the_form_and_still_needs_the_agency_id(self):
+        code, out, err = run("setup", "--folder", self.dir, "--type", "client", "--name", "Acme Plumbing")
+        self.assertEqual(code, 0, err)
+        d = self.facts()
+        self.assertEqual(d["type"], "client")
+        self.assertEqual(d["access"]["ad_account"]["status"], "missing")
+        self.assertTrue((self.dir / "form.config.json").exists())
+        self.assertFalse((self.dir / "client.json").exists())
+        self.assertIn("build-form", out)
+        code, _, err = run("check", self.dir)
+        self.assertEqual(code, 1)
+        self.assertIn("portfolio_id", err)
+
+    def test_the_own_business_example_passes_check(self):
+        d = self.root / "ex"
+        shutil.copytree(OWN_EXAMPLE, d)
+        code, out, err = run("check", d)
+        self.assertEqual(code, 0, err)
+        self.assertIn("type own", out)
+
+
+class OldClientJson(Base):
+    """A flat folder with only client.json keeps working, and stays client.json."""
+
+    def test_old_folder_passes_check_and_import_writes_back_to_client_json(self):
+        self.assertFalse((self.dir / "advertiser.json").exists())
+        self.assertEqual(run("check", self.dir)[0], 0)
+        p = self.dir / "incoming.json"
+        p.write_text(json.dumps(answers()))
+        code, out, err = run("import-answers", self.dir, p)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.client()["budget"]["monthly"], 2000)
+        self.assertFalse((self.dir / "advertiser.json").exists())
+        self.assertNotIn("type", self.client())
+
+    def test_a_client_advertiser_json_with_key_instead_of_client_key_works(self):
+        d = self.client()
+        d["key"] = d.pop("client_key")
+        d["type"] = "client"
+        (self.dir / "advertiser.json").write_text(json.dumps(d))
+        (self.dir / "client.json").unlink()
+        self.assertEqual(run("check", self.dir)[0], 0)
+        p = self.dir / "incoming.json"
+        p.write_text(json.dumps(answers()))
+        code, _, err = run("import-answers", self.dir, p)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads((self.dir / "advertiser.json").read_text())["budget"]["monthly"], 2000)
+        self.assertFalse((self.dir / "client.json").exists())
+
+    def test_validate_client_accepts_both_key_names(self):
+        d = self.client()
+        self.assertEqual(intake.validate_client(d), [])
+        d["key"] = d.pop("client_key")
+        self.assertEqual(intake.validate_client(d), [])
 
 
 class Handler(BaseHTTPRequestHandler):

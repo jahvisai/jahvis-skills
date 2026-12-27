@@ -8,11 +8,11 @@ Meta is changed.
 
 ## What it produces
 
-- `reference/audit-YYYY-MM-DD.md`: the audit. Six sections (setup, tracking, structure, spend with no results, ad
-  fatigue, delivery limits), a ranked fix list with an owner and minutes on every line, and a list called
+- `1-research/account/audit-YYYY-MM-DD.md` (in an old flat folder, `reference/`): the audit. Seven sections (setup, tracking,
+  structure, spend with no results, ad fatigue, delivery limits, spend by country and placement), a ranked fix list with an owner and minutes on every line, and a list called
   **What this audit cannot see**.
-- `reference/numbers.json`: every number the audit used. Anything it could not see is `null`, never 0.
-- `reference/ad-strategy-reference.md`: account snapshot, what works, what does not, open gaps with owners. Later ad
+- `numbers.json`, in the same folder: every number the audit used. Anything Meta did not send is `null` ("not returned" in the audit), never 0.
+- `1-research/ad-strategy-reference.md` (in an old flat folder, `reference/`): account snapshot, what works, what does not, open gaps with owners. Later ad
   skills read it. Your notes in it are kept between runs.
 - A setup-only audit when the account is new or empty (no campaigns yet).
 
@@ -20,7 +20,7 @@ See the full sample: [examples/sample-output.md](examples/sample-output.md).
 
 ## When to use it
 
-- You just got access to a client's ad account and want to know what you are walking into.
+- You just got access to an ad account (your own, a student's or a client's) and want to know what you are walking into.
 - Results got worse, or someone else changed the account, and you want to know where to look first.
 - Before you set the next month's budget.
 
@@ -30,8 +30,8 @@ Skip it for a quick look at yesterday's spend. A daily glance in Ads Manager is 
 
 | Level | Folder | Use it when |
 |---|---|---|
-| **Global (recommended)** | `~/.claude/skills/jah-ads-audit/` | You audit many accounts. Each client keeps its own `.env`. |
-| Project | `<client-folder>/.claude/skills/jah-ads-audit/` | One client per folder, and you want the skill to travel with it. |
+| **Global (recommended)** | `~/.claude/skills/jah-ads-audit/` | You audit more than one account. Each ads folder keeps its own `.env`. |
+| Project | `<ads-folder>/.claude/skills/jah-ads-audit/` | One business per folder, and you want the skill to travel with it. |
 
 ## Install
 
@@ -74,7 +74,7 @@ You need:
 
 - [Claude Code](https://code.claude.com/docs/en/overview) (desktop app or terminal).
 - Python 3.9 or newer (`python3 --version`). The skill uses only what Python ships with.
-- A client folder with a `.env` file holding two names: `META_ACCESS_TOKEN` (a key that can read ads, the
+- An ads folder (with `advertiser.json` or an old `client.json`, both optional) and a `.env` file (there, or in the work folder above it) holding two names: `META_ACCESS_TOKEN` (a key that can read ads, the
   `ads_read` permission is enough) and `META_AD_ACCOUNT_ID` (starts with `act_`). Make sure `.env` is listed in
   `.gitignore`.
 - Optional: `kpis.json` in the same folder with `goal_event` (for example `lead`) and your cost limits. A starter
@@ -100,13 +100,13 @@ python3 -m unittest discover -s ~/.claude/skills/jah-ads-audit/tests
 Other prompts that trigger it:
 
 - `What is wrong with the ads in this account?`
-- `Do a first look at this new client account.`
+- `Do a first look at this ad account.`
 
 ## Customize it
 
 Edit `scripts/audit.py` in your copy:
 
-- The rules that judge an ad live in `kpis.json` under `rules`: `stop_base_multiple`, `stop_per_result_multiple`, `min_days`, `ignore_recent_days`, `keep_min_results`, `keep_multiple`, `scale_min_results`, `scale_window_days`, `scale_step_pct`, `scale_every_days`, `fatigue_frequency`, `fatigue_ctr_drop_pct`, `fatigue_cost_rise_pct`. A `kpis.json` made before this rule is refused. Run `jah-ads-kpis` again.
+- The rules that judge an ad live in `kpis.json` under `rules`: `stop_base_multiple`, `watch_multiple`, `stop_per_result_multiple`, `min_days`, `ignore_recent_days`, `keep_min_results`, `keep_multiple`, `scale_min_results`, `scale_window_days`, `scale_step_pct`, `scale_every_days`, `fatigue_frequency`, `fatigue_ctr_drop_pct`, `fatigue_cost_rise_pct`. A `kpis.json` made before this rule is refused. Run `jah-ads-kpis` again.
 - `DEFAULTS` in `scripts/ad_rules.py`: the same rules, used when `kpis.json` leaves one out.
 - `MIN_IMPRESSIONS`: views an ad needs before a fatigue verdict.
 - `EXPECTED_OBJECTIVE`: which campaign objective fits which goal.
@@ -117,9 +117,11 @@ Edit `scripts/audit.py` in your copy:
 
 | Problem | Fix |
 |---|---|
-| `META_ACCESS_TOKEN and META_AD_ACCOUNT_ID must both be set` | Add both names to `.env` in the client folder. Run it from that folder or pass `--client`. |
+| `META_ACCESS_TOKEN and META_AD_ACCOUNT_ID must both be set` | Add both names to `.env` in the ads folder. Run it from that folder or pass `--folder`. |
 | `CORE READ FAILED account` | The key cannot read this account, or it expired. Check the account is shared with the key's user. Nothing was written. |
 | A section says **no data** | The key may lack a permission for it (the pixel and page reads need more than `ads_read`). The audit lists it under Read errors. |
+| A number says "not returned" | Meta did not send it. It is never shown as 0. |
+| Spend by country says not returned | The key could not read the breakdown, or there was no spend. Nothing is flagged then. |
 | Results say no data | Set `goal_event` in `kpis.json`, or pass `--goal-event lead`. |
 | "event was recorded 0 times" | Either nobody converted or tracking is off. Prove tracking before you judge any ad. |
 | Calls fail with a version error | Set `META_API_VERSION` in `.env` to a version Meta lists as current, or edit `DEFAULT_VERSION`. |

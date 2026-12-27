@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Audit a Meta ad account from read-only data and write the audit files.
 
-  python3 audit.py --client .                      # pull now (GET only), then write the files
-  python3 audit.py --client . --raw raw/           # use data saved by pull_account.py --out raw/
+  python3 audit.py --folder .                      # pull now (GET only), then write the files (--client . works the same)
+  python3 audit.py --folder . --raw raw/           # use data saved by pull_account.py --out raw/
 
-Writes, inside the client folder:
+Works for your own business or a client. Writes, inside the ads folder (in a staged folder, 1-research/account/):
   reference/audit-YYYY-MM-DD.md   the readable audit
-  reference/numbers.json          every number, with "no data" as null
-Reads (all optional): kpis.json, client.json. Nothing is changed in Meta.
+  reference/numbers.json          every number, with a number Meta did not return as null ("not returned")
+  reference/ad-strategy-reference.md (in a staged folder, 1-research/ad-strategy-reference.md)
+Reads (all optional): kpis.json, advertiser.json (or an old client.json). Nothing is changed in Meta.
 Exit codes: 0 audit written, 1 a core read failed (nothing written), 2 missing key, old rules in kpis.json or bad arguments.
 Honesty rules: missing is "no data", never 0. Too little spend means "wait", never a verdict. Results are counted by one
-event: the goal event from --goal-event, kpis.json (goal_event) or client.json (goal.result).
+event: the goal event from --goal-event, kpis.json (goal_event) or the facts file (goal.result).
+Spend by country and by placement is shown when Meta sends it, and spend outside the countries named in kpis.json or
+advertiser.json ("countries") is flagged.
 """
 from __future__ import annotations
 
@@ -23,10 +26,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ad_rules  # noqa: E402
+import advertiser  # noqa: E402
+import breakdowns  # noqa: E402
 import metaapi as m  # noqa: E402
 import pull_account as pa  # noqa: E402
 
-NO = "no data"
+NO = "no data"        # a verdict or a section with nothing to judge
+NR = "not returned"   # a number Meta did not send. Never shown as 0
 ACCOUNT_STATUS = {1: "active", 2: "disabled", 3: "unsettled (a payment is due)", 7: "in risk review",
                   8: "settling a payment", 9: "in a grace period", 100: "pending closure", 101: "closed"}
 WEBSITE_GOALS = {"lead", "purchase", "complete_registration", "schedule", "contact", "subscribe", "add_to_cart"}
@@ -57,9 +63,17 @@ CANNOT_SEE = [
 ]
 
 
+def facts(client: Path) -> dict:
+    """advertiser.json (or an old client.json), or {} when there is none or it cannot be read."""
+    try:
+        return advertiser.load(advertiser.locate(client), required=False)
+    except advertiser.AdvertiserError:
+        return {}
+
+
 def load_cfg(client: Path, goal_arg, target_arg=None):
-    kpis = m.load_json(client / "kpis.json", {}) or {}
-    info = m.load_json(client / "client.json", {}) or {}
+    kpis = m.load_json(advertiser.locate(client).file("kpis.json"), {}) or {}
+    info = facts(client)
     goal_text = goal_arg or kpis.get("goal_event") or (info.get("goal") or {}).get("result")
     rules, sources, why = ad_rules.load_rules({**kpis, "goal_event": goal_text})
     if why:
@@ -69,6 +83,8 @@ def load_cfg(client: Path, goal_arg, target_arg=None):
         "rules": rules, "rules_from": sources,
         "target": target_arg if target_arg is not None else kpis.get("target_cost_per_result"), "max_cost": kpis.get("max_cost_per_result"),
         "kpis_found": bool(kpis),
+        "own": bool(info.get("_source")) and advertiser.is_own(info),
+        "countries": breakdowns.named_countries(kpis, info),
     }
 
 
@@ -457,6 +473,12 @@ def analyze(raw: dict, cfg: dict, today_iso: str) -> dict:
               "This is a setup-only audit. Fix the setup and tracking items, then build the first campaign (paused).",
               "You", 5)
 
+    split = breakdowns.summarize(raw, cfg.get("countries") or [])
+    if split["outside_named"]:
+        F.add("D9", "delivery", "medium", "Spend went to countries you did not name",
+              ", ".join("%s %s" % (o["country"], money(o["spend"], cur)) for o in split["outside_named"]),
+              "Open each ad set's Locations and remove the countries you do not sell to.", "You", 10, split["outside_spend"])
+
     def status_of(sec, have_data):
         fs = [f for f in F.items if f["section"] == sec]
         if not have_data:
@@ -476,31 +498,33 @@ def analyze(raw: dict, cfg: dict, today_iso: str) -> dict:
                       "kpis_found": cfg["kpis_found"]},
             "dates": raw["dates"], "setup": setup, "tracking": tracking, "structure": structure,
             "spend": spend_sec, "fatigue": fatigue, "delivery": delivery, "section_status": statuses,
-            "fix_list": F.ranked(), "read_errors": errors, "cannot_see": CANNOT_SEE}
+            "spend_split": split,
+            "fix_list": [dict(f, owner="You") if cfg.get("own") and f["owner"] == "Client" else f for f in F.ranked()],
+            "read_errors": errors, "cannot_see": CANNOT_SEE}
 
 
 def money(v, cur=""):
-    return NO if v is None else ("%s %s" % ("{:,.2f}".format(v), cur)).strip()
+    return NR if v is None else ("%s %s" % ("{:,.2f}".format(v), cur)).strip()
 
 
 def tally(d):
-    return ", ".join("%s %s" % (k, v) for k, v in d.items()) or NO
+    return ", ".join("%s %s" % (k, v) for k, v in d.items()) or NR
 
 
 def count(v):
-    return NO if v is None else "%g" % v
+    return NR if v is None else "%g" % v
 
 
 def to_markdown(n: dict) -> str:
     a, cur = n["setup"], n["setup"].get("currency") or ""
     L = ["# Ad account audit, %s" % n["generated"], "",
          "Account: %s (%s). Time zone: %s. Window: %s to %s." % (
-             a.get("name") or NO, a.get("account_id") or NO, n["dates"].get("timezone") or NO,
+             a.get("name") or NR, a.get("account_id") or NR, n["dates"].get("timezone") or NR,
              n["dates"]["window"][0], n["dates"]["window"][1]), "",
          "Read this first: **no data** means the audit could not see it. It never means zero. "
          "An ad that is under its stop line gets **wait**, not a verdict.", ""]
     g = n["goal"]
-    L += ["Result counted: **%s** (%s)." % (g["action_type"] or NO, g["how"]), ""]
+    L += ["Result counted: **%s** (%s)." % (g["action_type"] or NR, g["how"]), ""]
     if n["empty_account"]:
         L += ["**This account has no campaigns yet, so this is a setup check only.**", ""]
     ru = n["rules"]
@@ -514,32 +538,32 @@ def to_markdown(n: dict) -> str:
              "fatigue": "Ad fatigue", "delivery": "Delivery limits"}
     L += ["## Status by section", ""] + ["- **%s:** %s" % (names[k], v) for k, v in n["section_status"].items()] + [""]
     L += ["## 1. Setup", "", "- Status: %s" % a["status"],
-          "- Payment method listed: %s" % (NO if a["payment_method_listed"] is None else a["payment_method_listed"]),
+          "- Payment method listed: %s" % (NR if a["payment_method_listed"] is None else a["payment_method_listed"]),
           "- Spending limit: %s; spent so far: %s" % (money(a["spend_cap"], cur) if a["spend_cap"] else "none set",
                                                       money(a["amount_spent"], cur)),
-          "- Pages available to advertise from: %s" % (NO if a["pages_connected"] is None else a["pages_connected"]),
-          "- Changes in the account history, last 30 days: %s" % (NO if a["changes_last_30d"] is None else a["changes_last_30d"]),
+          "- Pages available to advertise from: %s" % (NR if a["pages_connected"] is None else a["pages_connected"]),
+          "- Changes in the account history, last 30 days: %s" % (NR if a["changes_last_30d"] is None else a["changes_last_30d"]),
           ""]
     t = n["tracking"]
     L += ["## 2. Tracking", ""]
     if t["pixels"] is None:
-        L += ["- Pixels: %s" % NO]
+        L += ["- Pixels: %s" % NR]
     elif not t["pixels"]:
         L += ["- Pixels: none on this account"]
     else:
         L += ["- Pixel %s: last fired %s" % (p["name"], p["last_fired"] or "never") for p in t["pixels"]]
     ev = t["events_last_7d"]
-    L += ["- Events seen in the last 7 days: %s" % (NO if ev is None else (", ".join("%s %s" % kv for kv in ev.items()) or "none")),
-          "- Event the ad sets optimize for: %s" % (", ".join(t["ad_set_event_types"]) or NO),
-          "- Attribution settings stored on ad sets: %s. Confirm in Ads Manager." % (len(t["attribution_settings"]) or NO), ""]
+    L += ["- Events seen in the last 7 days: %s" % (NR if ev is None else (", ".join("%s %s" % kv for kv in ev.items()) or "none")),
+          "- Event the ad sets optimize for: %s" % (", ".join(t["ad_set_event_types"]) or NR),
+          "- Attribution settings stored on ad sets: %s. Confirm in Ads Manager." % (len(t["attribution_settings"]) or NR), ""]
     s = n["structure"]
     L += ["## 3. Structure", "",
-          "- Campaigns: %s, ad sets: %s, ads: %s" % tuple(NO if s[k] is None else s[k] for k in ("campaigns", "ad_sets", "ads")),
+          "- Campaigns: %s, ad sets: %s, ads: %s" % tuple(NR if s[k] is None else s[k] for k in ("campaigns", "ad_sets", "ads")),
           "- Campaign status: %s" % tally(s["campaign_status"]), "- Objectives: %s" % tally(s["objectives"]),
-          "- Newest ad made: %s" % (s["newest_ad"] or NO),
-          "- Campaigns aimed at the goal: %s" % (NO if s.get("campaigns_aimed_at_goal") is None else s["campaigns_aimed_at_goal"]),
-          "- Retired interests in use: %s" % (NO if s.get("retired_interests") is None else (", ".join(s["retired_interests"]) or "none")),
-          "- Audiences: %s" % (NO if not s.get("audiences") else "%(custom)d custom, %(lookalike)d lookalike, %(saved)s saved; "
+          "- Newest ad made: %s" % (s["newest_ad"] or NR),
+          "- Campaigns aimed at the goal: %s" % (NR if s.get("campaigns_aimed_at_goal") is None else s["campaigns_aimed_at_goal"]),
+          "- Retired interests in use: %s" % (NR if s.get("retired_interests") is None else (", ".join(s["retired_interests"]) or "none")),
+          "- Audiences: %s" % (NR if not s.get("audiences") else "%(custom)d custom, %(lookalike)d lookalike, %(saved)s saved; "
                                "%(ad_sets_excluding_someone)d ad set(s) leave someone out" % s["audiences"]), ""]
     sp = n["spend"]
     L += ["## 4. Spend with no results", "",
@@ -556,7 +580,7 @@ def to_markdown(n: dict) -> str:
           "Rule: an ad is tired when all 3 are true. Frequency of %s or more in the last 7 days (%s), link CTR down %g%% or more from its first "
           "week, and cost per result up %g%% or more on the 14 days before. The audit does not read the first week, so it never calls an ad tired by itself." % (
               n["fatigue"]["frequency_limit"], n["fatigue"]["limit_from"], n["rules"]["fatigue_ctr_drop_pct"], n["rules"]["fatigue_cost_rise_pct"])]
-    L += ["- %s: frequency %s in 7 days, %s" % (e["ad"], count(e["frequency_7d"]), e["verdict"]) for e in n["fatigue"]["ads"][:10]] or ["- " + NO]
+    L += ["- %s: frequency %s in 7 days, %s" % (e["ad"], count(e["frequency_7d"]), e["verdict"]) for e in n["fatigue"]["ads"][:10]] or ["- " + NR]
     d = n["delivery"]
     L += ["", "## 6. Delivery limits", "",
           "- Learning limited ad sets: %s" % (", ".join(d["learning_limited_ad_sets"]) or "none"),
@@ -565,6 +589,8 @@ def to_markdown(n: dict) -> str:
     if d.get("planned_budget_target") is None:
         L += ["- Planned budget check: no target set (add target_cost_per_result to kpis.json or pass --target)"]
     L += ["- Planned budget, %s: %g a day, %s" % (b["ad_set"], b["daily_budget"], b["verdict"]) for b in d["planned_budget_checks"][:6]]
+    L += ["", "## 7. Spend by country and placement", ""] + ["- " + x for x in breakdowns.lines(
+        n.get("spend_split") or breakdowns.summarize({}, []), lambda v: money(v, a.get("currency") or ""))]
     L += ["", "## Ranked fix list", "", "Minutes are our estimates for one person who knows the account.", ""]
     if n["fix_list"]:
         L += ["%d. **%s** (%s). Evidence: %s. Fix: %s Owner: %s. About %d minutes (estimate)." % (
@@ -588,8 +614,8 @@ def to_strategy(n: dict, old: str = "") -> str:
     stop = [i for i in sp["items"] if i["verdict"] == "stop"]
     L = ["# Ad strategy reference", "", "Updated by jah-ads-audit on %s. Read this before making or changing ads." % n["generated"], "",
          "## Account snapshot", "",
-         "- Account: %s, status %s, currency %s" % (a.get("name") or NO, a["status"], cur or NO),
-         "- Goal counted: %s. Target cost per result: %s" % (n["goal"]["action_type"] or NO, n["rules"]["target_cost_per_result"] or NO),
+         "- Account: %s, status %s, currency %s" % (a.get("name") or NR, a["status"], cur or NR),
+         "- Goal counted: %s. Target cost per result: %s" % (n["goal"]["action_type"] or NR, n["rules"]["target_cost_per_result"] or NR),
          "- Campaigns %s, ad sets %s, ads %s. Objectives: %s" % (s["campaigns"], s["ad_sets"], s["ads"], tally(s["objectives"])),
          "- Spend %s to %s: %s, results %s" % (n["dates"]["window"][0], n["dates"]["window"][1],
                                                 money(sp["total_spend"], cur), count(sp["total_results"])), "",
@@ -621,18 +647,17 @@ def run(raw: dict, client: Path, goal_arg=None, target_arg=None):
         print(cfg["error"] + " Nothing was written.", file=sys.stderr)
         return 2, None
     n = analyze(raw, cfg, raw["dates"]["today"])
-    ref = client / "reference"
-    ref.mkdir(parents=True, exist_ok=True)
-    (ref / "numbers.json").write_text(json.dumps(n, indent=1))
-    (ref / ("audit-%s.md" % n["generated"])).write_text(to_markdown(n))
-    path = ref / "ad-strategy-reference.md"
+    ws = advertiser.locate(client)
+    ws.file("reference/numbers.json", create_parent=True).write_text(json.dumps(n, indent=1))
+    ws.file("reference/audit-%s.md" % n["generated"]).write_text(to_markdown(n))
+    path = ws.file("ad-strategy-reference.md" if ws.layout == "staged" else "reference/ad-strategy-reference.md", create_parent=True)
     path.write_text(to_strategy(n, path.read_text() if path.exists() else ""))
     return 0, n
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
     p.add_argument("--raw", help="folder saved by pull_account.py --out; skips the pull")
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--goal-event", help="result to count, for example lead (overrides kpis.json)")
@@ -649,13 +674,14 @@ def main(argv=None) -> int:
             print("The raw folder has no dates.json", file=sys.stderr)
             return 2
     else:
-        raw = pa.pull_for_client(client, a.days)
+        raw = pa.pull_for_client(pa.env_folder(client), a.days)
         if raw is None:
             return 2
     code, n = run(raw, client, a.goal_event, a.target)
     if n:
-        print("Wrote reference/audit-%s.md and reference/numbers.json (%d fixes). Sections: %s" % (
-            n["generated"], len(n["fix_list"]), n["section_status"]))
+        ws = advertiser.locate(client)
+        print("Wrote %s and %s (%d fixes). Sections: %s" % (
+            ws.file("reference/audit-%s.md" % n["generated"]), ws.file("reference/numbers.json"), len(n["fix_list"]), n["section_status"]))
     return code
 
 

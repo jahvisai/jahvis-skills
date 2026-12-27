@@ -7,7 +7,7 @@ The product does something you can see happen: it pours, folds, cleans, lights u
 ## You need
 
 - 2 to 4 clean product photos.
-- The one thing it does best, as a product fact in `client.json`.
+- The one thing it does best, as a product fact in `advertiser.json` (or an old `client.json`).
 
 ## Steps
 

@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-report",
   "version": "1.1.0",
-  "description": "Make a one-page weekly Meta ads report and put it where your client wants it: a file, email, Slack, the ads plan page or another portal. Draft first by default.",
+  "description": "Make a one-page weekly Meta ads report for your own business or a client and put it where it should go: a file, email, Slack, a plan page or another portal. Draft first by default.",
   "author": {
     "name": "JAHVIS AI"
   },

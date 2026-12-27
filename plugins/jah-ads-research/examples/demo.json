@@ -4,7 +4,7 @@
   "lines": [
     {
       "kind": "tool",
-      "text": "Read(client.json, research/competitors.json)"
+      "text": "Read(advertiser.json, research/competitors.json)"
     },
     {
       "kind": "tool",
@@ -32,11 +32,27 @@
     },
     {
       "kind": "text",
-      "text": "Longest running: Lakeside Family Dental, 292 days, 6 copies. Days running is not proof of profit."
+      "text": "Top image ad: Lakeside Family Dental, 292 days, 6 copies. Days running is not proof of profit."
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(adlib.py board)"
+    },
+    {
+      "kind": "text",
+      "text": "Board: 4 winning image ads, pictures saved. Which do you want yours to be like, and why?"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(adlib.py pick --ad 9001 --why \"price up top\")"
+    },
+    {
+      "kind": "ok",
+      "text": "Picked pick-1: Lakeside Family Dental ad 9001. Saved to picked.md"
     },
     {
       "kind": "file",
-      "text": "Wrote research.md: 5 breakdowns (1 outside the industry), 3 buyer quotes with links"
+      "text": "Wrote research.md: image and video ads ranked apart, 5 breakdowns, 3 buyer quotes, 1 pick"
     },
     {
       "kind": "ok",

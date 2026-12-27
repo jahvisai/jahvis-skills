@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "type": "own",
+  "key": "flowright-demo",
+  "name": "Flow Right Plumbing (made up)",
+  "business_type": "local plumbing service",
+  "offer": {
+    "what": "Free leak check with photos",
+    "price": "Free",
+    "deadline": "",
+    "guarantee": "",
+    "proof": [
+      "Photo report the same day"
+    ]
+  },
+  "rules": [
+    "No fear selling"
+  ],
+  "brand": {
+    "colors": [
+      "#1F3A5F",
+      "#F2B134"
+    ],
+    "fonts": [
+      "Inter"
+    ]
+  },
+  "people": [],
+  "place": "a mid-size town"
+}

@@ -1,31 +1,31 @@
 # Sample output: jah-ads-brief
 
-This is `brief.md` for a made-up business, Bright Smile Dental. The offer, reviews and competitors are invented. `brief.md` is rendered from `brief.json` by a script, so the two never disagree.
+This is `brief.md` for a made-up business, Bright Smile Dental, written after its owner picked 7 ads from the research board (`pick-1` to `pick-7` in `picked.md`). The offer, reviews and competitors are invented. `brief.md` is rendered from `brief.json` by a script, so the two never disagree.
 
 ---
 
 # Creative brief: Bright Smile Dental
 
-Built 2026-12-19. Status of each idea: proposed (waiting), approved, change (client wants edits) or dropped.
+Built 2026-12-19. Status of each idea: proposed (waiting), approved, change (edits wanted) or dropped.
 
 ## Offer score
 
 An offer is what the buyer gets and what it takes to say yes. Each part is scored 1 (weak) to 5 (strong).
 
 - **A clear result: 4 of 5.** New patient exam, X-rays and cleaning for $99 is easy to say in one line. (the buyer can say in one line what they get)
-- **Proof: 4 of 5.** 4.8 stars from 212 Google reviews is on file. No before and after photos allowed by the client's own rule. (something real shows it works: reviews, numbers, photos, years in business)
+- **Proof: 4 of 5.** 4.8 stars from 212 Google reviews is on file. No before and after photos, by the advertiser's own rule. (something real shows it works: reviews, numbers, results, members, years in business)
 - **Low risk: 4 of 5.** Not happy after the first visit, you pay nothing. (a guarantee or an easy first step, so saying yes is not scary)
-- **A true reason to act now: 1 of 5.** No deadline is on file, so there is no true reason to act now. (a real deadline or limit. If there is no real one, this part stays low and we do not invent one)
+- **A true reason to act now: 1 of 5.** No deadline is on file, so there is no true reason to act now. (a true reason to act now: proof, curiosity, a free resource, or a real event or date. None is invented)
 
 **Total: 13 of 20. Weakest part: A true reason to act now.**
 
 Three ways to fix it:
 
-1. Ask if the office limits new patient spots each week. If it truly does, say how many are left each week. Needs from the client: how many new patient spots there are per week
-2. Ask if there is a real end date for the $99 price, such as the end of the quarter. If there is, put the date in client.json first. Needs from the client: a real end date, or a yes that the price stays
-3. Say how soon the next open appointment is, from the front desk. A true date is a true reason. Needs from the client: the next open appointment date, updated each week
+1. Ask if the office limits new patient spots each week. If it truly does, say how many are left each week. Needs: how many new patient spots there are per week
+2. Ask if there is a real end date for the $99 price, such as the end of the quarter. If there is, put the date in advertiser.json first. Needs: a real end date, or a yes that the price stays
+3. Say how soon the next open appointment is, from the front desk. A true date is a true reason. Needs: the next open appointment date, updated each week
 
-No fake proof and no fake deadline. A fix that needs a fact the client has not given stays a question until they answer.
+No fake proof and no fake deadline. A fix that needs a fact nobody has given stays a question until it is answered.
 
 ## Ideas (8)
 
@@ -34,8 +34,9 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** static
 - **Hook:** Exam, X-rays and a cleaning. $99. That is the whole price.
 - **Main point:** The new patient price is one number, shown first.
-- **Learns from:** Lakeside Family Dental, ad 9001 (https://www.facebook.com/ads/library/?id=9001). We borrow the structure, not the words.
-- **Rule it must pass (ours):** Every price in the ad matches the offer price in client.json.
+- **Learns from:** pick-1: Lakeside Family Dental, ad 9001 (https://www.facebook.com/ads/library/?id=9001). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: square photo; hook position: top third, large type; subject position: the person on the right half; text share: about a quarter of the frame; background: a plain, bright room
+- **Rule it must pass (ours):** Every price in the ad matches the offer price in advertiser.json.
 - **Primary texts:**
   - Exam, X-rays and a cleaning for $99. One price, no surprise bill at the front desk. Book your first visit.
   - New here? Your first visit is $99 and covers an exam, X-rays and a cleaning.
@@ -55,8 +56,9 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** video
 - **Hook:** If the dentist scares you, tell us first. We start there.
 - **Main point:** Open on the buyer's worry, then show a calm first visit.
-- **Learns from:** Lakeside Family Dental, ad 9002 (https://www.facebook.com/ads/library/?id=9002). We borrow the structure, not the words.
-- **Rule it must pass (client):** Never say painless
+- **Learns from:** pick-2: Lakeside Family Dental, ad 9002 (https://www.facebook.com/ads/library/?id=9002). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: vertical video; hook position: spoken in the first 3 seconds, words on screen; subject position: one person facing the camera; text share: captions only; background: a real room at the office
+- **Rule it must pass (advertiser):** Never say painless
 - **Primary texts:**
   - Put off the dentist for years? You are not alone. Tell us what worries you and we will go slowly.
   - Nervous about the chair? Say so at the front desk and we start with a talk, not a tool.
@@ -76,7 +78,8 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** static
 - **Hook:** Tooth hurting? Ask for the next open appointment.
 - **Main point:** Speed matters most to people in pain, so lead with asking for the next opening.
-- **Learns from:** Maple Street Smiles, ad 9003 (https://www.facebook.com/ads/library/?id=9003). We borrow the structure, not the words.
+- **Learns from:** pick-3: Maple Street Smiles, ad 9003 (https://www.facebook.com/ads/library/?id=9003). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: square photo; hook position: top third, large type; subject position: the person on the right half; text share: about a quarter of the frame; background: a plain, bright room
 - **Rule it must pass (ours):** No made-up proof and no made-up deadline.
 - **Primary texts:**
   - Tooth hurting and the week is full? Call and ask for our next open appointment. First visit $99.
@@ -97,8 +100,9 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** static
 - **Hook:** Not happy after your first visit? You pay nothing.
 - **Main point:** Risk reversal: the guarantee is the headline.
-- **Learns from:** Northgate Dental Group, ad 9005 (https://www.facebook.com/ads/library/?id=9005). We borrow the structure, not the words.
-- **Rule it must pass (ours):** Guarantee wording matches the offer guarantee in client.json.
+- **Learns from:** pick-4: Northgate Dental Group, ad 9005 (https://www.facebook.com/ads/library/?id=9005). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: square photo; hook position: top third, large type; subject position: the person on the right half; text share: about a quarter of the frame; background: a plain, bright room
+- **Rule it must pass (ours):** Guarantee wording matches the offer guarantee in advertiser.json.
 - **Primary texts:**
   - Not happy after the first visit, you pay nothing. That is our promise to every new patient.
   - Try us once. If you are not happy after the first visit, you pay nothing.
@@ -118,8 +122,9 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** video
 - **Hook:** 4.8 stars from 212 Google reviews. Here is what they say.
 - **Main point:** Real reviews read aloud on screen.
-- **Learns from:** Maple Street Smiles, ad 9004 (https://www.facebook.com/ads/library/?id=9004). We borrow the structure, not the words.
-- **Rule it must pass (ours):** Every review number matches what is on file in client.json.
+- **Learns from:** pick-5: Maple Street Smiles, ad 9004 (https://www.facebook.com/ads/library/?id=9004). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: vertical video; hook position: spoken in the first 3 seconds, words on screen; subject position: one person facing the camera; text share: captions only; background: a real room at the office
+- **Rule it must pass (ours):** Every review number matches what is on file in advertiser.json.
 - **Proof used:** 4.8 stars from 212 Google reviews (example)
 - **Primary texts:**
   - 4.8 stars from 212 Google reviews. Read what your neighbors say, then book your $99 first visit.
@@ -140,7 +145,8 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** static
 - **Hook:** When was your last cleaning? Be honest.
 - **Main point:** A question hook that gets a quiet yes from people who have waited too long.
-- **Learns from:** Peak Physio, ad 9007 (https://www.facebook.com/ads/library/?id=9007). We borrow the structure, not the words.
+- **Learns from:** pick-6: Peak Physio, ad 9007 (https://www.facebook.com/ads/library/?id=9007). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: square photo; hook position: top third, large type; subject position: the person on the right half; text share: about a quarter of the frame; background: a plain, bright room
 - **Rule it must pass (ours):** No made-up proof and no made-up deadline.
 - **Primary texts:**
   - When was your last cleaning? If you cannot remember, book one. Exam, X-rays and cleaning for $99.
@@ -161,7 +167,8 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** static
 - **Hook:** 3 things in your first visit: an exam, X-rays and a cleaning.
 - **Main point:** A short list that shows what the price buys.
-- **Learns from:** Maple Street Smiles, ad 9004 (https://www.facebook.com/ads/library/?id=9004). We borrow the structure, not the words.
+- **Learns from:** pick-5: Maple Street Smiles, ad 9004 (https://www.facebook.com/ads/library/?id=9004). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: square photo; hook position: top third, large type; subject position: the person on the right half; text share: about a quarter of the frame; background: a plain, bright room
 - **Rule it must pass (ours):** No made-up proof and no made-up deadline.
 - **Primary texts:**
   - Your first visit, three parts: an exam, X-rays and a cleaning. $99 in total.
@@ -182,8 +189,9 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Format:** video
 - **Hook:** Here is what happens at your first visit, step by step.
 - **Main point:** Take the mystery out of the first visit: exam, then X-rays, then cleaning.
-- **Learns from:** Northgate Dental Group, ad 9006 (https://www.facebook.com/ads/library/?id=9006). We borrow the structure, not the words.
-- **Rule it must pass (client):** No before and after photos
+- **Learns from:** pick-7: Northgate Dental Group, ad 9006 (https://www.facebook.com/ads/library/?id=9006). We borrow the structure, not the words or the picture.
+- **Structure (in words):** shape: vertical video; hook position: spoken in the first 3 seconds, words on screen; subject position: one person facing the camera; text share: captions only; background: a real room at the office
+- **Rule it must pass (advertiser):** No before and after photos
 - **Primary texts:**
   - Never been here? Watch your first visit in three steps: the exam, the X-rays, the cleaning.
   - Not sure what to expect? We walk you through it, step by step, before we start.
@@ -198,3 +206,4 @@ No fake proof and no fake deadline. A fix that needs a fact the client has not g
 - **Button:** Learn More
 - **Line on the image:** What to expect
 
+The build uses only the advertiser's own colors, words, offer and photos. A competitor's picture is never sent to an image tool.

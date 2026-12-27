@@ -4,7 +4,7 @@
   "lines": [
     {
       "kind": "tool",
-      "text": "Read(client.json, research.md, research/ads-raw.json)"
+      "text": "Bash(brief.py start): 7 picks, offer and proof sheets found"
     },
     {
       "kind": "text",
@@ -12,23 +12,23 @@
     },
     {
       "kind": "text",
-      "text": "3 fixes, each says what the client must give us. I will not invent a deadline."
+      "text": "3 fixes, each says what is still needed. I will not invent a deadline."
     },
     {
       "kind": "file",
-      "text": "Wrote brief.json: 8 ideas, 5 static and 3 video, each learns from a competitor ad"
+      "text": "Wrote brief.json: 8 ideas, 5 static and 3 video, each learns from one of your picks"
     },
     {
       "kind": "tool",
-      "text": "Bash(validate_brief.py brief.json --client client.json --require-proposed)"
+      "text": "Bash(validate_brief.py --folder . --require-proposed)"
     },
     {
       "kind": "warn",
-      "text": "ERROR idea i06: headline is 28 characters (limit 27). Fixed."
+      "text": "NOTE idea i06: headline is 28 characters. Key words moved first."
     },
     {
       "kind": "ok",
-      "text": "8 ideas checked, 0 errors, 0 warnings"
+      "text": "8 ideas checked, 0 errors, 0 warnings, 1 notes"
     },
     {
       "kind": "tool",

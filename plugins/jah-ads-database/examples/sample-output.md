@@ -15,10 +15,10 @@ Created 12 table(s): kpi_targets, ad_days, ad_ideas, launch_ads, competitor_ads,
 
 Run again and it says `All tables were already there. Nothing was changed.`
 
-## 2. Save the client folder
+## 2. Save the ads folder
 
 ```bash
-node scripts/ads_db.mjs sync --client ../clients/bright-smile
+node scripts/ads_db.mjs sync --folder ../ads/bright-smile
 ```
 
 ```
@@ -45,7 +45,7 @@ No data (file not found, so those tables were left as they are): kpis.json, repo
 ## 3. Pull Meta's daily numbers (GET only)
 
 ```bash
-node scripts/ads_db.mjs pull-days --client ../clients/bright-smile --days 28
+node scripts/ads_db.mjs pull-days --folder ../ads/bright-smile --days 28
 ```
 
 ```
@@ -56,7 +56,7 @@ Replaced 0 row(s) already saved for those days (Meta keeps adjusting recent days
 ## 4. Save a lead file (no names, emails or phone numbers)
 
 ```bash
-node scripts/ads_db.mjs leads --client ../clients/bright-smile --csv leads.csv
+node scripts/ads_db.mjs leads --folder ../ads/bright-smile --csv leads.csv
 ```
 
 ```

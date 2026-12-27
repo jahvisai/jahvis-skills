@@ -1,7 +1,7 @@
 {
   "name": "jah-ad-builder",
   "version": "1.0.0",
-  "description": "Check the offer and copy, decide where each ad goes, write launch/ad-package.json, validate it, and draft everything PAUSED in Meta through the jah-meta skill. It never turns an ad on.",
+  "description": "Check the offer and copy, decide where each ad goes, and draft everything PAUSED in Meta through the jah-meta skill, for your own business or a client. It never turns an ad on.",
   "author": {
     "name": "JAHVIS AI"
   },

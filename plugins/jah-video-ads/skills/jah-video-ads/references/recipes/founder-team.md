@@ -6,9 +6,9 @@ Buyers pick a person they trust: home services, health, legal, coaching, chariti
 
 ## You need
 
-- The real person, a phone, a window, a quiet room.
-- A written OK from everyone on screen.
-- 3 to 5 phone clips of the place or the work to cut to.
+- The real person, listed in `advertiser.json` under `people` with `may_appear: true` (on your own business, that is you). A written OK only if your `rules.md` asks for one.
+- A phone, a window, a quiet room, and 3 to 5 phone clips of the place or the work to cut to.
+- Or, when filming is not possible: 3 or more reference photos of that person (or their `identity_asset`) for an AI photoshoot or AI video of them, labeled AI.
 
 ## Steps
 
@@ -18,7 +18,8 @@ Buyers pick a person they trust: home services, health, legal, coaching, chariti
 4. Register each clip: `python3 scripts/video_ads.py clip add --file clips/owner.mov --made-with own`. It is real, so it gets no AI label.
 5. Cut out the hello and the company name. Start on the strongest sentence.
 6. Make one cut of the talking first, in the order you want. Then use its sound: `python3 scripts/video_ads.py voice video.json --route own --file clips/owner-cut.mp4 --words words.json`. In each scene set `media_start` to the time that scene starts, and `caption_from` to `spoken`.
-7. Cut to the work while they talk. Never replace them with an AI person, voice or face.
+7. Cut to the work while they talk.
+8. AI photoshoot or AI video of the founder instead of filming: follow "A real person: listed, then two steps" in `references/stills-and-likeness.md`. Set `person` on each AI scene (`"person": "Their Name"`, `"shows": "person"`), keep the AI label, and let only them approve the likeness. Never an invented person posed as the founder: `validate` refuses it.
 
 ## If it does not work
 

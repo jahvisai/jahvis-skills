@@ -1,14 +1,14 @@
-"""Pick the ad style for an idea. The skill chooses, the student confirms.
+"""Choose how an ad is built: the route (photoshoot, native or card) and the style. The skill chooses, the person confirms.
 
-Reads client.json, brief.json and brand/references (the photo pack and the written OKs), and answers:
-  best style, runner-up, one plain sentence of reason each, what is still missing, the picture engine and its price,
-  and every style that is ruled out, with the reason and what would unlock it.
+The order of signals:
+  1. The picked ad the idea learns from (picked.md): its look, format and why. This is the first and strongest signal.
+  2. The reference pack: what real material is on file (photos of people, product, screenshots, results, wins).
+  3. The points table in references/choose.json, only to break a tie.
+A style is ruled out only when using it would be dishonest (no real review, no sourced number, no real date, no real win) or when the
+advertiser's own rules.md says so. A missing photo or consent file never rules a picture style out: the picture is made with AI.
+A text card is the last choice: offered only when the picked ad is itself a text card, or the person asks for one.
 
-Rules of this module:
-  - Deterministic: the same files give the same answer. No network, no clock, no random choice, no engine is called.
-  - Never invents a fact. A review, a stat, a photo, a written OK or a price counts only if it is in the files.
-    A fact that is missing is listed under "ask" and the choice says it did not use it.
-  - The points and the words live in references/choose.json. Edit that file, not this one.
+Deterministic: the same files give the same answer. No network, no clock, no engine is called.
 """
 from __future__ import annotations
 
@@ -16,11 +16,16 @@ import json
 import re
 from pathlib import Path
 
+import advertiser
 import engines
 import refs
 import rules
+import wsfiles
 
 HERE = Path(__file__).resolve().parent.parent / "references"
+
+
+ROUTES = ("photoshoot", "native", "card")
 
 
 class ChooseError(Exception):
@@ -48,16 +53,102 @@ def _words(text: str) -> str:
     return " " + re.sub(r"[^a-z0-9$%+ -]+", " ", str(text).lower()) + " "
 
 
+# ------------------------------------------------------------------ the picked ad
+def _pick_text(pick: dict) -> str:
+    return _words(" ".join(str(pick.get(k) or "") for k in ("look", "format", "why")))
+
+
+def pick_signal(pick: dict, data: dict | None = None) -> dict:
+    """Which styles the picked ad points to, in order, and whether it is itself a text card."""
+    data = data or load_data()
+    text = _pick_text(pick)
+    styles, matched, card = [], [], False
+    for sig in data["pick_signals"]:
+        hit = [w for w in sig["words"] if (" " + w.lower() + " ") in text or (len(w) > 4 and w.lower() in text)]
+        if hit:
+            matched += hit
+            card = card or bool(sig.get("card"))
+            for st in sig["styles"]:
+                if st not in styles:
+                    styles.append(st)
+    return {"styles": styles, "words": matched, "card": card}
+
+
+# What the picture in the picked ad IS, read from its look line only. This is checked before any loose word match, so
+# "a text card with no founder photo" is a text card and "a browser window" is a screenshot ad.
+PICTURE_KINDS = (
+    ("text", ("text only", "text-only", "only text", "all text", "plain text", "text card", "nothing else", "no photo", "no picture", "no image",
+              "typography", "quote card", "plain card", "plain black", "plain white", "plain dark")),
+    ("offer", ("offer stack", "price stack", "value stack", "stack of offers", "price list", "bundle", "what you get")),
+    ("screens", ("row of screens", "floating screens", "several screens", "three screens", "tablet screens", "phone screens", "laptop screens",
+                 "screens side by side", "row of screenshots", "three screenshots", "two screenshots", "screens in a row")),
+    ("screenshot", ("screenshot", "screen shot", "browser window", "app window", "dashboard", "app screen", "screen recording", "classroom grid",
+                    "inbox view", "analytics page", "results page")),
+    ("person", ("selfie", "founder", "portrait", "headshot", "talking to camera", "owner standing", "photo of the owner", "photo of a person")),
+)
+SENTENCE = re.compile(r"\b(one|single|a)\b[a-z ,-]{0,24}\b(sentence|line of text|statement)\b")
+KIND_STYLES = {
+    "text": ["sentence-card", "bold-type", "offer-card"],
+    "offer": ["offer-card", "checklist"],
+    "screens": ["screens-row", "labelled-screens", "dashboard"],
+    "labelled": ["labelled-screens", "screens-row", "dashboard"],
+    "screenshot": ["dashboard", "screens-row"],
+    "person": ["founder-post", "founder", "phone-photo"],
+}
+KIND_NAMES = {"text": "words only, with no picture", "offer": "an offer stack", "screens": "a row of real screens", "labelled": "real screens with a label on each",
+              "screenshot": "a real screenshot", "person": "a person"}
+CARD_KINDS = ("text", "offer")
+
+
+def picture_kind(pick: dict) -> str:
+    """text, offer, screens, labelled, screenshot or person: what the picked ad's picture is. Empty when the look line does not say.
+    The kind named first in the look wins, except that a look which says it is words only is always a text card."""
+    look = _words(pick.get("look") or "")
+    if not look.strip():
+        return ""
+    first = {}
+    for kind, phrases in PICTURE_KINDS:
+        at = [look.find(ph) for ph in phrases if ph in look]
+        if at:
+            first[kind] = min(at)
+    m = SENTENCE.search(look)
+    if m:
+        first["text"] = min(first.get("text", m.start()), m.start())
+    if not first:
+        return ""
+    if "text" in first and not {"screens", "screenshot"} & set(first):
+        return "text"
+    kind = min(first, key=first.get)
+    if kind == "screens" and re.search(r"\blabel", look):
+        return "labelled"
+    return kind
+
+
+def set_in_idea(idea: dict, by_id: dict) -> str:
+    """The style id the idea itself already names (static_design.style, or a layout that belongs to one style). Empty when none."""
+    d = idea.get("static_design") or {}
+    sid = str(d.get("style") or "").strip()
+    if sid in by_id:
+        return sid
+    lay = str(d.get("layout") or "").strip()
+    hits = [k for k, v in by_id.items() if v.get("layout") == lay] if lay else []
+    return hits[0] if len(hits) == 1 else ""
+
+
+def pick_is_card(pick: dict) -> bool:
+    return pick_signal(pick)["card"]
+
+
 # ------------------------------------------------------------------ the facts
 def find_industry(cj: dict, idea: dict, data: dict) -> dict:
     """The business type: the client's own word first, then the words in the files. Never a guess when words do not match."""
     inds = data["industries"]
-    given = str(cj.get("industry") or "").strip()
+    given = str(cj.get("business_type") or cj.get("industry") or "").strip()
     if given:
         low = given.lower()
         for k, v in inds.items():
             if low == k or low == v["name"].lower():
-                return {"id": k, "source": "client.json industry"}
+                return {"id": k, "source": "business_type in advertiser.json (or industry in an old client.json)"}
     blob = given or " ".join(str(x) for x in (
         cj.get("name", ""), (cj.get("offer") or {}).get("what", ""), idea.get("name", ""), idea.get("hook", ""),
         idea.get("main_point", ""), (cj.get("goal") or {}).get("result", "")))
@@ -103,46 +194,48 @@ def _true_items(cj: dict, design: dict) -> list:
     return [str(i) for i in items if str(i).strip()]
 
 
-def _founder_ok(client: Path, pack: dict) -> list:
-    out = []
-    for e in pack.get("photos", []):
-        p = e.get("person") or {}
-        if p.get("present") and p.get("name") and rules.consent_file(client, p["name"]):
-            out.append(p["name"])
-    return out
+def _people_ok(client: Path, adv: dict, pack: dict) -> list:
+    """Real people who may be shown: the ones listed in people. A written OK file alone does not add anyone (rules.check_person refuses them)."""
+    return [p["name"] for p in adv.get("people") or [] if p.get("may_appear")]
 
 
-def gather(client: Path, cj: dict, idea: dict, data: dict) -> dict:
+def gather(client: Path, adv: dict, idea: dict, data: dict) -> dict:
     design = idea.get("static_design") or {}
-    offer = cj.get("offer") or {}
+    offer = adv.get("offer") or {}
     pack = refs.load_pack(client)
-    photos = [e for e in pack.get("photos", [])]
+    photos = list(pack.get("photos", []))
     loose = refs.scan(client)
-    ind = find_industry(cj, idea, data)
+    ai = rules.ai_rules(client)
+    ind = find_industry(adv, idea, data)
     flags = list(data["industries"][ind["id"]]["flags"]) if ind["id"] else []
     ba = design.get("before_after") or {}
     ba_ok = bool(ba and all(ba.get(k) for k in ("before", "after", "who", "date", "consent")) and rules.consent_file(client, str(ba.get("consent", ""))))
-    rule_text = " ".join(str(r) for r in (cj.get("rules") or []))
+    rule_text = " ".join(str(r) for r in (adv.get("rules") or []))
     has_stat = bool(design.get("stat") and design.get("source") and str(design.get("source_url", "")).startswith("https://"))
-    questions = bool(design.get("thread")) or any(isinstance(q, dict) and q.get("q") and q.get("a") for q in (cj.get("faq") or []))
+    questions = bool(design.get("thread")) or any(isinstance(q, dict) and q.get("q") and q.get("a") for q in (adv.get("faq") or []))
+    kinds = [e.get("kind") for e in photos]
     return {
         "industry": ind["id"], "industry_source": ind["source"], "industry_ambiguous": ind.get("ambiguous", []),
         "kind": data["industries"][ind["id"]]["kind"] if ind["id"] else "",
-        "flags": flags,
+        "flags": flags, "ai": ai,
         "awareness": _awareness(idea, data),
-        "audience": str(idea.get("audience") or design.get("audience") or "").strip(),
+        "audience": str(idea.get("audience") or design.get("audience") or adv.get("audience") or "").strip(),
         "offer_what": str(offer.get("what") or "").strip(),
-        "goal": str((cj.get("goal") or {}).get("result") or "").strip(),
+        "goal": str((adv.get("goal") or {}).get("result") or "").strip(),
         "product_photo": [e["file"] for e in photos if e.get("kind") == "product"],
+        "kinds": kinds,
         "photo_count": len(photos) or len(loose),
         "unlabeled_photos": bool(loose) and not photos,
-        "real_review": _quotes(cj),
-        "founder_ok": _founder_ok(client, pack),
+        "real_review": _quotes(adv),
+        "people_ok": _people_ok(client, adv, pack),
+        "own": advertiser.is_own(adv),
         "sourced_stat": has_stat,
         "offer_basis": [k for k in ("price", "deadline", "guarantee") if str(offer.get(k) or "").strip()],
+        "real_date": bool(str(offer.get("deadline") or "").strip() or re.search(r"\d", str(offer.get("reason_to_act") or ""))),
         "real_question": questions,
-        "items": _true_items(cj, design),
-        "differences": bool(design.get("compare")) or len(cj.get("facts") or []) >= 3,
+        "items": _true_items(adv, design),
+        "differences": bool(design.get("compare")) or len(adv.get("facts") or []) >= 3,
+        "screenshot": any(k in ("screenshot", "result") for k in kinds),
         "ba_allowed": not flags,
         "ba_rule": bool(re.search(r"no before[ -]?(and|&)?[ -]?after", rule_text, re.I)),
         "ba_photos": ba_ok,
@@ -152,29 +245,25 @@ def gather(client: Path, cj: dict, idea: dict, data: dict) -> dict:
 
 def _holds(req: str, f: dict) -> bool:
     """True when the requirement is met."""
-    if req == "product_photo":
-        return bool(f["product_photo"])
-    if req == "real_review":
-        return bool(f["real_review"])
-    if req == "founder_ok":
-        return bool(f["founder_ok"])
-    if req == "sourced_stat":
-        return f["sourced_stat"]
-    if req == "offer_basis":
-        return bool(f["offer_basis"])
-    if req == "real_question":
-        return f["real_question"]
-    if req == "three_items":
-        return len(f["items"]) >= 3
-    if req == "differences":
-        return f["differences"]
-    if req == "ba_allowed":
-        return f["ba_allowed"]
-    if req == "ba_rule":
-        return not f["ba_rule"]
-    if req == "ba_photos":
-        return f["ba_photos"]
-    raise ChooseError(f"unknown requirement {req}")
+    table = {
+        "product_photo_if_rules": lambda: bool(f["product_photo"]) or not f["ai"].get("product_real_photo_only"),
+        "real_review": lambda: bool(f["real_review"]),
+        "listed_person": lambda: bool(f["people_ok"]),
+        "sourced_stat": lambda: f["sourced_stat"],
+        "offer_basis": lambda: bool(f["offer_basis"]),
+        "real_question": lambda: f["real_question"],
+        "three_items": lambda: len(f["items"]) >= 3,
+        "differences": lambda: f["differences"],
+        "screenshot": lambda: f["screenshot"],
+        "member_proof": lambda: bool(f["real_review"]),
+        "real_date": lambda: f["real_date"],
+        "ba_allowed": lambda: f["ba_allowed"],
+        "ba_rule": lambda: not f["ba_rule"],
+        "ba_photos": lambda: f["ba_photos"],
+    }
+    if req not in table:
+        raise ChooseError(f"unknown requirement {req}")
+    return table[req]()
 
 
 def _soft_missing(style: str, f: dict, data: dict) -> list:
@@ -183,11 +272,18 @@ def _soft_missing(style: str, f: dict, data: dict) -> list:
     if not (d.get("headline") or cp.get("on_image_line") or f["hook"]):
         out.append("the words on the image (copy.on_image_line or hook)")
     for key in data["styles"][style]["soft"]:
-        ok = {"scene": bool((d.get("shot") or {}).get("scene")), "short_fact": bool(d.get("kicker") or d.get("sub")),
+        ok = {"scene": bool((d.get("shot") or {}).get("scene") or (d.get("spec") or {}).get("subject")), "short_fact": bool(d.get("kicker") or d.get("sub")),
               "callouts": len(d.get("callouts") or []) >= 3 or len(f["items"]) >= 3,
               "problem_fix": bool(d.get("problem") and d.get("fix"))}[key]
         if not ok:
             out.append(data["soft_needs"][key])
+    route = data["styles"][style].get("route")
+    if route == "photoshoot" and not f["product_photo"] and style in ("product-hero", "bold-type", "feature-callout", "phone-photo"):
+        out.append("a product photo (optional): without one the product is drawn from the scene text. Add one for the exact label and shape.")
+    if route == "photoshoot" and not (d.get("spec") or d.get("shot") or d.get("photo")):
+        out.append("static_design.spec: the picked ad's structure in words (subject, framing, light, where the words sit, what makes it work)")
+    if style in ("founder", "founder-post") and not f["people_ok"] and f["own"]:
+        out.append('list yourself in advertiser.json: "people": [{"name": "Your Name", "role": "founder", "is_owner": true}]')
     return out
 
 
@@ -202,7 +298,7 @@ def _cond(cond: dict, f: dict) -> bool:
         return any((" " + w) in g for w in cond["goal_words"])
     if "fact" in cond:
         k = cond["fact"]
-        return {"real_review": bool(f["real_review"]), "sourced_stat": f["sourced_stat"], "founder_ok": bool(f["founder_ok"]),
+        return {"real_review": bool(f["real_review"]), "sourced_stat": f["sourced_stat"], "founder_ok": bool(f["people_ok"]),
                 "strong_offer": "price" in f["offer_basis"] and ("deadline" in f["offer_basis"] or "guarantee" in f["offer_basis"]),
                 "ba_photos": f["ba_photos"]}[k]
     raise ChooseError(f"unknown condition {cond}")
@@ -222,7 +318,7 @@ def score(f: dict, ids: list, data: dict) -> tuple:
 
 def _reason(why: list, name: str) -> str:
     if not why:
-        return f"{name} is allowed for this client, but nothing in the files points to it strongly."
+        return f"{name} is allowed, but nothing in the files points to it strongly."
     best = sorted(why, key=lambda p: -p[0])[0][1]
     return f"{name} fits because {best}."
 
@@ -262,13 +358,25 @@ def engine_plan(client: Path, style: dict, rule: dict, f: dict) -> dict:
 
 
 # ------------------------------------------------------------------ the answer
-def choose_for(client: Path, cj: dict, idea: dict, data: dict = None, styles: list = None) -> dict:
+def choose_for(client: Path, adv: dict, idea: dict, data: dict = None, styles: list = None) -> dict:
     data = data or load_data()
     styles = styles or load_styles()
     by_id = {s["id"]: s for s in styles}
-    f = gather(client, cj, idea, data)
+    ws = wsfiles.ws(client)
+    pick = advertiser.find_pick(ws, idea.get("learns_from"))
+    if not pick:
+        raise ChooseError(f"{idea.get('id', '?')}: learns_from is empty or matches no pick in picked.md. Every ad starts from a picked ad: "
+                          "run python3 scripts/ads.py winners. No competitor? Pick one of your own past winners, or any ad from the Ad Library.")
+    sig = pick_signal(pick, data)
+    kind = picture_kind(pick)
+    kind_styles = KIND_STYLES.get(kind, [])
+    is_card = (kind in CARD_KINDS) if kind else sig["card"]       # what the picture is decides this; loose words only when the look does not say
+    f = gather(client, adv, idea, data)
     ids = [s["id"] for s in styles]
-    ruled, ok = [], []
+    design = idea.get("static_design") or {}
+    asked = str(design.get("route") or idea.get("route_hint") or "").lower().strip()
+    own = set_in_idea(idea, by_id)                                # the style the idea already names
+    ruled, ok, held = [], [], []
     for s in styles:
         rule = data["styles"][s["id"]]
         bad = [r for r in rule["requires"] if not _holds(r, f)]
@@ -277,19 +385,63 @@ def choose_for(client: Path, cj: dict, idea: dict, data: dict = None, styles: li
             extra = [data["requirements"][b]["reason"] for b in bad[1:]]
             ruled.append({"id": s["id"], "name": s["name"], "reason": req["reason"] + ("; also " + "; ".join(extra) if extra else ""),
                           "unlock": req["unlock"], "reasons": [data["requirements"][b]["reason"] for b in bad]})
+        elif rule.get("route") == "card" and not is_card and asked != "card" and s["id"] != own:
+            held.append({"id": s["id"], "name": s["name"], "reason": f"a text card is the last choice, and the picked ad '{pick['id']}' is not a text card"})
         else:
             ok.append(s["id"])
     if not ok:
-        raise ChooseError("every style is ruled out for this client. Read the reasons: python3 scripts/ads.py choose --json")
+        raise ChooseError("every style is ruled out for this idea. Read the reasons: python3 scripts/ads.py choose --json")
     pts, why = score(f, ok, data)
+    in_route = [i for i in ok if data["styles"][i].get("route") == asked] if asked in ROUTES else []
+    for i in ok:
+        if i == own:
+            pts[i] += 2000
+            why[i].append((3000, "the idea in brief.json already names this style"))
+        if i in in_route:
+            pts[i] += 600
+            why[i].append((20, f"the idea asks for the {asked} route"))
+        if i in kind_styles:
+            pts[i] += 300 + 60 * (len(kind_styles) - kind_styles.index(i))
+            why[i].append((2000, f"the picture in your picked ad '{pick['id']}' is {KIND_NAMES[kind]}"))
+        if i in sig["styles"] and not kind:
+            pts[i] += 100 + 10 * (len(sig["styles"]) - sig["styles"].index(i))
+            why[i].append((1000, f"your picked ad '{pick['id']}' is {pick.get('look') or pick.get('format') or 'this kind of ad'}"))
+        elif i in sig["styles"]:
+            pts[i] += 10          # the look already says what the picture is: a loose word match only breaks a tie
+        kinds = set(f["kinds"])
+        if i in ("founder", "founder-post") and f["people_ok"]:
+            pts[i] += 20
+            why[i].append((50, f"{f['people_ok'][0]} is listed and may appear"))
+        if i == "dashboard" and kinds & {"screenshot", "result"}:
+            pts[i] += 20
+            why[i].append((50, "a real screenshot is on file"))
+        if i == "member-win" and kinds & {"community", "social_post", "result"}:
+            pts[i] += 15
+        if i in ("product-hero", "feature-callout", "bold-type", "phone-photo") and f["product_photo"]:
+            pts[i] += 15
+            why[i].append((40, "a real product photo is on file"))
     order = sorted(ok, key=lambda i: (-pts[i], ids.index(i)))
     win, run = order[0], (order[1] if len(order) > 1 else None)
+    route = data["styles"][win].get("route", "photoshoot")
 
     def card(i):
-        return {"id": i, "name": by_id[i]["name"], "layout": by_id[i]["layout"], "points": pts[i],
-                "reason": _reason(why[i], by_id[i]["name"]) if i == win else f"Pick {by_id[i]['name']} instead when {data['styles'][i]['pick_if']}.", "section": f"references/styles.md, section '{i}'"}
+        return {"id": i, "name": by_id[i]["name"], "layout": by_id[i]["layout"], "route": data["styles"][i].get("route"), "points": pts[i],
+                "reason": _reason(why[i], by_id[i]["name"]) if i == win else f"Pick {by_id[i]['name']} instead when {data['styles'][i]['pick_if']}.",
+                "section": f"references/styles.md, section '{i}'"}
 
+    reason = (f"The idea in brief.json already names the style {by_id[win]['name']}, so that is the one to make."
+              if win == own else
+              f"The picture in your picked ad '{pick['id']}' is {KIND_NAMES[kind]} ({pick.get('look')}), so the closest look is {by_id[win]['name']}."
+              if win in kind_styles else
+              f"Because your picked ad '{pick['id']}' is {pick.get('look') or pick.get('format')}, the closest look is {by_id[win]['name']}."
+              if win in sig["styles"] else
+              f"Your picked ad '{pick['id']}' ({pick.get('look') or pick.get('format') or 'no look written'}) matched no style directly, so the reference pack and points chose {by_id[win]['name']}.")
     ask = []
+    gone = next((r for r in ruled if r["id"] == own), None)
+    if gone:
+        ask.append(f"The idea names the style {gone['name']}, but it cannot be made yet: {gone['reason']}. {gone['unlock']} Until then the closest look is {by_id[win]['name']}.")
+    if asked in ROUTES and not in_route:
+        ask.append(f"The idea asks for the {asked} route, but no {asked} style can be made from what is on file. The closest look is {by_id[win]['name']}.")
     if idea.get("status") != "approved":
         ask.append(f"Is this idea approved? Its status in brief.json is \"{idea.get('status') or 'empty'}\", and only approved ideas get made.")
     if not f["industry"]:
@@ -301,19 +453,26 @@ def choose_for(client: Path, cj: dict, idea: dict, data: dict = None, styles: li
         ask.append(data["ask"]["audience"])
     if not f["offer_what"]:
         ask.append(data["ask"]["offer"])
+    if not pick.get("look"):
+        ask.append(f"What is the picture in your picked ad '{pick['id']}'? Write it in picked.md as look: (for example: founder selfie, notes app list, product on a table).")
     if f["unlabeled_photos"]:
-        ask.append("There are photos in brand/references/ that are not labelled yet. Run python3 scripts/ads.py refs and fill kind and shows, so product styles can be considered.")
+        ask.append("There is material in the photos folder that is not labelled yet. Run python3 scripts/ads.py refs and fill kind and shows.")
     result = {
-        "idea": idea.get("id", ""), "style": card(win), "runner_up": card(run) if run else None,
+        "idea": idea.get("id", ""), "route": route, "route_reason": (f"the picked ad '{pick['id']}' is itself a text card" if route == "card" and is_card
+                                                                       else ("you asked for a text card" if route == "card" else "")),
+        "reason": reason, "pick": {k: pick.get(k, "") for k in ("id", "look", "format", "why", "picture")},
+        "style": card(win), "runner_up": card(run) if run else None,
         "missing": _soft_missing(win, f, data), "ask": ask,
         "engine": engine_plan(client, by_id[win], data["styles"][win], f),
-        "ruled_out": ruled,
+        "ruled_out": ruled, "held_back": held,
         "careful": [data["flag_notes"][k] for k in f["flags"]],
         "facts_used": {
             "industry": f["industry"] or "unknown", "industry_from": f["industry_source"] or "not found",
             "awareness": f["awareness"] or "not given", "audience": f["audience"] or "not given",
             "real_review": bool(f["real_review"]), "product_photo": bool(f["product_photo"]), "photos_on_file": f["photo_count"],
-            "founder_written_ok": bool(f["founder_ok"]), "sourced_stat": f["sourced_stat"], "offer_parts": f["offer_basis"],
+            "people_who_may_appear": f["people_ok"], "sourced_stat": f["sourced_stat"], "offer_parts": f["offer_basis"],
+            "pick_matched": sig["words"], "pick_picture": kind or "not clear from the look line",
+            "style_set_in_idea": own or "none", "route_asked": asked or "none",
         },
         "scores": {i: pts[i] for i in order},
     }
@@ -338,15 +497,18 @@ def pick_ideas(brief: dict, idea_id: str = "") -> list:
 
 
 def run(client: Path, idea_id: str = "") -> list:
-    cj = _read(client / "client.json", "client.json")
-    brief = _read(client / "brief.json", "brief.json")
+    try:
+        adv = wsfiles.load(client)
+    except advertiser.AdvertiserError as e:
+        raise ChooseError(str(e))
+    brief = _read(wsfiles.at(client, "brief.json"), "brief.json")
     data, styles = load_data(), load_styles()
-    return [choose_for(client, cj, i, data, styles) for i in pick_ideas(brief, idea_id)]
+    return [choose_for(client, adv, i, data, styles) for i in pick_ideas(brief, idea_id)]
 
 
 def apply_style(client: Path, results: list) -> list:
-    """Write the chosen style into static_design.style, only where the idea has none. Never overwrites a style a person set."""
-    p = client / "brief.json"
+    """Write the chosen route and style into static_design, only where the idea has none. Never overwrites what a person set."""
+    p = wsfiles.at(client, "brief.json")
     brief = json.loads(p.read_text())
     done = []
     for r in results:
@@ -355,6 +517,9 @@ def apply_style(client: Path, results: list) -> list:
                 d = i.setdefault("static_design", {})
                 if not d.get("style") and not d.get("layout"):
                     d["style"] = r["style"]["id"]
+                    d.setdefault("route", r["route"])
+                    if r.get("route_reason"):
+                        d.setdefault("route_reason", r["route_reason"])
                     done.append(r["idea"])
     if done:
         p.write_text(json.dumps(brief, indent=2) + "\n")
@@ -362,28 +527,33 @@ def apply_style(client: Path, results: list) -> list:
 
 
 def render(r: dict) -> str:
-    L = [f"Idea: {r['idea']}", "",
+    pk = r["pick"]
+    L = [f"Idea: {r['idea']}", f"Learns from: {pk['id']}  (look: {pk.get('look') or '-'}; format: {pk.get('format') or '-'})", "",
+         f"ROUTE:     {r['route']}" + (f"  (why a card: {r['route_reason']})" if r["route"] == "card" else ""),
          f"BEST:      {r['style']['name']}  ({r['style']['id']}, layout {r['style']['layout']})",
-         f"  {r['style']['reason']}"]
+         f"  {r['reason']}"]
     if r["runner_up"]:
-        L += [f"RUNNER-UP: {r['runner_up']['name']}  ({r['runner_up']['id']})", f"  {r['runner_up']['reason']}"]
+        L += [f"RUNNER-UP: {r['runner_up']['name']}  ({r['runner_up']['id']}, {r['runner_up']['route']})", f"  {r['runner_up']['reason']}"]
     L += ["", f"Picture: {r['engine']['text']}"]
     if r["engine"].get("backup"):
         L.append("  " + r["engine"]["backup"]["text"])
     fu = r["facts_used"]
-    L += ["", "Read from your files: industry " + fu["industry"] + f" ({fu['industry_from']}), awareness {fu['awareness']}, audience {fu['audience']}.",
+    L += ["", "Read from your files: business type " + fu["industry"] + f" ({fu['industry_from']}), awareness {fu['awareness']}, audience {fu['audience']}.",
           f"  real review: {'yes' if fu['real_review'] else 'no'}, product photo: {'yes' if fu['product_photo'] else 'no'}, "
-          f"written OK for a person: {'yes' if fu['founder_written_ok'] else 'no'}, sourced stat: {'yes' if fu['sourced_stat'] else 'no'}."]
+          f"people who may appear: {', '.join(fu['people_who_may_appear']) or 'none listed'}, sourced stat: {'yes' if fu['sourced_stat'] else 'no'}."]
     if r["careful"]:
         L += ["", "Be careful with claims:"] + [f"  - {c}" for c in r["careful"]]
     if r["missing"]:
         L += ["", f"Still needed for {r['style']['name']}:"] + [f"  - {m}" for m in r["missing"]]
     if r["ask"]:
         L += ["", "Please answer (nothing was guessed):"] + [f"  - {a}" for a in r["ask"]]
-    L += ["", "Ruled out:"]
+    L += ["", "Ruled out (honesty or your own rules):"]
     for x in r["ruled_out"]:
-        L.append(f"  - {x['name']} ({x['id']}): {x['reason']}." + (f" To unlock: {x['unlock']}." if x["unlock"] else " Not allowed for this client."))
+        L.append(f"  - {x['name']} ({x['id']}): {x['reason']}." + (f" To unlock: {x['unlock']}." if x["unlock"] else " Not allowed here."))
     if not r["ruled_out"]:
         L.append("  - none")
-    L += ["", f"Next: open only references/styles.md, section '{r['style']['id']}', then set static_design.style in brief.json (or run choose with --apply)."]
+    if r.get("held_back"):
+        L.append("Text cards held back: " + ", ".join(x["id"] for x in r["held_back"]) + " (the last choice; set static_design.route to card to ask for one).")
+    L += ["", f"Next: open only references/styles.md, section '{r['style']['id']}', and references/routes.md for the {r['route']} route. "
+          "Then set static_design.style and route in brief.json (or run choose with --apply)."]
     return "\n".join(L)

@@ -1,0 +1,64 @@
+{
+  "_about": {
+    "what": "Defaults, not laws. Each one has a reason. An advertiser's own rules.md beats any of them: add a line under '## Defaults changed', for example '- Headline max characters: 60'. A skill always says which set it used. The honesty rules are NOT here: no made-up review or quote, no invented number, no AI-made before and after, only true deadlines and keeping Meta's AI label hold for every advertiser and live in the skills.",
+    "judging_ads": "The numbers that judge a running ad (when to stop, wait, keep, scale or call it tired) are not in this file. They live in kpis.json under rules, written by the KPI skill, each with its reason."
+  },
+  "headline_warn_chars": {
+    "value": 27,
+    "why": "The tightest Meta placement (Facebook feed on a phone) shows about 27 characters of a headline before it is cut. Over this is a note, not a fail.",
+    "change_with": "Headline warn characters: N"
+  },
+  "headline_max_chars": {
+    "value": 40,
+    "why": "Most Meta placements show about 40 characters of a headline. Over this fails by default. This one number replaces the old 27 in the brief check and the old 40 in the ad builder.",
+    "change_with": "Headline max characters: N"
+  },
+  "primary_text_first_chars": {
+    "value": 125,
+    "why": "Instagram feed shows about 125 characters before 'more', so the point goes in the first 125. The full text may be long: long-running winners often use several hundred characters.",
+    "change_with": ""
+  },
+  "on_image_max_words": {
+    "value": 12,
+    "why": "A picture is read in about a second on a phone. More than about 12 words on the image is a note to cut, not a fail.",
+    "change_with": "On-image max words: N"
+  },
+  "reading_grade": {
+    "value": 6,
+    "why": "Short words and short sentences (about what a 12-year-old reads) are understood fastest. A brand with a different voice changes this in rules.md.",
+    "change_with": "Reading level: grade N"
+  },
+  "hype_words_allowed": {
+    "value": false,
+    "why": "Words like 'revolutionary' and 'game-changing' read as an ad and say nothing a buyer can check. A note by default, never a fail.",
+    "change_with": "Hype words allowed: yes"
+  },
+  "hype_words": {
+    "value": [
+      "leverage",
+      "seamless",
+      "seamlessly",
+      "unlock",
+      "revolutionary",
+      "game-changer",
+      "game-changing",
+      "cutting-edge",
+      "state-of-the-art",
+      "synergy",
+      "robust",
+      "elevate"
+    ],
+    "why": "The list the hype check looks for.",
+    "change_with": ""
+  },
+  "dashes_allowed": {
+    "value": false,
+    "why": "A dash used as punctuation is a writing habit many readers now read as machine-written. A comma, colon or period does the same job.",
+    "change_with": "Dashes allowed: yes"
+  },
+  "price_in_ideas": {
+    "value": true,
+    "why": "Many long-running ads show the price. An advertiser who never shows a price says so in rules.md.",
+    "change_with": "Price in ideas: no"
+  }
+}

@@ -7,7 +7,8 @@ You have a happy customer who agrees to be in an ad. Strongest for people who al
 ## You need
 
 - Their phone video, or their exact written words and a screenshot that proves it.
-- Their written OK to be in an ad. Put the file in `video.json` under `customer.permission`.
+- Their written OK to be in an ad. Put the file in `video.json` under `customer.permission`. A yes to a post is not a yes to an ad: ask for the ad by name.
+- A clip they already posted: use the `finished` route (see `recipes/finished-video.md`) with `--testimonial "Their Name" --ad-ok <their yes>`.
 
 ## Steps
 

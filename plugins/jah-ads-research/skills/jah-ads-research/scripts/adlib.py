@@ -5,9 +5,13 @@ Two ways in:
   Paid, fast:  ScrapeCreators (needs SCRAPECREATORS_API_KEY in .env). balance, find-page, plan, pull
   Free, slow:  copy ads by hand from the Meta Ad Library into a paste sheet. paste-sheet, import-manual
 
-Then for both:  rank  (writes research/ranked.json and prints the top ads)
+Then for both:  rank   (writes research/ranked.json; image ads and video ads are ranked apart)
+                board  (the top image ads per competitor as a picture board; --video for video ads)
+                pick   (write the ads the user wants theirs to be like to picked.md)
 
-Run inside the client folder (or pass --dir). The key is read from .env or the environment.
+Run inside the advertiser's ads folder (or pass --dir, --folder or --client). Facts come from advertiser.json
+(or an old client.json). Old flat folders and new staged folders (1-research/) both work.
+The key is read from .env or the environment.
 It goes in a request header only and is never printed.
 
 Exit codes of pull: 0 = complete. 3 = partial: the ads it got are saved, some are missing. 2 = needs --confirm. 1 = failed.
@@ -30,6 +34,10 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import advertiser  # noqa: E402
+import board as B  # noqa: E402
+
 API = "https://api.scrapecreators.com"
 KEY_NAME = "SCRAPECREATORS_API_KEY"
 DEFAULT_MAX_PAGES = 5
@@ -38,6 +46,8 @@ ADS_PER_CALL = 30             # what one call returned when we tested (2026-12-1
 MAX_EMPTY_PAGES = 3           # one empty page is normal. This many in a row is not.
 MAX_BAD_SHARE = 0.2           # over 20% of ads with no date, or no text and no media
 PARTIAL = 3
+RAW = "research/ads-raw.json"
+DATED_PULL = re.compile(r"\d{4}-\d{2}-\d{2}(?!\d)")   # a dated pull folder, for example 2026-01-31-competitor-pulls
 TIERS = ("direct", "adjacent", "outside")
 CSV_COLUMNS = ["advertiser", "page_id", "ad_library_id", "start_date", "format", "primary_text", "headline",
                "cta", "landing_url", "copies", "ad_library_url", "tier", "notes"]
@@ -57,10 +67,28 @@ class BadRequest(Fail):
 
 # ---------- key and network ----------
 
+def env_folders(d: Path) -> list[Path]:
+    """Where a .env may live, in the order it is read: the folder given, the ads folder, then the work folder above it.
+    The same places the audit skill looks, so one .env serves every ad skill."""
+    out: list[Path] = []
+    try:
+        ws = advertiser.locate(d)
+        cands = [Path(d), ws.start, ws.ads, ws.root]
+    except (advertiser.AdvertiserError, OSError):
+        cands = [Path(d)]
+    for c in cands:
+        c = Path(c).expanduser()
+        if c not in out:
+            out.append(c)
+    return out
+
+
 def env_value(d: Path, name: str) -> str:
     value = os.environ.get(name, "").strip()
-    env = d / ".env"
-    if not value and env.exists():
+    for folder in env_folders(d):
+        env = folder / ".env"
+        if value or not env.is_file():
+            continue
         for line in env.read_text().splitlines():
             m = re.match(rf"^\s*(?:export\s+)?{name}\s*=\s*(.*)$", line)
             if m:
@@ -71,7 +99,8 @@ def env_value(d: Path, name: str) -> str:
 def read_key(d: Path) -> str:
     key = env_value(d, KEY_NAME)
     if not key:
-        raise Fail(f"{KEY_NAME} was not found in {d / '.env'} or the environment. Add the line {KEY_NAME}=... to .env (never paste the key in chat). "
+        places = ", ".join(str(f / ".env") for f in env_folders(d))
+        raise Fail(f"{KEY_NAME} was not found in the environment or in a .env file (looked in: {places}). Add the line {KEY_NAME}=... to .env (never paste the key in chat). "
                    "No key? Use the free route: paste-sheet, then import-manual.")
     return key
 
@@ -131,15 +160,95 @@ def write_json(path: Path, data) -> None:
     tmp.replace(path)
 
 
-def load_competitors(d: Path) -> list[dict]:
-    p = d / "research" / "competitors.json"
-    if not p.exists():
-        raise Fail(f"{p} not found. Make it first: a list of {{\"name\", \"page_id\", \"tier\"}} (tier: {', '.join(TIERS)}).")
-    try:
-        rows = json.loads(p.read_text())
-    except json.JSONDecodeError as e:
-        raise Fail(f"{p} is not valid JSON: {e}")
-    if not isinstance(rows, list) or not rows:
+def wspace(d) -> advertiser.Workspace:
+    return advertiser.locate(d)
+
+
+def rpath(d, rel: str) -> Path:
+    """The home of a research file in either folder layout. rel is the flat path, for example research/ads-raw.json."""
+    return wspace(d).file(rel)
+
+
+def find_pull(ws: advertiser.Workspace) -> tuple[Path | None, list[str]]:
+    """Find a saved ads-raw.json to read: the usual place first, then the newest dated pull folder (YYYY-MM-DD...) beside it.
+    Returns (the file or None, every place looked in, as paths from the ads folder)."""
+    usual = ws.file(RAW)
+    home = usual.parent
+    dated = sorted((p for p in home.iterdir() if p.is_dir() and DATED_PULL.match(p.name)),
+                   key=lambda p: p.name, reverse=True) if home.is_dir() else []
+    places = [usual] + [p / usual.name for p in dated]
+    looked = [str(p.relative_to(ws.ads)) for p in places]
+    if not dated:
+        looked.append(f"{home.relative_to(ws.ads)}/YYYY-MM-DD*/{usual.name} (no dated folders there)")
+    return next((p for p in places if p.is_file()), None), looked
+
+
+def not_found(looked: list[str]) -> str:
+    return (f"ads-raw.json not found. Looked in: {', '.join(looked)}. "
+            f"To fix it, move your ads-raw.json to {looked[0]}, or run pull (paid) or import-manual (free) to make one.")
+
+
+def say_if_dated(ws: advertiser.Workspace, found: Path | None) -> None:
+    if found and found != ws.file(RAW):
+        print(f"Using {found.relative_to(ws.ads)}")
+
+
+class PullWorkspace(advertiser.Workspace):
+    """The same folder, but board.py reads ads-raw.json from where find_pull found it. Everything else stays in its usual place."""
+
+    def file(self, rel: str, create_parent: bool = False) -> Path:
+        if rel == RAW:
+            found, _ = find_pull(advertiser.Workspace(**vars(self)))
+            if found:
+                return found
+        return super().file(rel, create_parent)
+
+
+def _from_facts(entry) -> dict | None:
+    """One competitor from advertiser.json: a {name, page_id, tier} object, a page address or a name."""
+    if isinstance(entry, dict):
+        return {"name": str(entry.get("name") or "").strip(), "page_id": str(entry.get("page_id") or "").strip(),
+                "tier": entry.get("tier") or "direct"}
+    text = str(entry or "").strip()
+    if not text:
+        return None
+    m = re.search(r"view_all_page_id=(\d+)", text)
+    if m:
+        return {"name": text, "page_id": m.group(1), "tier": "direct"}
+    if text.isdigit():
+        return {"name": text, "page_id": text, "tier": "direct"}
+    return {"name": text, "page_id": "", "tier": "direct"}
+
+
+def load_competitors(d) -> list[dict]:
+    """Competitors from advertiser.json first, then research/competitors.json. A name with no page ID takes it from the file."""
+    ws = wspace(d)
+    p = ws.file("research/competitors.json")
+    adv = advertiser.load(ws, required=False)
+    facts = [c for c in (_from_facts(e) for e in adv.get("competitors") or []) if c and c["name"]]
+    rows = []
+    if p.exists():
+        try:
+            rows = json.loads(p.read_text())
+        except json.JSONDecodeError as e:
+            raise Fail(f"{p} is not valid JSON: {e}")
+        if not isinstance(rows, list):
+            raise Fail(f"{p} must be a list of {{\"name\", \"page_id\", \"tier\"}}")
+    elif not facts:
+        raise Fail(f"{p} not found and advertiser.json lists no competitors. Make one first: a list of {{\"name\", \"page_id\", \"tier\"}} (tier: {', '.join(TIERS)}).")
+    file_rows = [r for r in rows if isinstance(r, dict)]
+    used = set()
+    merged = []
+    for c in facts:
+        f = next((r for i, r in enumerate(file_rows) if i not in used and (
+            str(r.get("name", "")).strip().lower() == c["name"].lower() or (c["page_id"] and str(r.get("page_id", "")).strip() == c["page_id"]))), None)
+        if f is not None:
+            used.add(file_rows.index(f))
+            c = {**c, "page_id": c["page_id"] or str(f.get("page_id", "")).strip(), "tier": f.get("tier", c["tier"]),
+                 "name": str(f.get("name") or c["name"])}
+        merged.append(c)
+    rows = merged + [r for i, r in enumerate(file_rows) if i not in used] + [r for r in rows if not isinstance(r, dict)]
+    if not rows:
         raise Fail(f"{p} has no competitors. 0 competitors is a failure, not a pass.")
     seen = set()
     for r in rows:
@@ -189,13 +298,16 @@ def normalize(ad: dict, comp: dict, pulled: str, source: str = "scrapecreators")
     for vd in (snap.get("videos") or [])[:1]:
         u = vd.get("video_hd_url") or vd.get("video_sd_url")
         if u:
-            media.append({"type": "video", "url": u})
+            media.append({"type": "video", "url": u, "thumb": vd.get("video_preview_image_url") or ""})
     for n, card in enumerate(cards, 1):          # a carousel keeps its pictures and videos inside its cards
         card = card or {}
         u = card.get("video_hd_url") or card.get("video_sd_url")
         img = card.get("original_image_url") or card.get("resized_image_url")
         if u or img:
-            media.append({"type": "video" if u else "image", "url": u or img, "card": n})
+            item = {"type": "video" if u else "image", "url": u or img, "card": n}
+            if u:
+                item["thumb"] = card.get("video_preview_image_url") or img or ""
+            media.append(item)
     aid = str(ad.get("ad_archive_id") or "")
     return {
         "ad_archive_id": aid,
@@ -243,8 +355,8 @@ def cmd_find(a) -> int:
 
 # ---------- plan and pull ----------
 
-def state_path(d: Path) -> Path:
-    return d / "research" / ".pull-state.json"
+def state_path(d) -> Path:
+    return rpath(d, "research/.pull-state.json")
 
 
 def load_state(d: Path) -> dict:
@@ -282,6 +394,7 @@ def cmd_plan(a) -> int:
         print(f"NOT ENOUGH CREDITS: need {worst} plus {a.reserve} reserve, have {bal}. Lower --max-pages or add credits.")
         return 1
     print(f"Each call returns up to about {ADS_PER_CALL} ads, so a cap of {a.max_pages} pages gets about {a.max_pages * ADS_PER_CALL} ads per competitor.")
+    print(f"Read cap: {a.max_pages} pages per competitor. Creative type: the pull saves every format; the board then shows image ads only (video with board --video).")
     print(f"Check the cost is fine, then run:  pull --confirm {worst}")
     return 0
 
@@ -291,16 +404,19 @@ class Pull:
 
     def __init__(self, a, d: Path, comps: list[dict], state: dict):
         self.a, self.d, self.state = a, d, state
-        self.raw_path = d / "research" / "ads-raw.json"
+        self.raw_path = rpath(d, "research/ads-raw.json")
         self.raw = json.loads(self.raw_path.read_text()) if self.raw_path.exists() else {"source": "scrapecreators", "ads": [], "competitors": []}
         self.raw.update({"country": a.country, "status": a.status, "pulled_at": a.today or date.today().isoformat()})
         self.at = {x["ad_archive_id"]: i for i, x in enumerate(self.raw["ads"])}
-        self.summary = {x["page_id"]: x for x in self.raw["competitors"] if x["page_id"] in {c["page_id"] for c in comps}}
+        ids = {c["page_id"] for c in comps}
+        self.summary = {x["page_id"]: x for x in self.raw["competitors"] if x.get("page_id") in ids}
+        self.others = [x for x in self.raw["competitors"] if x.get("page_id") not in ids]     # pasted by hand, or no longer on the list: their ads stay in the file
         self.spent = 0
         self.credits = 0
 
     def add(self, ads: list, c: dict, source: str) -> None:
-        """Join by ad ID. A row we already have stays, unless it is missing its date or content and the new one is not."""
+        """Join by ad ID. A row we already have stays, unless it is missing its date or content and the new one is not,
+        or it was pasted by hand and this one comes from the paid pull."""
         for ad in ads:
             row = normalize(ad, c, self.raw["pulled_at"], source)
             i = self.at.get(row["ad_archive_id"])
@@ -309,8 +425,12 @@ class Pull:
             if i is None:
                 self.at[row["ad_archive_id"]] = len(self.raw["ads"])
                 self.raw["ads"].append(row)
-            elif not usable(self.raw["ads"][i]) and usable(row):
-                self.raw["ads"][i] = row
+            elif (not usable(self.raw["ads"][i]) and usable(row)) or (self.raw["ads"][i].get("source") == "manual" and source != "manual"):
+                self.raw["ads"][i] = row     # the pulled copy also replaces one pasted by hand: it has more detail, and it is the proof of what the pull found
+
+    def paid_rows(self, c: dict) -> list[dict]:
+        """What the paid source returned for this competitor. Ads pasted by hand never count as proof that a paid pull found something."""
+        return [x for x in self.rows(c) if x.get("source") != "manual"]
 
     def rows(self, c: dict) -> list[dict]:
         return [x for x in self.raw["ads"] if x["page_id"] == c["page_id"]]
@@ -320,7 +440,7 @@ class Pull:
         self.summary[c["page_id"]] = {"name": c["name"], "page_id": c["page_id"], "tier": c["tier"], "pages_pulled": s["pages"], "ads_saved": len(rows),
                                       "total_reported_by_source": s.get("total_reported"), "complete": complete, "why_not_complete": "" if complete else why,
                                       "sources": sorted({x["source"] for x in rows})}
-        self.raw["competitors"] = list(self.summary.values())
+        self.raw["competitors"] = list(self.summary.values()) + self.others
         self.raw["source"] = "+".join(sorted({x["source"] for x in self.raw["ads"]})) or "scrapecreators"
         write_json(self.raw_path, self.raw)      # save after every call so a crash loses nothing
         write_json(state_path(self.d), self.state)
@@ -351,7 +471,7 @@ class Pull:
                 return f"ScrapeCreators gave {n} empty pages in a row while it promised more" if n >= MAX_EMPTY_PAGES else "ScrapeCreators gave the same page twice"
         else:
             return "capped"
-        rows = self.rows(c)
+        rows = self.paid_rows(c)
         if not rows:
             return "ScrapeCreators found 0 ads"
         bad = sum(not usable(x) for x in rows)
@@ -379,7 +499,7 @@ def cmd_pull(a) -> int:
         return 1
     if a.restart:
         state_path(d).unlink(missing_ok=True)
-        (d / "research" / "ads-raw.json").unlink(missing_ok=True)
+        rpath(d, "research/ads-raw.json").unlink(missing_ok=True)
     p = Pull(a, d, comps, state)
     p.credits = bal
     partial = []
@@ -400,7 +520,7 @@ def cmd_pull(a) -> int:
         p.save(c, why is None, why or "")
         if why is not None:
             partial.append(f"{c['name']}: {why}.")
-        elif not p.rows(c):
+        elif not p.paid_rows(c):
             print(f"  {c['name']}: 0 ads. Check the page ID and the country before you believe it.")
     n = len(p.raw["ads"])
     print(f"{n} ads in {p.raw_path}. ScrapeCreators credits used this run: {p.spent}.")
@@ -421,7 +541,7 @@ def cmd_pull(a) -> int:
 # ---------- manual route ----------
 
 def cmd_sheet(a) -> int:
-    p = Path(a.dir) / "research" / "manual-ads.csv"
+    p = rpath(a.dir, "research/manual-ads.csv")
     if p.exists() and not a.force:
         print(f"{p} already exists. Not overwritten. Use --force to start over.")
         return 1
@@ -434,7 +554,7 @@ def cmd_sheet(a) -> int:
 
 def cmd_import(a) -> int:
     d = Path(a.dir)
-    p = d / "research" / "manual-ads.csv"
+    p = rpath(d, "research/manual-ads.csv")
     if not p.exists():
         raise Fail(f"{p} not found. Run paste-sheet first.")
     ads, problems = [], []
@@ -472,10 +592,58 @@ def cmd_import(a) -> int:
     if not ads:
         print("0 usable rows. That is a failure, not a pass.")
         return 1
-    names = sorted({x["competitor"] for x in ads})
-    write_json(d / "research" / "ads-raw.json", {"source": "manual", "pulled_at": a.today or date.today().isoformat(), "country": None, "status": "ACTIVE",
-               "competitors": [{"name": n, "ads_saved": sum(1 for x in ads if x["competitor"] == n), "complete": None} for n in names], "ads": ads})
-    print(f"Imported {len(ads)} ads from {len(names)} advertisers into research/ads-raw.json" + (f". {len(problems)} rows skipped." if problems else "."))
+    raw_path = rpath(d, "research/ads-raw.json")
+    today = a.today or date.today().isoformat()
+    old = None
+    if raw_path.exists() and not a.replace:
+        try:
+            old = json.loads(raw_path.read_text())
+        except json.JSONDecodeError:
+            raise Fail(f"{raw_path} is not valid JSON, so the pasted ads cannot be added to it. Fix or move that file, or pass --replace to start over with only the pasted ads.")
+    old_ads = (old or {}).get("ads") or []
+    kept = [x for x in old_ads if x.get("source") != "manual"]                             # an earlier paid pull always stays
+    earlier = [] if a.drop_old_pasted else [x for x in old_ads if x.get("source") == "manual"]   # so do ads pasted before, unless you ask to drop them
+    if a.replace:
+        state_path(d).unlink(missing_ok=True)                                              # no pull is left, so no saved place to resume from
+    have = {str(x.get("ad_archive_id")) for x in kept}
+    page_of = {str(c.get("name", "")).strip().lower(): c for c in ((old or {}).get("competitors") or []) if c.get("page_id")}
+    added, already = [], 0
+    for x in ads:
+        if x["ad_archive_id"] in have:
+            already += 1                                                                   # the pulled copy has more detail: it stays
+            continue
+        if not x["page_id"] and x["competitor"].strip().lower() in page_of:
+            x["page_id"] = page_of[x["competitor"].strip().lower()]["page_id"]
+        have.add(x["ad_archive_id"])
+        added.append(x)
+    stay = [x for x in earlier if str(x.get("ad_archive_id")) not in have]                 # a row in this sheet with the same ID is the newer copy
+    pasted = stay + added
+    merged = kept + pasted
+    comps, seen = [], set()
+    for c in ((old or {}).get("competitors") or []):
+        rows = [x for x in merged if (c.get("page_id") and x.get("page_id") == c["page_id"]) or x["competitor"].strip().lower() == str(c.get("name", "")).strip().lower()]
+        if not rows:
+            continue                                                                       # a pasted advertiser that is no longer in the sheet
+        seen.add(str(c.get("name", "")).strip().lower())
+        comps.append(dict(c, ads_saved=len(rows), sources=sorted({x["source"] for x in rows})))     # complete and why_not_complete stay as the pull left them
+    for n in sorted({x["competitor"] for x in pasted}):
+        if n.strip().lower() not in seen:
+            comps.append({"name": n, "ads_saved": sum(1 for x in pasted if x["competitor"] == n), "complete": None, "sources": ["manual"]})
+    out = dict(old or {"country": None, "status": "ACTIVE"})
+    out.update({"source": "+".join(sorted({x["source"] for x in merged})) or "manual", "competitors": comps, "ads": merged})
+    out["manual_added_at" if kept else "pulled_at"] = today
+    out.setdefault("pulled_at", today)
+    write_json(raw_path, out)
+    names = sorted({x["competitor"] for x in added})
+    if stay:
+        print(f"{len(stay)} ads pasted earlier are kept. To drop pasted ads that are not in this sheet, add --drop-old-pasted.")
+    if kept:
+        print(f"Kept {len(kept)} ads from the earlier pull and added {len(added)} pasted ads from {len(names)} advertisers to research/ads-raw.json"
+              + (f". {already} pasted rows were already in the pull, so the pulled copy stays" if already else "")
+              + (f". {len(problems)} rows skipped." if problems else "."))
+        print("A competitor the pull marked as not complete stays marked that way: the pasted ads add to it, they do not finish it.")
+    else:
+        print(f"Imported {len(added)} ads from {len(names)} advertisers into research/ads-raw.json" + (f". {len(problems)} rows skipped." if problems else "."))
     return 1 if problems else 0
 
 
@@ -511,9 +679,11 @@ def rank_ads(ads: list[dict], today: date) -> tuple[list[dict], dict]:
 
 def cmd_rank(a) -> int:
     d = Path(a.dir)
-    p = d / "research" / "ads-raw.json"
-    if not p.exists():
-        raise Fail(f"{p} not found. Run pull (paid) or import-manual (free) first.")
+    ws = wspace(d)
+    p, looked = find_pull(ws)
+    if not p:
+        raise Fail(not_found(looked))
+    say_if_dated(ws, p)
     raw = json.loads(p.read_text())
     ads = raw.get("ads") or []
     if not ads:
@@ -529,14 +699,82 @@ def cmd_rank(a) -> int:
     fmts = {}
     for r in rows:
         fmts[r["format"]] = fmts.get(r["format"], 0) + 1
-    write_json(d / "research" / "ranked.json", {"ranked_on": today.isoformat(), "stats": stats, "formats": fmts, "ads": rows})
+    kinds = {str(x.get("ad_archive_id")): B.kind_of(x) for x in ads}
+    image = [r for r in rows if kinds.get(r["ad_archive_id"]) == "image"]
+    video = [r for r in rows if kinds.get(r["ad_archive_id"]) == "video"]
+    write_json(rpath(d, "research/ranked.json"), {"ranked_on": today.isoformat(), "stats": stats, "formats": fmts, "ads": rows,
+                                                 "image_ads": [r["ad_archive_id"] for r in image],
+                                                 "video_ads": [r["ad_archive_id"] for r in video]})
     print(f"Ranked {len(rows)} ads (of {stats['ads_in']} pulled; {stats['no_start_date']} had no start date). Formats: {fmts}")
     tpl = sum(1 for r in rows if r["template_text"])
     if tpl:
         print(f"NOTE {tpl} ads are catalog templates (text like {{{{product.name}}}}). Open them in the Ad Library to read the real ad before you break one down.")
-    print("Days running means the advertiser kept paying to run it. It does not prove the ad makes money.")
-    for i, r in enumerate(rows[:a.top], 1):
-        print(f"{i:>2}. {r['days_running']:>4} days | {r['copies']} copies | {r['format']:<8} | {r['competitor']} | ID {r['ad_archive_id']} | {(r['headline'] or r['primary_text'] or '')[:60]}")
+    print("Days running means the advertiser kept paying to run it (VERIFIED). It does not prove the ad makes money (ESTIMATE only).")
+    for label, group in (("Image ads (static, and carousels by their first card)", image), ("Video ads", video),
+                         ("Other formats", [r for r in rows if r not in image and r not in video])):
+        if not group:
+            continue
+        print(f"{label}: {len(group)}")
+        for i, r in enumerate(group[:a.top], 1):
+            print(f"{i:>2}. {r['days_running']:>4} days | {r['copies']} copies | {r['format']:<8} | {r['competitor']} | ID {r['ad_archive_id']} | {(r['headline'] or r['primary_text'] or '')[:60]}")
+    if not image:
+        print("NOTE 0 image ads ranked. The image board will be empty: add image ads by hand with the paste sheet, or use board --video.")
+    return 0
+
+
+# ---------- board and pick ----------
+
+def cmd_board(a) -> int:
+    today = date.fromisoformat(a.today) if a.today else date.today()
+    kind = "video" if a.video else "image"
+    ws = wspace(a.dir)
+    found, looked = find_pull(ws)
+    if not found:
+        raise Fail(not_found(looked))
+    say_if_dated(ws, found)
+    try:
+        out = B.build_board(PullWorkspace(**vars(ws)), today, kind, top=a.top, max_cards=a.max_cards)
+    except B.BoardError as e:
+        raise Fail(str(e))
+    rows, new = out["rows"], out["too_new"]
+    saved = sum(1 for r in rows if r["picture"])
+    print(f"Creative type: {kind} ads only" + (" (run board --video for video ads)." if kind == "image" else " (run board without --video for image ads)."))
+    print(f"Read cap: {out['read']} {kind} ads read from ads-raw.json, top {a.top} per competitor, at most {a.max_cards} cards.")
+    print(f"Board: {len(rows)} winners from {len({r['advertiser'] for r in rows})} competitors (by days running, ties by copies; near-identical copies grouped as one card).")
+    print(f"Too new ({len(new)}): running under {B.MIN_DAYS} days, listed apart, not winners yet.")
+    print(f"Pictures saved: {saved} of {len(rows)}" + ("" if kind == "image" else " (video thumbnails)"))
+    for r in rows:
+        if r["picture_problem"]:
+            print(f"NOTE {r['advertiser']} ad {r['ad_id']}: {r['picture_problem']} {r['link']}")
+    print(f"Wrote {out['html']}")
+    print(f"Wrote {out['md']}")
+    print("Next: show the board to the user and ask which of these they want theirs to be like, and why. Then run pick.")
+    return 0
+
+
+def cmd_pick(a) -> int:
+    ws = wspace(a.dir)
+    if a.list:
+        lines = B.list_picks(ws)
+        if not lines:
+            print(f"0 picks in {ws.picked_file}. Show the board and ask the user which ads they want theirs to be like.")
+            return 1
+        print("\n".join(lines))
+        return 0
+    today = date.fromisoformat(a.today) if a.today else date.today()
+    found, looked = find_pull(ws)
+    if a.ad:
+        say_if_dated(ws, found)
+    try:
+        p, warns = B.add_pick(PullWorkspace(**vars(ws)), a.why or "", a.look or "", ad_id=a.ad or "", own=a.own or "", today=today,
+                              picture=a.picture or "", link=a.link or "", fmt=a.format or "", do_not_copy=a.do_not_copy or "")
+    except B.BoardError as e:
+        if not found and "is not on the board or in ads-raw.json" in str(e):
+            raise Fail(f"ad {a.ad.strip()} is not on the board, and {not_found(looked)}")
+        raise Fail(str(e))
+    print(f"Picked {p['id']}: {p.get('advertiser')} " + (f"ad {p['ad_id']}" if p.get("ad_id") else "(your own past ad)") + f". Saved to {ws.picked_file}")
+    for w in warns:
+        print("WARN  " + w)
     return 0
 
 
@@ -547,7 +785,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def common(p, today=True):
-        p.add_argument("--dir", default=".", help="client folder (default: here)")
+        p.add_argument("--dir", "--folder", "--client", dest="dir", default=".", help="the advertiser's ads folder (default: here)")
         if today:
             p.add_argument("--today", help="YYYY-MM-DD, for tests")
 
@@ -572,15 +810,34 @@ def main(argv=None) -> int:
     ps = sub.add_parser("paste-sheet", help="make the free paste sheet")
     common(ps)
     ps.add_argument("--force", action="store_true")
-    common(sub.add_parser("import-manual", help="turn the paste sheet into ads-raw.json"))
+    im = sub.add_parser("import-manual", help="add the paste sheet to ads-raw.json (ads from an earlier pull are kept)")
+    common(im)
+    im.add_argument("--replace", action="store_true", help="start over: keep only the pasted ads and forget the earlier pull and its saved place")
+    im.add_argument("--drop-old-pasted", action="store_true", help="drop ads pasted earlier that are not in this sheet (the paid pull stays)")
     r = sub.add_parser("rank", help="rank ads by days running and copies")
     common(r)
     r.add_argument("--top", type=int, default=12)
     r.add_argument("--min-days", type=int, default=0, help="drop ads running fewer days than this")
+    bo = sub.add_parser("board", help="picture board of the top image ads (or --video) per competitor")
+    common(bo)
+    bo.add_argument("--video", action="store_true", help="build the board for video ads instead")
+    bo.add_argument("--top", type=int, default=B.TOP_PER_COMPETITOR, help=f"winners per competitor (default {B.TOP_PER_COMPETITOR})")
+    bo.add_argument("--max-cards", type=int, default=B.MAX_CARDS, help=f"most winner cards on one board (default {B.MAX_CARDS})")
+    pk = sub.add_parser("pick", help="save an ad the user wants theirs to be like to picked.md")
+    common(pk)
+    pk.add_argument("--ad", help="the ad ID from the board")
+    pk.add_argument("--own", help="one of your own past winners, in words (instead of --ad)")
+    pk.add_argument("--why", help="why the user wants theirs to be like it")
+    pk.add_argument("--look", help="what the picture is, in plain words")
+    pk.add_argument("--do-not-copy", help="what must not be carried over from this ad (a default line is written when blank)")
+    pk.add_argument("--picture", help="a picture file or address (optional)")
+    pk.add_argument("--link", help="a link to the ad (optional)")
+    pk.add_argument("--format", help="static or video (optional, for --own)")
+    pk.add_argument("--list", action="store_true", help="show the picks")
     a = ap.parse_args(argv)
     try:
         return {"balance": cmd_balance, "find-page": cmd_find, "plan": cmd_plan, "pull": cmd_pull, "paste-sheet": cmd_sheet,
-                "import-manual": cmd_import, "rank": cmd_rank}[a.cmd](a)
+                "import-manual": cmd_import, "rank": cmd_rank, "board": cmd_board, "pick": cmd_pick}[a.cmd](a)
     except Fail as e:
         print(f"ERROR {e}")
         return 1

@@ -1,5 +1,5 @@
 {
- "_about": "What the choose step reads. Change a number here to change its taste: fit is 0 to 11 for each kind of business, audience adds points for people who are new or already know you. A 0 means never. In words, a star means any ending: roof* also finds roofing.",
+ "_about": "What the choose step reads, as the LAST signal. The picked video ad the idea learns from comes first (its look and why are matched against look_words), the reference material on file second, and these points only break a tie. Fit is 0 to 11 for each kind of business, audience adds points for people who are new or already know you. A 0 means never. In words, a star means any ending: plumb* also finds plumbing.",
  "business_kinds": {
   "ecommerce": {
    "label": "sells a product online or in a shop",
@@ -33,7 +33,6 @@
   "local-service": {
    "label": "does a job at your home or place",
    "words": [
-    "roof*",
     "plumb*",
     "hvac",
     "landscap*",
@@ -167,6 +166,18 @@
     "concert",
     "tickets"
    ]
+  },
+  "community": {
+   "label": "creator, community or membership",
+   "words": [
+    "community",
+    "membership",
+    "members",
+    "creator",
+    "newsletter",
+    "paid group",
+    "online group"
+   ]
   }
  },
  "careful_kinds": {
@@ -203,6 +214,10 @@
   "screen-recording": {
    "label": "a screen recording of the real app, with sample data",
    "ask": "Can you record the app doing one job, with sample data?"
+  },
+  "finished-video": {
+   "label": "a finished video you already have (the export with no music)",
+   "ask": "Do you already have a finished video you want to run as an ad?"
   }
  },
  "film_price_floor": 150,
@@ -224,7 +239,8 @@
     "app": 6,
     "course": 5,
     "nonprofit": 0,
-    "event": 3
+    "event": 3,
+    "community": 2
    },
    "needs": [],
    "why": "A person explains one problem and one answer, and no one from the business wants to be on camera.",
@@ -234,7 +250,15 @@
     "new": 1,
     "knows-us": 0
    },
-   "backup_tool": "The same still and voice with presenter_backup"
+   "backup_tool": "The same still and voice with presenter_backup",
+   "look_words": [
+    "presenter",
+    "talking head",
+    "ugc",
+    "selfie",
+    "spokesperson",
+    "speaks to camera"
+   ]
   },
   "product-in-hand": {
    "name": "Product in hand",
@@ -253,7 +277,8 @@
     "app": 0,
     "course": 0,
     "nonprofit": 0,
-    "event": 0
+    "event": 0,
+    "community": 0
    },
    "needs": [
     "product-photos"
@@ -264,7 +289,15 @@
    "audience": {
     "new": 2,
     "knows-us": 0
-   }
+   },
+   "look_words": [
+    "in hand",
+    "in a hand",
+    "hand holds",
+    "holding the",
+    "held up",
+    "handheld"
+   ]
   },
   "product-demo": {
    "name": "Product demo",
@@ -283,7 +316,8 @@
     "app": 0,
     "course": 0,
     "nonprofit": 0,
-    "event": 0
+    "event": 0,
+    "community": 0
    },
    "needs": [
     "product-photos"
@@ -294,7 +328,13 @@
    "audience": {
     "new": 1,
     "knows-us": 1
-   }
+   },
+   "look_words": [
+    "demo",
+    "in use",
+    "using it",
+    "shows how it works"
+   ]
   },
   "product-film": {
    "name": "High-end product film",
@@ -313,7 +353,8 @@
     "app": 0,
     "course": 0,
     "nonprofit": 0,
-    "event": 0
+    "event": 0,
+    "community": 0
    },
    "needs": [
     "product-photos"
@@ -324,7 +365,14 @@
    "audience": {
     "new": 0,
     "knows-us": 1
-   }
+   },
+   "look_words": [
+    "cinematic",
+    "studio shot",
+    "slow motion",
+    "macro",
+    "product film"
+   ]
   },
   "problem-fix": {
    "name": "Problem then fix",
@@ -343,7 +391,8 @@
     "app": 5,
     "course": 6,
     "nonprofit": 2,
-    "event": 1
+    "event": 1,
+    "community": 6
    },
    "needs": [],
    "why": "The buyer already feels this problem, so the ad opens on it and shows the way out.",
@@ -352,7 +401,14 @@
    "audience": {
     "new": 2,
     "knows-us": 0
-   }
+   },
+   "look_words": [
+    "problem",
+    "pain",
+    "frustrat",
+    "struggle",
+    "fix"
+   ]
   },
   "founder-team": {
    "name": "Founder or team talking",
@@ -371,7 +427,8 @@
     "app": 5,
     "course": 9,
     "nonprofit": 8,
-    "event": 6
+    "event": 6,
+    "community": 11
    },
    "needs": [
     "talking-clip"
@@ -382,7 +439,16 @@
    "audience": {
     "new": 2,
     "knows-us": 2
-   }
+   },
+   "look_words": [
+    "founder",
+    "owner",
+    "our team",
+    "behind the scenes",
+    "creator talks",
+    "talks to camera",
+    "talking to camera"
+   ]
   },
   "service-walkthrough": {
    "name": "Service walkthrough",
@@ -401,7 +467,8 @@
     "app": 0,
     "course": 3,
     "nonprofit": 8,
-    "event": 8
+    "event": 8,
+    "community": 3
    },
    "needs": [
     "work-clips"
@@ -412,7 +479,15 @@
    "audience": {
     "new": 2,
     "knows-us": 1
-   }
+   },
+   "look_words": [
+    "walkthrough",
+    "on the job",
+    "job site",
+    "the work",
+    "timelapse",
+    "time-lapse"
+   ]
   },
   "real-customer": {
    "name": "Real customer",
@@ -431,7 +506,8 @@
     "app": 8,
     "course": 10,
     "nonprofit": 7,
-    "event": 7
+    "event": 7,
+    "community": 10
    },
    "needs": [
     "customer-proof",
@@ -443,7 +519,15 @@
    "audience": {
     "new": 0,
     "knows-us": 3
-   }
+   },
+   "look_words": [
+    "customer",
+    "testimonial",
+    "review",
+    "member story",
+    "student story",
+    "in their own words"
+   ]
   },
   "before-after": {
    "name": "Before and after",
@@ -462,7 +546,8 @@
     "app": 0,
     "course": 0,
     "nonprofit": 3,
-    "event": 0
+    "event": 0,
+    "community": 0
    },
    "needs": [
     "before-after-pair"
@@ -473,7 +558,12 @@
    "audience": {
     "new": 1,
     "knows-us": 1
-   }
+   },
+   "look_words": [
+    "before and after",
+    "before/after",
+    "transformation"
+   ]
   },
   "app-demo": {
    "name": "App or screen demo",
@@ -492,7 +582,8 @@
     "app": 11,
     "course": 6,
     "nonprofit": 0,
-    "event": 0
+    "event": 0,
+    "community": 8
    },
    "needs": [
     "screen-recording"
@@ -503,7 +594,15 @@
    "audience": {
     "new": 1,
     "knows-us": 2
-   }
+   },
+   "look_words": [
+    "screen recording",
+    "screen capture",
+    "dashboard",
+    "software",
+    "inside the app",
+    "screen share"
+   ]
   },
   "how-it-works": {
    "name": "How it works",
@@ -522,7 +621,8 @@
     "app": 5,
     "course": 5,
     "nonprofit": 6,
-    "event": 4
+    "event": 4,
+    "community": 5
    },
    "needs": [],
    "why": "Buyers are unsure what happens next, so the ad walks through the steps.",
@@ -531,7 +631,14 @@
    "audience": {
     "new": 0,
     "knows-us": 1
-   }
+   },
+   "look_words": [
+    "how it works",
+    "step by step",
+    "explainer",
+    "three steps",
+    "3 steps"
+   ]
   },
   "motion-graphics": {
    "name": "Offer in motion graphics",
@@ -550,7 +657,8 @@
     "app": 5,
     "course": 5,
     "nonprofit": 5,
-    "event": 7
+    "event": 7,
+    "community": 5
    },
    "needs": [],
    "why": "The offer, date or fact is the news, so big moving words carry it. No AI picture is needed.",
@@ -560,7 +668,15 @@
     "new": 0,
     "knows-us": 3
    },
-   "format_with_deadline": "offer"
+   "format_with_deadline": "offer",
+   "look_words": [
+    "text only",
+    "kinetic",
+    "motion graphics",
+    "animated text",
+    "typography",
+    "text on screen"
+   ]
   }
  }
 }

@@ -1,6 +1,6 @@
 """A cheap check for pages that look made by a machine. It warns and gives the reason. It never blocks a build.
 
-  python3 scripts/build_page.py look --client <folder>
+  python3 scripts/build_page.py look --folder <ads folder>
 Rules: generic headline phrases, a small label above every section, the same card grid again and again, emojis,
 placeholder copy, and three palettes that show up on a lot of generated pages.
 """
@@ -44,16 +44,16 @@ def palette_flags(tokens: dict):
     bh, bl, bs = B.hls(bg)
     ah, al, as_ = B.hls(ac)
     if B.lum(bg) > .8 and 25 / 360 <= bh <= 60 / 360 and bs >= .15 and (ah <= 28 / 360 or ah >= 350 / 360) and as_ >= .4:
-        out.append(("palette", "a cream page with a terracotta accent is the most common generated palette. Use the client's own brand colors or a less expected pair"))
+        out.append(("palette", "a cream page with a terracotta accent is the most common generated palette. Use the advertiser's own brand colors or a less expected pair"))
     if B.lum(bg) < .03 and as_ >= .85 and .4 <= al <= .75:
-        out.append(("palette", "a black page with one loud accent color is a common generated look. Try the client's brand colors or a softer pair"))
+        out.append(("palette", "a black page with one loud accent color is a common generated look. Try the advertiser's brand colors or a softer pair"))
     if 255 / 360 <= ah <= 300 / 360 and as_ > .5:
-        out.append(("palette", "a purple accent is a common generated look. Use the client's brand colors unless purple is theirs"))
+        out.append(("palette", "a purple accent is a common generated look. Use the advertiser's brand colors unless purple is theirs"))
     return out
 
 
 def look(page: dict, tokens: dict | None = None, brand_colors: bool = False):
-    """Returns a list of {"rule", "reason"}. brand_colors=True means the palette is the client's own, so it is not judged."""
+    """Returns a list of {"rule", "reason"}. brand_colors=True means the palette is the advertiser's own, so it is not judged."""
     w = []
     texts = list(_strings({"sections": page.get("sections", []), "meta": page.get("meta", {})}))
     blob = " \n".join(texts)

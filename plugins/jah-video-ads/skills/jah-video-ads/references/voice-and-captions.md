@@ -18,7 +18,7 @@ A free local voice (`--route voice_placeholder`, macOS `say`) exists **for timin
 - About 2.5 to 3 words a second. A 1.5 second scene holds 2 to 3 words. `voice` measures every line and stops with a clear message if a line is longer than its scene minus 0.3 seconds.
 - Short scenes (1.5 to 2.5 seconds) carry the pace. Cut at least every 2.5 seconds in the first 6 seconds.
 - The spoken line and the on-screen headline differ (see `hooks.md`).
-- Write numbers as words in the spoken line ("sixty four dollars") and as digits on screen ("$64"). The number must be in `client.json`.
+- Write numbers as words in the spoken line ("sixty four dollars") and as digits on screen ("$64"). The number must be in `advertiser.json` (or an old `client.json`).
 
 ## Captions: always, big, timed to words
 
@@ -33,7 +33,7 @@ Every scene has a caption of 6 words or fewer (2 to 4 is best). Big heavy capita
 
 `render` mixes the voice, then the music under it. The music is lowered (`music_db`, default -20 dB) and ducks further whenever the voice speaks. The mix is set to about -16 LUFS with a true peak limit of -1.5 dBFS. The check accepts -20 to -10 LUFS and a peak under -1 dBFS. That window is our rule of thumb for social video, not a Meta rule.
 
-Music: only a file the client may use in ads. The example uses a bed made in code (no rights issue). A video with no sound at all is fine; the loudness check is skipped and says so.
+Music: only a file the advertiser may use in ads. The example uses a bed made in code (no rights issue). A video with no sound at all is fine; the loudness check is skipped and says so.
 
 ## Sound design
 

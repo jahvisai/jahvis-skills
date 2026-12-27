@@ -1,223 +1,430 @@
 {
-  "checked": "2026-12-19",
-  "styles": [
-    {
-      "id": "product-hero",
-      "name": "Editorial product hero",
-      "layout": "editorial",
-      "picture": "reference scene",
-      "shot": "hero",
-      "why": "One product, one promise, lots of quiet space. A calm magazine look signals quality and lets the product do the selling.",
-      "layout_desc": "Serif headline, a thin rule, an italic line and a text link in the empty space beside or above the product. The scene is composed so the product is never under the words.",
-      "needs": [
-        "a product reference photo"
-      ],
-      "rules": [
-        "the product comes only from a reference and is compared with the real one"
-      ],
-      "example": "examples/styles/product-hero.jpg"
-    },
-    {
-      "id": "bold-type",
-      "name": "Bold type-led ad",
-      "layout": "typeled",
-      "picture": "reference scene",
-      "shot": "on_location",
-      "why": "When the benefit is one short fact, make the fact the picture. Huge condensed type can be read in a glance at arm's length.",
-      "layout_desc": "A solid brand-color block with giant condensed capitals and a square button. The scene fills the rest of the frame edge to edge, with the product in the middle of it.",
-      "needs": [
-        "a product reference photo",
-        "one short true fact about the product"
-      ],
-      "rules": [
-        "the product only does what client.json says it does"
-      ],
-      "example": "examples/styles/bold-type.jpg"
-    },
-    {
-      "id": "feature-callout",
-      "name": "Feature call-outs",
-      "layout": "callout",
-      "picture": "reference scene",
-      "shot": "on_location",
-      "why": "Buyers want proof of what they get. Thin lines from three short facts to the exact parts of the product answer 'what is different about this one' without a paragraph.",
-      "layout_desc": "The scene with the product in the right third. A light headline, three numbered facts and thin pointer lines that end on the cap, the body and the base.",
-      "needs": [
-        "a product reference photo",
-        "three true facts that point at parts of the product"
-      ],
-      "rules": [
-        "every call-out is a fact from client.json or the fact sheet"
-      ],
-      "example": "examples/styles/feature-callout.jpg"
-    },
-    {
-      "id": "offer-card",
-      "name": "Offer card",
-      "layout": "offer",
-      "picture": "none",
-      "shot": "",
-      "why": "Fastest to make and easy to test: only words on a brand color. Good when the offer is stronger than any photo.",
-      "layout_desc": "Brand-color background, big headline, list, price tag and button. No photo at all.",
-      "needs": [
-        "a true price, deadline or guarantee in client.json"
-      ],
-      "rules": [
-        "the offer words come from client.json"
-      ],
-      "example": "examples/styles/offer-card.jpg"
-    },
-    {
-      "id": "problem-fix",
-      "name": "Problem and fix",
-      "layout": "problemfix",
-      "picture": "none or scene",
-      "shot": "scene",
-      "why": "Naming the pain first stops the right buyer. The fix sits right under it, so the whole story reads in three seconds.",
-      "layout_desc": "A headline, a grey 'problem' card, an arrow, then a brand-color 'fix' card.",
-      "needs": [
-        "a pain your buyers really say, from your research"
-      ],
-      "rules": [
-        "the fix claims only what the product really does"
-      ],
-      "example": "examples/styles/problem-fix.jpg"
-    },
-    {
-      "id": "us-vs-them",
-      "name": "Us versus them",
-      "layout": "compare",
-      "picture": "none or scene",
-      "shot": "scene",
-      "why": "Buyers compare anyway. You do it for them, with differences you can prove, in two short lists.",
-      "layout_desc": "Two columns: 'the usual way' in grey, yours in brand color, under a faded scene.",
-      "needs": [
-        "true differences only"
-      ],
-      "rules": [
-        "never name or mock a competitor; compare with 'the usual way'"
-      ],
-      "example": "examples/styles/us-vs-them.jpg"
-    },
-    {
-      "id": "review-quote",
-      "name": "Review quote",
-      "layout": "review",
-      "picture": "reference scene (no person) or none",
-      "shot": "on_location",
-      "why": "Strangers trust other customers more than they trust you. A real quote with its source is proof.",
-      "layout_desc": "A quote card over a darkened scene, and a proof line with the rating or source.",
-      "needs": [
-        "a REAL review, copied word for word into client.json offer.proof"
-      ],
-      "rules": [
-        "REAL review only. The script refuses a quote that is not in client.json",
-        "no AI person as the reviewer"
-      ],
-      "example": "examples/styles/review-quote.jpg"
-    },
-    {
-      "id": "phone-photo",
-      "name": "Native phone photo",
-      "layout": "native",
-      "picture": "reference scene (hands, no face)",
-      "shot": "hands",
-      "why": "It looks like a friend's post, not an ad, so people do not scroll past by reflex. Plain black on white stays readable on any photo.",
-      "layout_desc": "A casual hand-held shot with almost no design: no logo, no button. One plain caption in a white strip with black text, like Stories text.",
-      "needs": [
-        "a product reference photo"
-      ],
-      "rules": [
-        "no face unless that person gave written OK"
-      ],
-      "example": "examples/styles/phone-photo.jpg"
-    },
-    {
-      "id": "text-thread",
-      "name": "Text-message thread (illustration)",
-      "layout": "thread",
-      "picture": "none",
-      "shot": "",
-      "why": "A question buyers really ask, answered in a few words, removes a doubt before the click.",
-      "layout_desc": "A drawn phone card with 2 to 4 chat bubbles, and a line that says it is an illustration.",
-      "needs": [
-        "a real question your buyers ask, from your research"
-      ],
-      "rules": [
-        "always labelled as an illustration",
-        "a customer bubble can ask, never praise you"
-      ],
-      "example": "examples/styles/text-thread.jpg"
-    },
-    {
-      "id": "checklist",
-      "name": "Checklist",
-      "layout": "checklist",
-      "picture": "reference scene or none",
-      "shot": "on_location",
-      "why": "A short list of what you get is easy to skim and to compare with other ads.",
-      "layout_desc": "A white card with 3 to 5 ticked lines over a washed-out scene.",
-      "needs": [
-        "3 to 5 true items"
-      ],
-      "rules": [
-        "every item is true today"
-      ],
-      "example": "examples/styles/checklist.jpg"
-    },
-    {
-      "id": "founder",
-      "name": "Founder or team photo",
-      "layout": "founder",
-      "picture": "your real photo of the person",
-      "shot": "team_at_work",
-      "why": "A real person with a name builds trust faster than a logo, especially for local services.",
-      "layout_desc": "The person's photo, a short statement, and a white name card (name and role).",
-      "needs": [
-        "a real photo of the person",
-        "their written OK in brand/references/consent/"
-      ],
-      "rules": [
-        "a real face needs written OK, saved in the folder",
-        "an AI person can never be the founder or staff"
-      ],
-      "example": "examples/styles/founder.jpg"
-    },
-    {
-      "id": "stat",
-      "name": "One number with a source",
-      "layout": "stat",
-      "picture": "none or scene",
-      "shot": "scene",
-      "why": "One big number stops the scroll. A named source makes it believable.",
-      "layout_desc": "A huge number, a one-line meaning, and 'Source: ...' printed on the ad.",
-      "needs": [
-        "a number from a named source and its https link"
-      ],
-      "rules": [
-        "the script refuses a stat with no source and link"
-      ],
-      "example": "examples/styles/stat.jpg"
-    },
-    {
-      "id": "before-after",
-      "name": "Before and after (only real, only where allowed)",
-      "layout": "beforeafter",
-      "picture": "your two REAL photos",
-      "shot": "",
-      "why": "A real, honest change is the strongest proof there is. A made-up one is a lie.",
-      "layout_desc": "Two real photos side by side with Before and After tags and a line saying the photos are real.",
-      "needs": [
-        "two real client photos",
-        "the client's written OK",
-        "a check of Meta's live Health and Wellness policy for your category"
-      ],
-      "rules": [
-        "never made with AI",
-        "refused for weight loss, wrinkles and fillers",
-        "refused if client.json says no before and after"
-      ],
-      "example": "examples/styles/before-after.jpg"
-    }
-  ]
+ "checked": "2026-12-25",
+ "styles": [
+  {
+   "id": "product-hero",
+   "name": "Editorial product hero",
+   "layout": "editorial",
+   "picture": "reference scene",
+   "shot": "hero",
+   "why": "One product, one promise, lots of quiet space. A calm magazine look signals quality and lets the product do the selling.",
+   "layout_desc": "Serif headline, a thin rule, an italic line and a text link in the empty space beside or above the product. The scene is composed so the product is never under the words.",
+   "needs": [
+    "a product reference photo is best; without one the product is drawn from the scene text, unless your rules.md says product only from a real photo"
+   ],
+   "rules": [
+    "the product comes only from a reference and is compared with the real one"
+   ],
+   "example": "examples/styles/product-hero.jpg",
+   "route": "photoshoot"
+  },
+  {
+   "id": "bold-type",
+   "name": "Bold type-led ad",
+   "layout": "typeled",
+   "picture": "reference scene",
+   "shot": "on_location",
+   "why": "When the benefit is one short fact, make the fact the picture. Huge condensed type can be read in a glance at arm's length.",
+   "layout_desc": "A solid brand-color block with giant condensed capitals and a square button. The scene fills the rest of the frame edge to edge, with the product in the middle of it.",
+   "needs": [
+    "a product reference photo is best; without one the product is drawn from the scene text, unless your rules.md says product only from a real photo"
+   ],
+   "rules": [
+    "the product only does what client.json says it does"
+   ],
+   "example": "examples/styles/bold-type.jpg",
+   "route": "photoshoot"
+  },
+  {
+   "id": "feature-callout",
+   "name": "Feature call-outs",
+   "layout": "callout",
+   "picture": "reference scene",
+   "shot": "on_location",
+   "why": "Buyers want proof of what they get. Thin lines from three short facts to the exact parts of the product answer 'what is different about this one' without a paragraph.",
+   "layout_desc": "The scene with the product in the right third. A light headline, three numbered facts and thin pointer lines that end on the cap, the body and the base.",
+   "needs": [
+    "a product reference photo is best; without one the product is drawn from the scene text, unless your rules.md says product only from a real photo"
+   ],
+   "rules": [
+    "every call-out is a fact from client.json or the fact sheet"
+   ],
+   "example": "examples/styles/feature-callout.jpg",
+   "route": "photoshoot"
+  },
+  {
+   "id": "offer-card",
+   "name": "Offer card",
+   "layout": "offer",
+   "picture": "none",
+   "shot": "",
+   "why": "Fastest to make and easy to test: only words, no photo. Good when the offer is stronger than any photo.",
+   "layout_desc": "Big headline, list, price tag and button. No photo at all. A light brand gets its brand color as the ground; a dark brand keeps its own dark background, with the highlight color only on the starred words.",
+   "needs": [
+    "a true price, deadline or guarantee in client.json"
+   ],
+   "rules": [
+    "the offer words come from client.json"
+   ],
+   "example": "examples/styles/offer-card.jpg",
+   "route": "card"
+  },
+  {
+   "id": "problem-fix",
+   "name": "Problem and fix",
+   "layout": "problemfix",
+   "picture": "none or scene",
+   "shot": "scene",
+   "why": "Naming the pain first stops the right buyer. The fix sits right under it, so the whole story reads in three seconds.",
+   "layout_desc": "A headline, a grey 'problem' card, an arrow, then a brand-color 'fix' card.",
+   "needs": [
+    "a pain your buyers really say, from your research"
+   ],
+   "rules": [
+    "the fix claims only what the product really does"
+   ],
+   "example": "examples/styles/problem-fix.jpg",
+   "route": "card"
+  },
+  {
+   "id": "us-vs-them",
+   "name": "Us versus them",
+   "layout": "compare",
+   "picture": "none or scene",
+   "shot": "scene",
+   "why": "Buyers compare anyway. You do it for them, with differences you can prove, in two short lists.",
+   "layout_desc": "Two columns: 'the usual way' in grey, yours in brand color, under a faded scene.",
+   "needs": [
+    "true differences only"
+   ],
+   "rules": [
+    "never name or mock a competitor; compare with 'the usual way'"
+   ],
+   "example": "examples/styles/us-vs-them.jpg",
+   "route": "card"
+  },
+  {
+   "id": "review-quote",
+   "name": "Review quote",
+   "layout": "review",
+   "picture": "reference scene (no person) or none",
+   "shot": "on_location",
+   "why": "Strangers trust other customers more than they trust you. A real quote with its source is proof.",
+   "layout_desc": "A quote card over a darkened scene, and a proof line with the rating or source.",
+   "needs": [
+    "a REAL review, copied word for word into client.json offer.proof"
+   ],
+   "rules": [
+    "REAL review only. The script refuses a quote that is not in client.json",
+    "no AI person as the reviewer"
+   ],
+   "example": "examples/styles/review-quote.jpg",
+   "route": "card"
+  },
+  {
+   "id": "phone-photo",
+   "name": "Native phone photo",
+   "layout": "native",
+   "picture": "reference scene (hands, no face)",
+   "shot": "hands",
+   "why": "It looks like a friend's post, not an ad, so people do not scroll past by reflex. Plain black on white stays readable on any photo.",
+   "layout_desc": "A casual hand-held shot with almost no design: no logo, no button. One plain caption in a white strip with black text, like Stories text.",
+   "needs": [
+    "a product reference photo is best; without one the product is drawn from the scene text, unless your rules.md says product only from a real photo"
+   ],
+   "rules": [
+    "a face only of a person listed in advertiser.json people"
+   ],
+   "example": "examples/styles/phone-photo.jpg",
+   "route": "photoshoot"
+  },
+  {
+   "id": "text-thread",
+   "name": "Text-message thread (illustration)",
+   "layout": "thread",
+   "picture": "none",
+   "shot": "",
+   "why": "A question buyers really ask, answered in a few words, removes a doubt before the click.",
+   "layout_desc": "A drawn phone card with 2 to 4 chat bubbles, and a line that says it is an illustration.",
+   "needs": [
+    "a real question your buyers ask, from your research"
+   ],
+   "rules": [
+    "always labelled as an illustration",
+    "a customer bubble can ask, never praise you"
+   ],
+   "example": "examples/styles/text-thread.jpg",
+   "route": "native"
+  },
+  {
+   "id": "checklist",
+   "name": "Checklist",
+   "layout": "checklist",
+   "picture": "reference scene or none",
+   "shot": "on_location",
+   "why": "A short list of what you get is easy to skim and to compare with other ads.",
+   "layout_desc": "A white card with 3 to 5 ticked lines over a washed-out scene.",
+   "needs": [
+    "3 to 5 true items"
+   ],
+   "rules": [
+    "every item is true today"
+   ],
+   "example": "examples/styles/checklist.jpg",
+   "route": "card"
+  },
+  {
+   "id": "founder",
+   "name": "Founder or team photo",
+   "layout": "founder",
+   "picture": "a real photo of the person, or an AI photoshoot made from their own reference photos",
+   "shot": "team_at_work",
+   "why": "A real person with a name builds trust faster than a logo, for local services, coaches, creators and communities.",
+   "layout_desc": "The person's photo, a short statement, and a white name card (name and role).",
+   "needs": [
+    "the person listed in advertiser.json people (name, role, may_appear)",
+    "their reference photos, or a real photo used as is"
+   ],
+   "rules": [
+    "only a person the advertiser put forward is shown, never a stranger or a public figure",
+    "an invented AI person is never presented as the founder or staff; the AI photoshoot is of the listed person, from their own photos",
+    "a written OK file only when the advertiser's rules.md asks for one"
+   ],
+   "example": "examples/styles/founder.jpg",
+   "route": "photoshoot"
+  },
+  {
+   "id": "stat",
+   "name": "One number with a source",
+   "layout": "stat",
+   "picture": "none or scene",
+   "shot": "scene",
+   "why": "One big number stops the scroll. A named source makes it believable.",
+   "layout_desc": "A huge number, a one-line meaning, and 'Source: ...' printed on the ad.",
+   "needs": [
+    "a number from a named source and its https link"
+   ],
+   "rules": [
+    "the script refuses a stat with no source and link"
+   ],
+   "example": "examples/styles/stat.jpg",
+   "route": "card"
+  },
+  {
+   "id": "before-after",
+   "name": "Before and after (only real, only where allowed)",
+   "layout": "beforeafter",
+   "picture": "your two REAL photos",
+   "shot": "",
+   "why": "A real, honest change is the strongest proof there is. A made-up one is a lie.",
+   "layout_desc": "Two real photos side by side with Before and After tags and a line saying the photos are real.",
+   "needs": [
+    "two real client photos",
+    "the client's written OK",
+    "a check of Meta's live Health and Wellness policy for your category"
+   ],
+   "rules": [
+    "never made with AI",
+    "refused for weight loss, wrinkles and fillers",
+    "refused if client.json says no before and after"
+   ],
+   "example": "examples/styles/before-after.jpg",
+   "route": "native"
+  },
+  {
+   "id": "notes",
+   "name": "Phone notes checklist",
+   "layout": "notes",
+   "picture": "none",
+   "shot": "",
+   "why": "It looks like a note someone typed on their phone, so it reads as a tip, not an ad.",
+   "layout_desc": "A notes page in your brand colors: a title, ticked lines and one closing line, with the phone's status bar and toolbar drawn around it.",
+   "needs": [
+    "3 or more true lines from your offer, proof or facts"
+   ],
+   "rules": [
+    "every line traces to your offer or proof"
+   ],
+   "example": "examples/styles/notes.jpg",
+   "route": "native"
+  },
+  {
+   "id": "calendar",
+   "name": "Calendar with a real date",
+   "layout": "calendar",
+   "picture": "none",
+   "shot": "",
+   "why": "A ringed date on a month page says 'this is happening' faster than any words.",
+   "layout_desc": "A month page with the real date ringed in your accent color, a headline above it and one line under it.",
+   "needs": [
+    "a real date in offer.deadline or offer.reason_to_act"
+   ],
+   "rules": [
+    "only a true date: never an invented date or event"
+   ],
+   "example": "examples/styles/calendar.jpg",
+   "route": "native"
+  },
+  {
+   "id": "pinned",
+   "name": "Pinned place photo",
+   "layout": "pinned",
+   "picture": "photo or AI photoshoot",
+   "shot": "on_location",
+   "why": "Place tags on a photo read like a post from someone who was there.",
+   "layout_desc": "A full photo with place tags at the top and a card at the bottom with the headline, one line and the button.",
+   "needs": [
+    "a photo of the place, or a scene to make"
+   ],
+   "rules": [
+    "tags name real places from your facts"
+   ],
+   "example": "examples/styles/pinned.jpg",
+   "route": "photoshoot"
+  },
+  {
+   "id": "messages",
+   "name": "Phone message thread",
+   "layout": "messages",
+   "picture": "none",
+   "shot": "",
+   "why": "A real buyer question answered in a chat feels personal and answers the doubt.",
+   "layout_desc": "A phone message screen in your colors: the headline, the bubbles with exact words set in code, a keyboard drawn below.",
+   "needs": [
+    "a question buyers really ask and the true answer"
+   ],
+   "rules": [
+    "the customer side asks or books, it never praises you",
+    "marked as an illustration"
+   ],
+   "example": "examples/styles/messages.jpg",
+   "route": "native"
+  },
+  {
+   "id": "lockscreen",
+   "name": "Lock screen notifications",
+   "layout": "lockscreen",
+   "picture": "optional wallpaper",
+   "shot": "scene",
+   "why": "Notifications look like something that just happened on the viewer's own phone.",
+   "layout_desc": "A lock screen with your brand wallpaper or photo, the headline, and notification cards with exact words set in code.",
+   "needs": [
+    "true notification lines (an order, a booking, a reminder you really send)"
+   ],
+   "rules": [
+    "notifications show things your business really sends, never a made-up customer message"
+   ],
+   "example": "examples/styles/lockscreen.jpg",
+   "route": "native"
+  },
+  {
+   "id": "founder-post",
+   "name": "Founder story post",
+   "layout": "founder-post",
+   "picture": "a real photo or an AI photoshoot of the listed founder",
+   "shot": "team_at_work",
+   "why": "A first-person story from the real founder feels like a post, not an ad, and builds trust for personal brands.",
+   "layout_desc": "A social post: the founder's photo and name, a bold first line, a long first-person text, and their photo below.",
+   "needs": [
+    "the founder listed in advertiser.json people",
+    "their reference photos or a real photo"
+   ],
+   "rules": [
+    "only the listed founder, in their own words",
+    "no invented results or numbers in the story"
+   ],
+   "example": "examples/styles/founder-post.jpg",
+   "route": "native"
+  },
+  {
+   "id": "dashboard",
+   "name": "Real screenshot",
+   "layout": "dashboard",
+   "picture": "a real screenshot",
+   "shot": "",
+   "why": "A real screen of the product or the numbers is proof people can see.",
+   "layout_desc": "A headline and one line, then the whole real screenshot in a window frame, then the logo and the button in a row under it. Nothing covers the screenshot.",
+   "needs": [
+    "a real screenshot (kind screenshot or result in the photos folder)"
+   ],
+   "rules": [
+    "the screenshot is real, listed in the reference pack as a screenshot or result, never made with AI",
+    "numbers in the words trace to proof"
+   ],
+   "example": "examples/styles/dashboard.jpg",
+   "route": "native"
+  },
+  {
+   "id": "member-win",
+   "name": "Member or customer win",
+   "layout": "member-win",
+   "picture": "none",
+   "shot": "",
+   "why": "A real win in a member's own words is social proof that does not sound like you.",
+   "layout_desc": "A community post card: the member's name only if proof has it, a 'Win' tag and their words copied from proof.",
+   "needs": [
+    "a win in offer.proof, word for word"
+   ],
+   "rules": [
+    "the words are copied from proof word for word",
+    "a name only if the proof line has it"
+   ],
+   "example": "examples/styles/member-win.jpg",
+   "route": "native"
+  },
+  {
+   "id": "screens-row",
+   "name": "Row of real screens",
+   "layout": "screens-row",
+   "picture": "2 to 5 real screenshots",
+   "shot": "",
+   "why": "Several real screens side by side show how much is inside at one look.",
+   "layout_desc": "2 to 5 real screenshots in window frames in one row, the middle one largest, with the headline, one line and the button under them.",
+   "needs": [
+    "2 to 5 real screenshots (kind screenshot or result in the photos folder), listed in static_design.screens"
+   ],
+   "rules": [
+    "every screen is a real file of yours, listed in the reference pack as a screenshot or result, never made with AI and never from the research folder",
+    "the whole of each screenshot shows, nothing covers it"
+   ],
+   "example": "examples/styles/screens-row.jpg",
+   "route": "native"
+  },
+  {
+   "id": "labelled-screens",
+   "name": "Labelled screens",
+   "layout": "labelled-screens",
+   "picture": "2 or 3 real screenshots",
+   "shot": "",
+   "why": "A short label over each real screen names the parts of the offer without a list.",
+   "layout_desc": "2 or 3 real screenshots in window frames, a one or two word label above each, with the headline, one line and the button under them.",
+   "needs": [
+    "2 or 3 real screenshots (kind screenshot or result in the photos folder), listed in static_design.screens with a label each"
+   ],
+   "rules": [
+    "every screen is a real file of yours, listed in the reference pack as a screenshot or result, never made with AI and never from the research folder",
+    "each label is one or two short words, true of that screen, and its words are in your offer or proof"
+   ],
+   "example": "examples/styles/labelled-screens.jpg",
+   "route": "native"
+  },
+  {
+   "id": "sentence-card",
+   "name": "One sentence card",
+   "layout": "sentence",
+   "picture": "none",
+   "shot": "",
+   "why": "One plain sentence on a quiet ground reads like a thought, not an ad, so people stop to finish it.",
+   "layout_desc": "One centred sentence on the brand's own background with a soft glow. A second line, a button and the logo are each drawn only when you ask for them.",
+   "needs": [
+    "one sentence that is true of your offer"
+   ],
+   "rules": [
+    "the ground is the brand background, never a loud color",
+    "the highlight color is only on the starred words"
+   ],
+   "example": "examples/styles/sentence-card.jpg",
+   "route": "card"
+  }
+ ]
 }

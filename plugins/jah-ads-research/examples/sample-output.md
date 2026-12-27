@@ -2,13 +2,36 @@
 
 `research.md` for a made-up business, Bright Smile Dental. The competitors, ads and buyer quotes are invented. A real run fills the same shape from the Meta Ad Library.
 
-The ranking step prints this before you write anything:
+The ranking step prints image ads and video ads apart, so an image winner is never buried:
 
 ```
 Ranked 7 ads (of 7 pulled; 0 had no start date). Formats: {'static': 4, 'video': 2, 'carousel': 1}
+Image ads (static, and carousels by their first card): 5
  1.  292 days | 6 copies | static   | Lakeside Family Dental | ID 9001 | Exam, X-rays, cleaning: $79
  2.  254 days | 5 copies | static   | Peak Physio | ID 9007 | First visit $49 plus a plan
  3.  213 days | 4 copies | static   | Maple Street Smiles | ID 9003 | Pain today? Seen today
+Video ads: 2
+ 1.  127 days | 3 copies | video    | Lakeside Family Dental | ID 9002 | Dental fear? You set the pace
+```
+
+The board step builds the picture board:
+
+```
+Creative type: image ads only (run board --video for video ads).
+Read cap: 5 image ads read from ads-raw.json, top 3 per competitor, at most 30 cards.
+Board: 4 winners from 4 competitors (by days running, ties by copies; near-identical copies grouped as one card).
+Too new (1): running under 14 days, listed apart, not winners yet.
+Pictures saved: 4 of 4
+Wrote 1-research/board.html
+Wrote 1-research/board.md
+Next: show the board to the user and ask which of these they want theirs to be like, and why. Then run pick.
+```
+
+The user looks at the board and picks two. Each pick is saved:
+
+```
+Picked pick-1: Lakeside Family Dental ad 9001. Saved to 1-research/picked.md
+Picked pick-2: Maple Street Smiles ad 9003. Saved to 1-research/picked.md
 ```
 
 When ScrapeCreators cannot finish, the pull ends like this (exit code 3):
@@ -22,19 +45,29 @@ NOTE Maple Street Smiles: ScrapeCreators answered HTTP 503 3 times.
 
 # Competitor ad research: Bright Smile Dental
 
-Date: 2026-12-19. Source: ScrapeCreators pull on 2026-12-19. Ads pulled: 7. Competitors: 4 (3 in dentistry, 1 outside the industry).
+Date: 2026-12-19. Source: ScrapeCreators pull on 2026-12-19. Ads pulled: 7. Competitors: 4 (3 in dentistry, 1 from another market).
 
 Label every claim. VERIFIED means you saw it in the data or on the page. ESTIMATE means it is a guess or a reading. Days running is VERIFIED. That an ad makes money is never VERIFIED.
 
 ## Ranked ads
 
+### Image ads
+
 1. Lakeside Family Dental | static | 292 days | 6 copies | ID 9001 | "Exam, X-rays, cleaning: $79" | https://www.facebook.com/ads/library/?id=9001 [VERIFIED]
 2. Peak Physio | static | 254 days | 5 copies | ID 9007 | "First visit $49 plus a plan" | https://www.facebook.com/ads/library/?id=9007 [VERIFIED]
 3. Maple Street Smiles | static | 213 days | 4 copies | ID 9003 | "Pain today? Seen today" | https://www.facebook.com/ads/library/?id=9003 [VERIFIED]
 4. Northgate Dental Group | static | 191 days | 2 copies | ID 9005 | "Free smile preview" | https://www.facebook.com/ads/library/?id=9005 [VERIFIED]
-5. Lakeside Family Dental | video | 127 days | 3 copies | ID 9002 | "Dental fear? You set the pace" | https://www.facebook.com/ads/library/?id=9002 [VERIFIED]
+
+### Video ads
+
+1. Lakeside Family Dental | video | 127 days | 3 copies | ID 9002 | "Dental fear? You set the pace" | https://www.facebook.com/ads/library/?id=9002 [VERIFIED]
 
 Days running shows the advertiser kept paying. It does not show the ad made money. [ESTIMATE]
+
+## Picks
+
+- pick-1: Lakeside Family Dental, ID 9001. Why: the price is the first thing you see. Look: a smiling patient in a bright room, price in big type at the top. [VERIFIED]
+- pick-2: Maple Street Smiles, ID 9003. Why: it talks to someone in pain today. Look: a phone screen with a short text, a plain blue background. [VERIFIED]
 
 ## Breakdowns
 
@@ -74,7 +107,7 @@ Days running shows the advertiser kept paying. It does not show the ad made mone
 - What to learn: a free preview step removes risk. [ESTIMATE]
 - Link: https://www.facebook.com/ads/library/?id=9005
 
-### B5. Peak Physio (outside industry)
+### B5. Peak Physio (outside)
 - Hook: a pain plus a price: back pain, first visit $49. [VERIFIED]
 - Offer: first visit plus a written plan. [VERIFIED]
 - Reason to act now: none shown. [VERIFIED]

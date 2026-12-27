@@ -30,6 +30,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import folders  # noqa: E402
 import choices  # noqa: E402
 import metaapi as m  # noqa: E402
 import render  # noqa: E402
@@ -135,7 +136,7 @@ def send_slack(web, env, place, one, pack):
 
 
 def send_plan_page(web, env, place, one, pack):
-    render.write_atomic(pack["client"] / "reports" / "latest.json", json.dumps(pack["view"], indent=1))
+    render.write_atomic(folders.reports(pack["client"]) / "latest.json", json.dumps(pack["view"], indent=1))
     return "reports/latest.json"
 
 
@@ -267,7 +268,7 @@ def run(client, d, env, web, send, week=None, retry_unknown=False, today=None, o
 
 def locked(client):
     """One delivery at a time. A lock older than 1 hour is left over from a crash and is taken over."""
-    lock = client / "reports" / ".deliver.lock"
+    lock = folders.reports(client) / ".deliver.lock"
     if lock.exists() and time.time() - lock.stat().st_mtime > 3600:
         lock.unlink(missing_ok=True)
     try:
@@ -279,14 +280,14 @@ def locked(client):
 
 def main(argv=None, opener=None, today=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--client", default=".", help="client folder (default: this folder)")
+    p.add_argument("--folder", "--client", dest="client", default=".", help="the advertiser's ads folder (default: this folder)")
     p.add_argument("--week", help="Monday of the report to send, YYYY-MM-DD (default: the newest)")
     p.add_argument("--send", action="store_true", help="really send. Without it this is a dry run, unless automatic sending is on")
     p.add_argument("--dry-run", action="store_true", help="never send, even when automatic sending is on")
     p.add_argument("--retry-unknown", action="store_true", help="with --send: try a place again after you checked it did not arrive")
     a = p.parse_args(argv)
-    client = Path(a.client)
-    d = m.load_json(client / "delivery.json")
+    client = folders.ads(a.client)
+    d = m.load_json(folders.place(client, "delivery.json"))
     if d is None:
         print("No delivery.json. Choose where the report goes first: choices.py --help", file=sys.stderr)
         return 2
@@ -294,10 +295,10 @@ def main(argv=None, opener=None, today=None) -> int:
     if wrong:
         print("delivery.json needs a fix:\n- " + "\n- ".join(wrong), file=sys.stderr)
         return 2
-    if not (client / "reports").is_dir():
+    if not folders.reports(client).is_dir():
         print("No report found. Run report.py first.", file=sys.stderr)
         return 2
-    env = m.read_env(client)
+    env = m.read_env(folders.env_folder(a.client))
     names = {x.get(k) for x in d["destinations"] for k in ("key_env", "url_env") if x.get(k)}
     env.update({k: os.environ[k] for k in names if not env.get(k) and os.environ.get(k)})
     auto = d["send_mode"] == "auto"
@@ -311,7 +312,7 @@ def main(argv=None, opener=None, today=None) -> int:
     print("Sending the report." if send else "Dry run. Nothing is sent. Add --send to send it.")
     lock = locked(client)
     if not lock:
-        print("Another delivery is running for this client. Try again in a minute.", file=sys.stderr)
+        print("Another delivery is running for this ads folder. Try again in a minute.", file=sys.stderr)
         return 1
     try:
         return run(client, d, env, Web(opener, [env.get(x) for x in names]), send, a.week, a.retry_unknown, today)

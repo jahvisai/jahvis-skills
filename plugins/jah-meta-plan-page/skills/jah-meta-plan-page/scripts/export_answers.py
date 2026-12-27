@@ -21,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import advertiser  # noqa: E402
 from build_plan import MONEY_QUESTION  # noqa: E402
 
 STATUS = {"yes": "approved", "change": "change", "no": "dropped"}
@@ -57,8 +58,10 @@ def merge(records, words=None):
 
 def question_words(client):
     """The questions on the page have an id made from their words. Map it back."""
-    p = client / "client.json"
-    items = json.loads(p.read_text()).get("open_items") or [] if p.exists() else []
+    try:
+        items = advertiser.load(client, required=False).get("open_items") or []  # advertiser.json or an old client.json
+    except advertiser.AdvertiserError:
+        items = []
     out = {"q-" + hashlib.sha1(str(i.get("question") or "").strip().encode()).hexdigest()[:8]: str(i.get("question") or "").strip() for i in items}
     out["q-economics"] = MONEY_QUESTION
     return out
@@ -103,7 +106,7 @@ def read_blob(client):
 
 
 def apply(client, merged):
-    brief_path = client / "brief.json"
+    brief_path = advertiser.locate(client).file("brief.json")
     brief = json.loads(brief_path.read_text())
     ids = {i["id"] for i in brief.get("ideas", [])}
     unknown = [k for k in merged["ideas"] if k not in ids]
@@ -145,8 +148,7 @@ def main(argv=None):
         return 1
     unknown = apply(client, merged)
     merged["exported_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    (client / "plan").mkdir(exist_ok=True)
-    (client / "plan" / "answers.json").write_text(json.dumps(merged, indent=2) + "\n")
+    advertiser.locate(client).file("plan/answers.json", create_parent=True).write_text(json.dumps(merged, indent=2) + "\n")
     print(f"Exported: {len(merged['ideas'])} idea answers, {len(merged['questions'])} questions, {len(merged['comments'])} comments, approved: {bool(merged['approved'])}")
     if unknown:
         print("Answers for ideas that are not in brief.json (ignored): " + ", ".join(unknown), file=sys.stderr)

@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launch, sleep, args, readJson, today, PIXEL_SPY, VIEWS, Usage } from './browser.mjs';
+import { launch, sleep, args, readJson, readFacts, today, PIXEL_SPY, VIEWS, Usage } from './browser.mjs';
 import { auditHtml, readLogo } from './report.mjs';
 import { judgeTimers, watchTimers } from './timer.mjs';
 import { AREAS, LIMITS, PASS_MARK, MAX_FIXES, checks, OFFER_TYPES, offerType, fieldLimit, priceRule } from './rubric.mjs';
 
 const HELP = `Audit a landing page and score it out of 100.
 
-  audit.mjs measure (--url ADDRESS | --page FILE-OR-FOLDER) [--ad ad.json] [--client FOLDER] [--out FOLDER]
+  audit.mjs measure (--url ADDRESS | --page FILE-OR-FOLDER) [--ad ad.json] [--folder FOLDER] [--out FOLDER]
       opens the page at phone and desktop width, saves screenshots, page-text.txt, measured.json, and a blank judged.json
   audit.mjs score --out FOLDER
       joins the measured numbers with the filled-in judged.json, writes audit.json, audit.md and report.html
@@ -233,7 +233,7 @@ export function gradeMeasured(m, ad) {
 export async function measure(a) {
   if (!a.url === !a.page) throw new Usage('Give one of --url or --page');
   if (a.url && !/^https?:\/\//i.test(a.url)) throw new Usage('--url must start with https:// or http://');
-  const client = a.client ? readJson(path.join(a.client, 'client.json')) : null;
+  const client = a.client ? readFacts(a.client) : null;
   const ad = a.ad ? readJson(a.ad) : null;
   const asked = a['offer-type'] || ad?.offer_type || client?.offer?.type || 'lead', otype = offerType(asked);
   if (!otype) throw new Usage(`Offer type "${asked}" is not one of: ${Object.keys(OFFER_TYPES).join(', ')}`);
@@ -301,7 +301,7 @@ const flat = (s) => String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'"
 export function checkJudged(j, m, pageText) {
   const bad = [], want = checks.filter((c) => c.by === 'judged' && (m.ad || c.area !== 'message')), text = flat(pageText);
   const facts = numbers([pageText, JSON.stringify(m.ad || ''), JSON.stringify(m.client || '')].join(' '));
-  const made = (label, s) => { const n = numbers(s).filter((x) => !facts.includes(x)); if (n.length) bad.push(`${label}: ${n.join(', ')} is not on the page, in the ad or in client.json. Never make up a number. Write [ask the owner] instead`); };
+  const made = (label, s) => { const n = numbers(s).filter((x) => !facts.includes(x)); if (n.length) bad.push(`${label}: ${n.join(', ')} is not on the page, in the ad or in the business facts file. Never make up a number. Write [ask the owner] instead`); };
   for (const c of want) {
     const v = j.checks?.find((x) => x.id === c.id);
     if (!v || typeof v.points !== 'number') { bad.push(`${c.id}: no points given`); continue; }
@@ -414,7 +414,7 @@ ${f.problems.map((p) => `- **Problem (${p.how}):** ${p.saw}`).join('\n')}
 ${c.headline.options.map((o, i) => `- **Headline option ${i + 1}${i + 1 === c.headline.best ? ', our pick' : ''}:** ${o}`).join('\n')}
 ${c.headline.why ? `- **Why that one:** ${c.headline.why}\n` : ''}${['offer', 'button', 'proof'].map((k) => `- **${k[0].toUpperCase() + k.slice(1)} now:** ${c[k].now || '(none)'}\n- **${k[0].toUpperCase() + k.slice(1)} new:** ${c[k].change_to}`).join('\n')}
 
-Every number above is from the page, the ad or client.json. The owner says yes to new words before they go live.
+Every number above is from the page, the ad or the business facts file. The owner says yes to new words before they go live.
 
 ## Tracking
 

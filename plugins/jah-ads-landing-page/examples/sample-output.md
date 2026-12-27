@@ -2,11 +2,11 @@
 
 You say: "Make a landing page for Bright Smile Dental. The ad promises a new patient exam, X-rays and a cleaning for $99."
 
-Claude looks up "dentist" in `library/index.json`: best template Book a Visit (style A), runner-up Local Voucher. It copies the sample into the client folder and replaces the sample facts:
+Claude looks up "dentist" in `library/index.json`: best template Book a Visit (style A), runner-up Local Voucher. It copies the sample into the ads folder and replaces the sample facts:
 
 ```
-python3 scripts/build_page.py init --client example/bright-smile --template visit --style a
-python3 scripts/build_page.py build --client example/bright-smile --idea new-patient-99 --pixel-id 123456789012345 --regulated-ok
+python3 scripts/build_page.py init --folder example/bright-smile --template visit --style a
+python3 scripts/build_page.py build --folder example/bright-smile --idea new-patient-99 --pixel-id 123456789012345 --regulated-ok
 ```
 
 `--regulated-ok` is there because a dentist is a regulated business: the owner read the warning list and said yes first. Without it:
@@ -46,7 +46,7 @@ When a regulated page has no disclaimer, or a sample photo is left in a real pag
 
 ```
 STOP: this template is regulated: add a disclaimer section
-STOP: the hero uses a library sample photo. Use the client's own photo
+STOP: the hero uses a library sample photo. Use the business's own photo
 ```
 
 Two leads on the local test server (fake store, fake Meta, fake email and Slack):

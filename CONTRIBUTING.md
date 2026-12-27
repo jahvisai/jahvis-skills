@@ -18,6 +18,16 @@ a password or private customer data into an issue.
 5. Bump `version` in `plugins/<name>/.claude-plugin/plugin.json` and add a line to `CHANGELOG.md`.
 6. Open a pull request using the template.
 
+## Code the ad skills share
+
+Each skill is installed on its own, so every ad skill carries its own copy of the shared files
+(`advertiser.py`, `ad_defaults.json`, `ad_rules.py`, `metaapi.py`). The one source is the `shared/` folder.
+Edit the file there, never a copy, then run `python3 tools/sync_shared.py`. The check script fails when a copy differs.
+
+A skill holds the method. Facts about one business belong in that advertiser's own folder (`advertiser.json`,
+`rules.md`), or in a skill's `examples/` folder as one labelled example. `python3 tools/leak_check.py` fails when a
+general ad skill carries one business's story.
+
 ## Add a new skill
 
 Copy `plugins/jah-secrets-workflow/` as your starting point. Every skill needs a `README.md`, a

@@ -9,11 +9,11 @@
   "ugc-presenter": {
    "name": "UGC-style presenter",
    "what": "An AI presenter speaks for the business, to camera, phone-video style. The presenter is never posed as a customer and never says 'I used it'.",
-   "needs": "A presenter still (made-up person, or the owner with written permission), the product reference photos, a script the business owns.",
+   "needs": "A presenter still (a made-up person, or a real person listed in advertiser.json people), the product reference photos, a script the business owns.",
    "rules": [
     "The presenter says 'we', 'our' or 'this' about the business. Never 'I tried it', 'my results' or 'as a customer'.",
     "Label the presenter on screen (AI presenter) for the whole clip.",
-    "Owner or staff likeness needs a written permission file."
+    "A real person must be listed in advertiser.json people with may_appear. A written permission file is needed only when the advertiser's rules.md asks for one, or the person is not listed (old folders)."
    ],
    "beats": [
     {
@@ -321,10 +321,10 @@
   },
   "founder-talk": {
    "name": "Founder or real team talking",
-   "what": "The owner or a real team member talks to camera in their own footage. No AI person.",
-   "needs": "3 phone clips: the person talking (upright, 10 to 20 seconds), the place, the work. Written OK from anyone on screen.",
+   "what": "The owner or a real team member talks to camera: their own footage, or an AI photoshoot or AI video of that listed person made from their reference photos or identity asset (labeled AI). Never an invented person posed as the founder.",
+   "needs": "The person listed in advertiser.json people (may_appear), then either 3 phone clips (the person talking, the place, the work) or their reference photos for an AI photoshoot. A written OK only if rules.md asks for one.",
    "rules": [
-    "Footage is the student's own. AI stills may be used only for b-roll of the product, labeled.",
+    "Own footage first. AI pictures or clips of the founder are made only from the listed person's own reference photos, approved by that person, and labeled AI.",
     "Captions on every line."
    ],
    "beats": [
@@ -528,9 +528,9 @@
   "offer": {
    "name": "Offer",
    "what": "Lead with a real offer: the price, the date or the limit, in the first second.",
-   "needs": "The offer, price, deadline and guarantee, exactly as in client.json.",
+   "needs": "The offer, price, deadline and guarantee, exactly as in advertiser.json (or an old client.json).",
    "rules": [
-    "Every number is in client.json or brief.json.",
+    "Every number is in advertiser.json (or an old client.json) or brief.json.",
     "A deadline is a real deadline."
    ],
    "beats": [
@@ -633,7 +633,7 @@
    "needs": "Photos of the real box, the product and the inside.",
    "rules": [
     "Show what is really in the box and nothing else.",
-    "Hands only. A face needs written permission."
+    "Hands only. A face must be a person listed in advertiser.json people."
    ],
    "beats": [
     {
@@ -732,8 +732,8 @@
   },
   "before-after": {
    "name": "Before and after (only where allowed)",
-   "what": "A real before and after supplied by the client, with the client's permission.",
-   "needs": "A real pair of photos or clips from the client, written permission from the person shown, and a check of the live Meta policy for the category.",
+   "what": "A real before and after supplied by the advertiser, with the permission of the person shown.",
+   "needs": "A real pair of photos or clips from the advertiser, written permission from the person shown, and a check of the live Meta policy for the category.",
    "rules": [
     "AI never makes a before or an after.",
     "Not allowed: weight-loss, wrinkle or filler side-by-sides. Read the live Meta policy first.",

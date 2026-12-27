@@ -1,7 +1,7 @@
 {
   "about": "Data for scripts/choose.py. Words match the start of a word, lowercase. Change the words here, not in the code.",
   "business_keywords": {
-    "roofer": ["roof", "shingle", "gutter", "siding", "contractor", "remodel", "handyman", "paving", "deck", "fence"],
+    "contractor": ["contractor", "gutter", "siding", "remodel", "handyman", "paving", "deck", "fence", "builder", "renovat"],
     "hvac": ["hvac", "plumb", "electric", "furnace", "air condition", "heating", "water heater", "drain"],
     "cleaning": ["clean", "maid", "lawn", "landscap", "mow", "pressure wash", "pest", "junk"],
     "solar": ["solar", "window", "insulation", "battery"],
@@ -12,7 +12,7 @@
     "gym": ["gym", "fitness", "crossfit", "boxing", "personal train"],
     "yoga": ["yoga", "pilates", "martial", "karate", "jiu", "dance studio"],
     "coach": ["coach", "mentor", "mastermind"],
-    "course": ["course", "membership", "online program", "cohort", "masterclass"],
+    "course": ["course", "online program", "cohort", "masterclass"],
     "mortgage": ["mortgage", "home loan", "refinanc", "lender", "loan"],
     "accounting": ["accountant", "accounting", "tax", "bookkeep", "cpa"],
     "insurance": ["insurance", "coverage"],
@@ -31,7 +31,8 @@
     "auto": ["auto repair", "auto body", "car wash", "detailing", "tire", "mechanic", "dealership"],
     "education": ["school", "tutor", "academy", "education", "bootcamp"],
     "nonprofit": ["nonprofit", "non-profit", "charity", "foundation", "fundrais", "donat", "shelter", "food bank"],
-    "mobile-app": ["mobile app", "our app", "the app", "ios", "android", "app store", "google play", "waitlist"]
+    "mobile-app": ["mobile app", "our app", "the app", "ios", "android", "app store", "google play", "waitlist"],
+    "creator": ["creator", "community", "membership", "members", "paid group", "online group", "fan club", "subscriber"]
   },
   "goal_words": {
     "quote": ["quote", "estimate", "how much", "instant price"],
@@ -102,6 +103,6 @@
   },
   "no_page_rules": {
     "existing_page_key": "existing_page",
-    "about": "client.json may hold existing_page: {url, converts: true}. Only an explicit converts: true stops a new build."
+    "about": "advertiser.json (or an old client.json) may hold existing_page: {url, converts: true}. Only an explicit converts: true stops a new build."
   }
 }

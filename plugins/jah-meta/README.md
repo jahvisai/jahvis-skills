@@ -27,7 +27,7 @@ It does not make pictures or videos, write copy or build the plan. Other skills 
 
 | Level | Folder | Use it when |
 |---|---|---|
-| **Global (recommended)** | `~/.claude/skills/jah-meta/` | You use it from many folders or for many clients. |
+| **Global (recommended)** | `~/.claude/skills/jah-meta/` | You use it from many folders or for more than one ad account. |
 | Project | `<your-project>/.claude/skills/jah-meta/` | One project holds everything. |
 
 Recommendation: install it **globally**.
@@ -94,7 +94,7 @@ You need:
 
 - [Claude Code](https://code.claude.com/docs/en/overview) and a Mac or Linux computer. Meta's ads tool does not run on Windows [1].
 - Python 3.12 or newer, then Meta's official ads tool: `uv tool install meta-ads` (or `pip install meta-ads`) [1].
-- A Meta ad account and a key (a system user access token) that can manage it. The course lessons "Meta Developer App for Ads" and "Connect a Client's Ad Account" show how to get both.
+- A Meta ad account and a key (a system user access token) that can manage it. Meta's Business Settings (System users) makes the key; give it access to your ad account, or your client's.
 - A `.env` file in your home folder or the folder you work in, with these two lines. Keep it out of git and never paste it into chat:
 
 ```
@@ -139,13 +139,13 @@ python3 ~/.claude/skills/jah-meta/scripts/jah_meta.py insights get --date-preset
 
 ## Customize it
 
-- **Which changes ask:** `needs_yes` in `scripts/jah_meta.py`. `SAFE_UPDATE` lists the only update flags that run straight away (`--name`, `--status`, `--fields`), and `MONEY` lists the flags that always ask. Run the tests after any change.
+- **Which changes ask:** `needs_yes` in `scripts/jah_meta.py`. `SAFE_UPDATE` lists the only update flags that run straight away (`--name`, `--status`, `--fields`), and every other flag asks. `MONEY` lists the flags the pop-up shows as dollars. Run the tests after any change.
 - **How long the pop-up waits:** `giving up after 100` inside `POPUP` in `scripts/jah_meta.py`.
 - **Where the log goes:** `LOG` in `scripts/jah_meta.py`.
 - **Which key and account:** `META_ACCESS_TOKEN` and `META_AD_ACCOUNT_ID` in your `.env`.
-- **More than one client:** add `<NAME>_META_AD_ACCOUNT_ID=act_...` and, if the client has its own key, `<NAME>_META_ACCESS_TOKEN=`. Then every command needs `--client <name>` right after `jah-meta`.
+- **More than one ad account (several businesses, or clients):** add `<NAME>_META_AD_ACCOUNT_ID=act_...` and, if that account has its own key, `<NAME>_META_ACCESS_TOKEN=`. Then every command needs `--client <name>` right after `jah-meta`.
 - **The rules Claude follows:** `SKILL.md`.
-- **What the guard blocks:** `scripts/meta_guard.py`.
+- **What the guard blocks:** `scripts/meta_guard.py`. It reads the text of each Bash command. It stops a Meta ad change that does not go through `jah-meta`, also when the program, the object or the action is held in a shell variable, the words sit in a list inside a Python or Node one-liner, or the change runs inside a `jah-meta` command (in `$( )` or backticks). It cannot see inside a script file, a command hidden as base64, or a tool other than Bash. So it is a safety net, not a lock: keep a spending limit set on the ad account in Meta.
 
 ## Troubleshooting
 
@@ -153,7 +153,7 @@ python3 ~/.claude/skills/jah-meta/scripts/jah_meta.py insights get --date-preset
 |---|---|
 | `check` says the Meta ads CLI is not installed | Run `uv tool install meta-ads`. It needs Python 3.12 or newer. |
 | `check` says no Meta key was found | Add `META_ACCESS_TOKEN` to your `.env` file. Do not paste it into chat. |
-| It says there are several ad accounts and stops | Set `META_AD_ACCOUNT_ID`, add `--account act_...`, or name a client with `--client`. |
+| It says there are several ad accounts and stops | Set `META_AD_ACCOUNT_ID`, add `--account act_...`, or name an account with `--client`. |
 | No pop-up appears | Run Claude Code outside the sandbox: a pop-up cannot open from inside it. On Linux, type YES in the terminal that started Claude. |
 | "Not approved" | You, or the timeout, said no. Nothing changed. Ask again only if you want to. |
 | A list looks short | Read the notes it prints. "May be more" means the list was capped. Ask for a bigger `--limit`. |

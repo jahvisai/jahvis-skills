@@ -153,7 +153,21 @@ export function args(argv, flags = []) {
     if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) throw new Usage(`--${k} needs a value`);
     out[k] = argv[++i];
   }
+  if (out.folder && !out.client) out.client = out.folder; // --folder and the old --client name the same ads folder
   return out;
+}
+
+// The advertiser's facts (your own business or a client): advertiser.json first, then an old client.json.
+// Looks in the folder given and in its marketing/ads folder.
+export const FACT_FILES = ['advertiser.json', 'client.json'];
+export function readFacts(folder) {
+  for (const dir of [folder, path.join(folder, 'marketing', 'ads')]) {
+    for (const name of FACT_FILES) {
+      const f = path.join(dir, name);
+      if (fs.existsSync(f)) return readJson(f);
+    }
+  }
+  throw new Usage(`No advertiser.json (or old client.json) in ${folder}. Make one with the jah-meta-client-intake skill (it sets up your own business too), or leave out --folder`);
 }
 
 export const readJson = (f) => {

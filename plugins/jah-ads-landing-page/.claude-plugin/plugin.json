@@ -1,7 +1,7 @@
 {
   "name": "jah-ads-landing-page",
   "version": "1.1.0",
-  "description": "Choose and build a landing page from eleven tested templates: brand colors, a design brief, an honest Meta event per template, and a lead form that saves first, then sends the same event from the browser pixel and the Conversions API.",
+  "description": "Choose and build the landing page for one Meta ad campaign, for your own business or a client: eleven tested templates, your brand design, an honest Meta event, and a lead form that saves before it counts.",
   "author": {"name": "JAHVIS AI"},
   "homepage": "https://www.skool.com/jahvis-ai",
   "repository": "https://github.com/jahvisai/jahvis-skills",

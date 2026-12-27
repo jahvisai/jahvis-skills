@@ -4,14 +4,14 @@ The choose step names the format. Pick the length. `plan` builds the beats from 
 
 | Format | Use it when | Needs | Never |
 |---|---|---|---|
-| ugc-presenter | A person-to-camera feel, phone style | A presenter still (made-up person, or the owner with written permission) and the product reference photos | Pose the presenter as a customer, or say "I used it" |
+| ugc-presenter | A person-to-camera feel, phone style | A presenter still (made-up person, or a real person listed in advertiser.json people) and the product reference photos | Pose the presenter as a customer, or say "I used it" |
 | product-demo | A physical product or app with real features | 2 to 4 product photos and a list of product facts | Show the product doing something not in the facts |
 | problem-fix | The buyer's pain is the strongest hook | The pain in the buyer's own words (research.md) | Invent numbers or show a before and after of a body |
-| founder-talk | The owner or team is the proof | The person's own phone clips and their OK | Use an AI person as the founder |
+| founder-talk | The owner or team is the proof | The listed person's own phone clips, or an AI photoshoot made from their reference photos | Pose an invented person as the founder |
 | how-it-works | A service with steps | The real steps and the real end result | Skip a step the business really does |
-| offer | A real price, date or limit | The offer exactly as in client.json | A deadline that is not real |
+| offer | A real price, date or limit | The offer exactly as in advertiser.json (or an old client.json) | A deadline that is not real |
 | unboxing | A product people hold | Photos of the real box and contents | Show contents that are not in the box |
-| before-after | Only where policy allows | A real pair from the client with permission | Generate either side. Weight-loss, wrinkle, filler: not allowed |
+| before-after | Only where policy allows | A real pair from the advertiser, with permission from the person shown | Generate either side. Weight-loss, wrinkle, filler: not allowed |
 | product-in-hand | People want to see size and feel | 2 to 4 product photos and one true action | Let the hand do something the product cannot do |
 | product-film | The look sells it and the price is about $150 or more | 3 or more sharp studio photos | List features |
 | service-walkthrough | The real job can be filmed | 4 to 6 upright phone clips and a written OK | Fill gaps with AI pictures of the work |
@@ -33,7 +33,7 @@ A scene runs 1 to 8 seconds. In a 30 second ad change the picture or the motion 
 
 ## Shot list
 
-`plan` writes one row per scene into `video.json`: the id, the words (`title`, `spoken`, `caption`), the still prompt, the motion, the seconds. Add `claim` to each scene that shows the product (one of the product facts) and `media` once the still is approved. Print the shot list for the client by reading `video.json`; the shot list has no hidden parts.
+`plan` writes one row per scene into `video.json`: the id, the words (`title`, `spoken`, `caption`), the still prompt, the motion, the seconds. Add `claim` to each scene that shows the product (one of the product facts) and `media` once the still is approved. Print the shot list for the advertiser by reading `video.json`; the shot list has no hidden parts.
 
 ## Prompt patterns
 
@@ -53,5 +53,5 @@ Rules: describe the scene, never re-describe the product (the reference does tha
 
 - **ugc-presenter:** the presenter is labeled on screen the whole time. They speak for the business ("we", "our", "this"). A made-up presenter must not look like a real, named person.
 - **founder-talk:** cut the person's own clips to the captions; AI is only b-roll of the product, labeled.
-- **before-after:** `shows: result` scenes need `result_proof` (the client's real file) and a `category` that is allowed.
+- **before-after:** `shows: result` scenes need `result_proof` (the advertiser's real file) and a `category` that is allowed.
 - **text-motion:** a `cutout` scene pops the real product in over brand color with a shadow; no AI picture needed.

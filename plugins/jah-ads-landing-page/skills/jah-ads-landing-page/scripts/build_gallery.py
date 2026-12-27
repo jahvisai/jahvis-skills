@@ -25,7 +25,7 @@ def thumbs():
                 pg.screenshot(path=str(LIB / "thumbs" / f"{t}-{s}.jpg"), type="jpeg", quality=72); pg.close()
         b.close()
 
-SAMPLE_BIZ = {"quote": "roofing company", "visit": "dental office", "quiz": "coaching studio", "trial": "gym", "consult": "accounting firm", "product": "coffee roaster", "saas": "scheduling software", "event": "business networking group", "voucher": "taco restaurant", "donate": "community food bank", "app": "household budgeting app"}
+SAMPLE_BIZ = {"quote": "home repair company", "visit": "dental office", "quiz": "coaching studio", "trial": "gym", "consult": "accounting firm", "product": "coffee roaster", "saas": "scheduling software", "event": "business networking group", "voucher": "taco restaurant", "donate": "community food bank", "app": "household budgeting app"}
 WHY = {"quote": "Same job, quote first: the visitor sees a price range before anyone calls.", "visit": "Same job, booking first: pick a reason, then a time.",
        "quiz": "Same job, advice first: a short quiz sorts people.", "trial": "Same job, try first: a free class or trial.",
        "consult": "Same layout, for people who want to talk first.", "product": "Same job, buy first: one product, one price, one button.",

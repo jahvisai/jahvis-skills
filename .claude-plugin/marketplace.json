@@ -8,7 +8,7 @@
     {
       "name": "jah-ad-builder",
       "source": "./plugins/jah-ad-builder",
-      "description": "Check the offer and copy, decide where each ad goes, write launch/ad-package.json, validate it, and draft everything PAUSED in Meta through the jah-meta skill. It never turns an ad on.",
+      "description": "Check the offer and copy, decide where each ad goes, and draft everything PAUSED in Meta through the jah-meta skill, for your own business or a client. It never turns an ad on.",
       "category": "ads"
     },
     {
@@ -20,49 +20,49 @@
     {
       "name": "jah-ads-audit",
       "source": "./plugins/jah-ads-audit",
-      "description": "Audit a Meta ad account read-only: setup, tracking, structure, spend with no results, ad fatigue and delivery limits, with a ranked fix list and what the audit cannot see.",
+      "description": "Audit any Meta ad account read-only (your own or a client's): setup, tracking, structure, spend with no results, ad fatigue, delivery limits and spend by country and placement, with a ranked fix list and what the audit cannot see.",
       "category": "ads"
     },
     {
       "name": "jah-ads-brief",
       "source": "./plugins/jah-ads-brief",
-      "description": "Score the client's offer on 4 parts, show the weak part with 3 fixes, then write 8 to 10 Meta ad ideas with full copy, learned from competitor ads. A script checks proof, deadlines, banned words and copy length.",
+      "description": "After you pick the competitor ads you want yours to be like, score your offer on 4 parts and write 8 to 10 Meta ad ideas with full copy, each learning from one pick. A script checks picks, claims, deadlines and banned words.",
       "category": "ads"
     },
     {
       "name": "jah-ads-database",
       "source": "./plugins/jah-ads-database",
-      "description": "Keep the history of every Meta ads client in one Postgres database: save client files, pull daily numbers, save lead tags, ask questions with read-only SQL, export or delete one client.",
+      "description": "Keep the ads history of your own business or every business you run ads for in one Postgres database: save the ads folder, pull daily numbers, save lead tags, ask with read-only SQL, export or delete one advertiser.",
       "category": "ads"
     },
     {
       "name": "jah-ads-kpis",
       "source": "./plugins/jah-ads-kpis",
-      "description": "Set Meta ads targets from the client's own money: the most they can pay per result, their own past numbers, and dated published benchmarks. Writes kpis.json and a plain kpis.md.",
+      "description": "Set Meta ads targets from the business's own money (lead business, store or membership): the most you can pay per result, past account numbers, and dated published benchmarks. Writes kpis.json and a plain kpis.md.",
       "category": "ads"
     },
     {
       "name": "jah-ads-landing-page",
       "source": "./plugins/jah-ads-landing-page",
-      "description": "Choose and build a landing page from eleven tested templates: brand colors, a design brief, an honest Meta event per template, and a lead form that saves first, then sends the same event from the browser pixel and the Conversions API.",
+      "description": "Choose and build the landing page for one Meta ad campaign, for your own business or a client: eleven tested templates, your brand design, an honest Meta event, and a lead form that saves before it counts.",
       "category": "ads"
     },
     {
       "name": "jah-ads-optimizer",
       "source": "./plugins/jah-ads-optimizer",
-      "description": "Sort every ad into keep, fix, stop or too early, find which step broke, and name what to change: the ad, the ad set, the campaign, the page, the follow-up or nothing. Changes nothing itself.",
+      "description": "Weekly Meta ads decisions for any advertiser: keep, fix, stop or too early, which step broke and what to change, with ROAS beside cost per result on a sales goal. Changes nothing itself.",
       "category": "ads"
     },
     {
       "name": "jah-ads-report",
       "source": "./plugins/jah-ads-report",
-      "description": "Make a one-page weekly Meta ads report and put it where your client wants it: a file, email, Slack, the ads plan page or another portal. Draft first by default.",
+      "description": "Make a one-page weekly Meta ads report for your own business or a client and put it where it should go: a file, email, Slack, a plan page or another portal. Draft first by default.",
       "category": "ads"
     },
     {
       "name": "jah-ads-research",
       "source": "./plugins/jah-ads-research",
-      "description": "Pull every active ad from each competitor's Facebook Page, rank them by days running and copies, and write research.md with breakdowns and the exact words buyers use. Has a free no-key way.",
+      "description": "Find the Meta ads your competitors keep running, rank image and video ads apart, build a picture board of the winners and pick the ones you want yours to be like. Has a free no-key way.",
       "category": "ads"
     },
     {
@@ -170,7 +170,7 @@
     {
       "name": "jah-funnel-tracking-qa",
       "source": "./plugins/jah-funnel-tracking-qa",
-      "description": "The go-live tracking check for Meta ads: test each way a lead comes in, grade the evidence, and write tracking/proof.json. Missing evidence fails. Zero paths tested fails.",
+      "description": "The go-live tracking check for Meta ads: test each lead path, store checkout or community join, grade the evidence, and write proof.json. Missing evidence fails. Zero paths tested fails.",
       "category": "ads"
     },
     {
@@ -212,13 +212,13 @@
     {
       "name": "jah-meta-client-intake",
       "source": "./plugins/jah-meta-client-intake",
-      "description": "Collect everything you need from a new Meta ads client with one form: they approve what you know, answer what is missing, and share the 4 assets in Meta. You get client.json back.",
+      "description": "Set up any advertiser for Meta ads: your own business in 5 questions and a read of your brand files, or a client with one form, a shared folder and the access requests.",
       "category": "ads"
     },
     {
       "name": "jah-meta-plan-page",
       "source": "./plugins/jah-meta-plan-page",
-      "description": "Build a private, password-protected ads plan app for a client from your client folder and put it live on Vercel: 9 sections, ad pictures, question cards, Yes / Change it / No on every ad, and one Approve button.",
+      "description": "Build the private, password-protected plan page a client reads and approves (ad pictures, questions, Yes / Change it / No, one Approve button). For your own business it writes one local plan file instead.",
       "category": "ads"
     },
     {
@@ -284,7 +284,7 @@
     {
       "name": "jah-static-ads",
       "source": "./plugins/jah-static-ads",
-      "description": "Make static Meta ad images from your own reference photos: drop photos of the product, place or team in a folder (or give a web address), pick one of 13 ad styles, and the skill makes new scenes around your real product with Codex, Gemini, fal.ai or Higgsfield. Every picture is checked against the real photo, words are drawn by code, 1x1, 4x5 and 9x16 with safe zones, a contact sheet and launch-sheet rows. Refuses fake customers, fake results and faces without permission.",
+      "description": "Make static Meta ad images for any advertiser: start from the competitor ads you picked, then a realistic AI photoshoot from your own references (real people only as themselves), a native post or screen look, or a text card last. Words set by code, brand and claims checked, 1x1, 4x5 and 9x16.",
       "category": "ads"
     },
     {
@@ -314,7 +314,7 @@
     {
       "name": "jah-video-ads",
       "source": "./plugins/jah-video-ads",
-      "description": "Pick the right kind of Meta video ad for an offer, with the tool, the price and the reason, then make it: 12 ad types, 6, 15 or 30 seconds, stills checked against the real product, AI clips, a talking presenter or motion in code, voice and captions, 9:16, 4:5 and 1:1, 14 checks, a price and spend cap before any paid step, and paused launch rows.",
+      "description": "Make Meta video ads for your own business or a client: picks the ad type from the video winners you picked, names the tool and price, then plans, makes, checks and renders 9:16, 4:5 and 1:1 with paused launch rows.",
       "category": "ads"
     },
     {
