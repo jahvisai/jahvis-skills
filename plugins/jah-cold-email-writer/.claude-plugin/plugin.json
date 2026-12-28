@@ -1,0 +1,17 @@
+{
+  "name": "jah-cold-email-writer",
+  "version": "1.0.0",
+  "description": "Version 1. Write short, honest cold emails and one follow-up from a true fact about the reader, leave people blank when there is no good fact, and save drafts for your approval. Never sends.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "cold-email",
+    "copywriting",
+    "personalization",
+    "outreach"
+  ]
+}

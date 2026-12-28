@@ -114,6 +114,36 @@
       "category": "workflow"
     },
     {
+      "name": "jah-cold-campaign",
+      "source": "./plugins/jah-cold-campaign",
+      "description": "Run a whole cold email campaign from one target customer to drafts waiting for your approval: signals, list and emails in order, with every person counted once. For your own sender or Instantly. Never sends.",
+      "category": "business"
+    },
+    {
+      "name": "jah-cold-email-day",
+      "source": "./plugins/jah-cold-email-day",
+      "description": "Run the daily cold email check: read replies, explain what blocked sending in plain words, suggest a label and a short answer for each reply, and give the counts. You send every answer yourself.",
+      "category": "business"
+    },
+    {
+      "name": "jah-cold-email-writer",
+      "source": "./plugins/jah-cold-email-writer",
+      "description": "Version 1. Write short, honest cold emails and one follow-up from a true fact about the reader, leave people blank when there is no good fact, and save drafts for your approval. Never sends.",
+      "category": "business"
+    },
+    {
+      "name": "jah-cold-list",
+      "source": "./plugins/jah-cold-list",
+      "description": "Build a small, checked cold email list from free public sources, with a true fact, a source page and a checked address for each person. Clay or another paid finder is optional. Writes no emails.",
+      "category": "business"
+    },
+    {
+      "name": "jah-cold-signals",
+      "source": "./plugins/jah-cold-signals",
+      "description": "Find the public signs that a company may need your offer now, each with a free way to check it and a date when it goes stale. Writes signals.json. Finds no email addresses.",
+      "category": "business"
+    },
+    {
       "name": "jah-competitor-finder",
       "source": "./plugins/jah-competitor-finder",
       "description": "Find new Instagram competitors in your niche, skip the ones you already track, and add only the ones you approve to your Supabase watchlist.",

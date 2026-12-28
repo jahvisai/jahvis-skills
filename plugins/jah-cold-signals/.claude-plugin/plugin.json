@@ -1,0 +1,17 @@
+{
+  "name": "jah-cold-signals",
+  "version": "1.0.0",
+  "description": "Find the public signs that a company may need your offer now, each with a free way to check it and a date when it goes stale. Writes signals.json. Finds no email addresses.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "cold-email",
+    "buying-signals",
+    "lead-generation",
+    "prospecting"
+  ]
+}

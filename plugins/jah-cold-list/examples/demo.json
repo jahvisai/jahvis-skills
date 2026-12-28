@@ -1,0 +1,34 @@
+{
+  "title": "jah-cold-list",
+  "prompt": "/jah-cold-list Build my first list: 5 people from target.md. Free sources first.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(target.md, signals.json)"
+    },
+    {
+      "kind": "text",
+      "text": "Looked at 14 companies with an open office admin job"
+    },
+    {
+      "kind": "warn",
+      "text": "Dropped 6: 3 chains, 2 outside the area, 1 owner has left"
+    },
+    {
+      "kind": "text",
+      "text": "Found 5 owners with a true fact and an open address"
+    },
+    {
+      "kind": "warn",
+      "text": "1 address belongs to a different business. Dropped."
+    },
+    {
+      "kind": "file",
+      "text": "Wrote list.csv and facts.json (4 people)"
+    },
+    {
+      "kind": "text",
+      "text": "Next: upload the addresses to your checker."
+    }
+  ]
+}

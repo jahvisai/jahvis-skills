@@ -1,0 +1,17 @@
+{
+  "name": "jah-cold-email-day",
+  "version": "1.0.0",
+  "description": "Run the daily cold email check: read replies, explain what blocked sending in plain words, suggest a label and a short answer for each reply, and give the counts. You send every answer yourself.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "cold-email",
+    "replies",
+    "inbox",
+    "daily-routine"
+  ]
+}

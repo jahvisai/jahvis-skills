@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2026-12-28)
+
+5 cold email skills. They work with the free [cold email starter](https://github.com/jahvisai/jahvis-cold-email-starter).
+
+- `jah-cold-signals`: public signs that a company may need you now, each with a free check and an end date.
+- `jah-cold-list`: a small list with a true fact, a source page and a checked address for each person.
+- `jah-cold-email-writer` (version 1): a short first email and 1 follow-up. It leaves a person blank when there is no good fact.
+- `jah-cold-email-day`: sorts replies and writes short answers. You send them.
+- `jah-cold-campaign`: runs the first 3 in order and stops at drafts.
+- Credits and the MIT licence for the adapted parts are in each plugin's `THIRD-PARTY.md`.
+
 ## 1.2.0 (2026-12-26)
 
 The Meta ads skills now work the same for your own business, a student project or a client.

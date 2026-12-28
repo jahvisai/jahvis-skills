@@ -1,0 +1,30 @@
+{
+  "title": "jah-cold-campaign",
+  "prompt": "/jah-cold-campaign Run it again for a new area: [AREA]. Skip everyone already seen.",
+  "lines": [
+    {
+      "kind": "text",
+      "text": "Target: owners of roofing companies, 5 to 20 people, Tampa. Right?"
+    },
+    {
+      "kind": "ok",
+      "text": "Target test: 5 of 5 known companies judged right"
+    },
+    {
+      "kind": "text",
+      "text": "Round 1: 31 found, 9 ready. Loosen 1 rule: area, size or signal?"
+    },
+    {
+      "kind": "text",
+      "text": "You: add Clearwater"
+    },
+    {
+      "kind": "text",
+      "text": "Round 2: 44 found, 16 ready"
+    },
+    {
+      "kind": "text",
+      "text": "32 drafts wait for your yes. Nothing was sent."
+    }
+  ]
+}
