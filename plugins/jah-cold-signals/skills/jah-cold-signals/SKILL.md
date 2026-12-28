@@ -18,6 +18,7 @@ A target says who could buy. A signal says who may need it now, so you know who 
 4. **Test each one.** Would it still make sense for a different offer? Then it is too general: rewrite or drop it. Find one real company that shows it today. If you cannot find one in 3 searches, mark it "not found yet". Then ask the owner: "Would your last 3 customers have shown this before they bought?" Drop it when the answer is no. With no customers yet, say it is a guess.
 5. **Set the end date.** Job post: 45 days. New office, owner or brand: 90 days. Growth over a year: 180 days. An old signal is not news. A company with no active signal can still go on the list with a standing fact: what they do today, on a live page.
 6. **Show the owner** a table with the signal, why it matters, how to check it, and one real example with its page and date. They pick one to three.
-7. **Kind test:** would the reader feel watched? "Saw you are hiring in the office" is fine. "I saw your partner left on Tuesday" is not. Drop signals about someone's health, family or trouble.
+7. **Pick who to write to.** Ask who feels the problem every day and who can say yes. In a tiny firm that is often one person. Owners of well-known firms and companies that just raised money get the most cold email, so small firms and overlooked trades may answer more. That is a guess to test, not a rule.
+8. **Kind test:** would the reader feel watched? "Saw you are hiring in the office" is fine. "I saw your partner left on Tuesday" is not. Drop signals about someone's health, family or trouble, and any data about what a person searched for online.
 
 These are good guesses until replies prove them. Tag each person with the signal used, so later you can see which one gets answers.
