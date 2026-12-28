@@ -8,7 +8,8 @@ The 5 cold email skills, made safer and less repetitive.
 - List: a fact is a signal (just happened) or a standing fact (true today). An old signal is never news. Never buy a ready-made list.
 - Signals: helps you choose who in the company to write to.
 - Day: checks each answer before you send it, and shows stops from unknown addresses. Results by list and by pattern.
-- Campaign: the count now adds up, and you can leave some people out by chance to compare.
+- Campaign: the count now adds up, and you can leave some people out by chance to compare. It tests your offer before it writes. It can also check a longer sequence for Instantly, up to 10 emails.
+- Day: runs the warm-up with real notes to people who said yes.
 
 ## 1.3.0 (2026-12-28)
 

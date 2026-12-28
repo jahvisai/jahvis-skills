@@ -19,6 +19,8 @@ Ask only what `target.md` does not already answer. Never fill in an answer yours
 6. What do you offer, what can you give free, and what proof is real?
 7. What do you NOT do? This list stops false promises later.
 
+Then test the offer, because a weak offer beats good writing. Say which of these is true and suggest one fix for each: it is boring, it is the same as everyone else's, it promises too much without proof, or a stranger can't say what it is after one read. The best free thing is a small service that others charge for, done for this one reader: a check, a list, a rewrite. An ebook, a template or a case study is weaker. It must fit the thing you sell.
+
 Say it back in one short paragraph. Wait for a yes. Save it as `target.md` (shape: `examples/target.example.md`).
 
 Test it on 5 real companies the owner knows, 3 good fits and 2 bad ones. Say yes or no for each, with the reason. If one is wrong, fix the target first.
@@ -44,8 +46,10 @@ Run `jah-cold-email-writer` on people who passed the address check. It mixes the
 ## 5. Load as drafts
 
 - Own sender: `add-people`, `add-checks`, `add-drafts`, then ask the owner to run `review`.
-- Instantly without this sender: show the drafts one at a time in the chat. Save only those with a yes, with the columns email, first_name, last_name, company_name, subject_line, email_body, follow_up_body, as `instantly.csv`. Leave out everyone in `stops.csv`.
-- Instantly with this sender: after the owner approves both emails in `review`, run `export-instantly`. It writes the follow-up too, in `follow_up_body`. The export refuses until `stop_sync` and `providers.instantly` are filled in. The campaign stays paused until the owner turns it on.
+- Instantly without this sender: show the drafts one at a time in the chat. Save only those with a yes, with the columns Email, First Name, Last Name, Company Name, Subject_line, Email_body, Follow_up_body, as `instantly.csv`. Leave out everyone in `stops.csv`.
+- Instantly with this sender: after the owner approves both emails in `review`, run `export-instantly`. It writes the follow-up too, in `Follow_up_body`. The export refuses until `stop_sync` and `providers.instantly` are filled in. The campaign stays paused until the owner turns it on.
+- A longer sequence, only in Instantly: after 200 people got 2 emails without a complaint, offer emails 3 to 10 in `sequence.json`. Each one gives something new. Run `check-sequence` and show each one to the owner. The rules are in `instantly/README.md`.
+- Outgrown this sender? "Move from the starter" in `instantly/README.md` keeps the domain and mailboxes.
 
 ## 6. Show the count
 
