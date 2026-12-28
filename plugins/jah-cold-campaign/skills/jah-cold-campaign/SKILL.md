@@ -44,7 +44,8 @@ Run `jah-cold-email-writer` on people who passed the address check. It mixes the
 ## 5. Load as drafts
 
 - Own sender: `add-people`, `add-checks`, `add-drafts`, then ask the owner to run `review`.
-- Instantly: after the owner approves both emails in `review`, run `export-instantly`. It writes the follow-up too, in `follow_up_body`. The export refuses until `stop_sync` and `providers.instantly` are filled in. The campaign stays paused until the owner turns it on.
+- Instantly without this sender: show the drafts one at a time in the chat. Save only those with a yes, with the columns email, first_name, last_name, company_name, subject_line, email_body, follow_up_body, as `instantly.csv`. Leave out everyone in `stops.csv`.
+- Instantly with this sender: after the owner approves both emails in `review`, run `export-instantly`. It writes the follow-up too, in `follow_up_body`. The export refuses until `stop_sync` and `providers.instantly` are filled in. The campaign stays paused until the owner turns it on.
 
 ## 6. Show the count
 

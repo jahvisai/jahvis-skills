@@ -5,6 +5,8 @@ description: Run the daily cold email check. Reads what came in, explains anythi
 
 # The daily check
 
+**Sending with Instantly, without this sender?** Skip the commands. The owner pastes the replies from Instantly's inbox (Unibox) with names and addresses taken out. Use the table in step 3 to label each one and draft an answer, and check it yourself for blanks, made-up proof and length. Remind the owner to add each stop to the block list and to `stops.csv`.
+
 1. Run `python3 -m coldmail run` (a practice run: it reads mail and sends nothing) and `python3 -m coldmail report`.
    If `run` lists stops from an unknown address, run `stops` and show each one. The owner says who it is, then use `link-stop`. Never pick for them.
 2. If something blocks sending, say it in one plain sentence with the fix. If sending is stopped by bounces, complaints or an email after a stop, find the cause before anything else. If the report counts emails nobody could read, ask the owner to open the mailbox now, in case one says stop. If it counts emails we are not sure went out, look in the Sent folder and never queue them again. Never run `resume` until the owner agrees it is fixed.
