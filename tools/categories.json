@@ -51,5 +51,10 @@
   "jah-task-runner": "workflow",
   "jah-trend-finder": "research",
   "jah-video-ads": "ads",
-  "jah-video-qc": "video"
+  "jah-video-qc": "video",
+  "jah-cold-signals": "business",
+  "jah-cold-list": "business",
+  "jah-cold-email-writer": "business",
+  "jah-cold-email-day": "business",
+  "jah-cold-campaign": "business"
 }

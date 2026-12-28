@@ -1,0 +1,30 @@
+{
+  "title": "jah-cold-email-writer",
+  "prompt": "/jah-cold-email-writer Write both emails for the people in facts.json.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(target.md, facts.json)"
+    },
+    {
+      "kind": "text",
+      "text": "Pat: new Doral office. Chore: who picks up leads when both offices are out?"
+    },
+    {
+      "kind": "warn",
+      "text": "Lee: left blank. The only fact is from an old job."
+    },
+    {
+      "kind": "ok",
+      "text": "Swap test: passes. Every claim has a quote."
+    },
+    {
+      "kind": "file",
+      "text": "Wrote drafts.json (3 people, 6 emails)"
+    },
+    {
+      "kind": "text",
+      "text": "Read each one on the review page before you approve."
+    }
+  ]
+}

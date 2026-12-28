@@ -1,0 +1,17 @@
+{
+  "name": "jah-cold-list",
+  "version": "1.0.0",
+  "description": "Build a small, checked cold email list from free public sources, with a true fact, a source page and a checked address for each person. Clay or another paid finder is optional. Writes no emails.",
+  "author": {
+    "name": "JAHVIS AI"
+  },
+  "homepage": "https://www.skool.com/jahvis-ai",
+  "repository": "https://github.com/jahvisai/jahvis-skills",
+  "license": "MIT",
+  "keywords": [
+    "cold-email",
+    "lead-list",
+    "prospecting",
+    "email-verification"
+  ]
+}

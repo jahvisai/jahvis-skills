@@ -1,0 +1,30 @@
+{
+  "title": "jah-cold-email-day",
+  "prompt": "/jah-cold-email-day Run today's check.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Bash(python3 -m coldmail run)"
+    },
+    {
+      "kind": "tool",
+      "text": "Bash(python3 -m coldmail replies)"
+    },
+    {
+      "kind": "text",
+      "text": "Pat: \"Sure, send it.\" Label: interested. Answer within an hour."
+    },
+    {
+      "kind": "text",
+      "text": "Kim: \"How much is it?\" Label: question."
+    },
+    {
+      "kind": "warn",
+      "text": "Jo: \"take me off your list\". Blocked already."
+    },
+    {
+      "kind": "text",
+      "text": "Needs you today: answer Pat."
+    }
+  ]
+}

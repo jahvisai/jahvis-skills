@@ -1,0 +1,34 @@
+{
+  "title": "jah-cold-signals",
+  "prompt": "/jah-cold-signals Find the signs that a company may need my offer now.",
+  "lines": [
+    {
+      "kind": "tool",
+      "text": "Read(target.md)"
+    },
+    {
+      "kind": "tool",
+      "text": "WebSearch(office manager job posts, roofing companies, Tampa)"
+    },
+    {
+      "kind": "text",
+      "text": "Signal 1: posts a job for an office admin. Good for 45 days."
+    },
+    {
+      "kind": "text",
+      "text": "Signal 2: opened a second office. Good for 90 days."
+    },
+    {
+      "kind": "warn",
+      "text": "Dropped \"wants to grow\": it fits every offer"
+    },
+    {
+      "kind": "file",
+      "text": "Wrote signals.json (6 signals)"
+    },
+    {
+      "kind": "text",
+      "text": "Pick 1 to 3 to start with."
+    }
+  ]
+}

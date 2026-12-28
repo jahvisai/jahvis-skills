@@ -128,6 +128,11 @@ Type `/skills` to check it loaded. Not sure which way or which folder? Read
 
 | Skill | What it does |
 |---|---|
+| [jah-cold-campaign](plugins/jah-cold-campaign/) | Run a whole cold email campaign from one target customer to drafts waiting for your approval: signals, list and emails in order, with every person counted once. For your own sender or Instantly. Never sends. |
+| [jah-cold-email-day](plugins/jah-cold-email-day/) | Run the daily cold email check: read replies, explain what blocked sending in plain words, suggest a label and a short answer for each reply, and give the counts. You send every answer yourself. |
+| [jah-cold-email-writer](plugins/jah-cold-email-writer/) | Version 1. Write short, honest cold emails and one follow-up from a true fact about the reader, leave people blank when there is no good fact, and save drafts for your approval. Never sends. |
+| [jah-cold-list](plugins/jah-cold-list/) | Build a small, checked cold email list from free public sources, with a true fact, a source page and a checked address for each person. Clay or another paid finder is optional. Writes no emails. |
+| [jah-cold-signals](plugins/jah-cold-signals/) | Find the public signs that a company may need your offer now, each with a free way to check it and a date when it goes stale. Writes signals.json. Finds no email addresses. |
 | [jah-funnel-queue](plugins/jah-funnel-queue/) | Work through your product queue: pick the oldest QUEUED build, run build-to-funnel on it, and stop at BUILT with a to-do list for what needs your OK. |
 | [jah-resource-hub](plugins/jah-resource-hub/) | Keep one catalog of everything you own, with a status and funnel stage for each item, and build it into a one-page HTML book. |
 | [jah-skool-push](plugins/jah-skool-push/) | Update a live Skool lesson from your LESSON.md file: read the live page, show every change, then edit the lesson in your browser after you say go. |
