@@ -38,7 +38,7 @@ Aim for about 5 short sentences in words a 12-year-old knows. The subject and fi
 Most people change line 1 and paste the same offer to everyone. Change the offer line too. Finish this for each company: "I can help you ___", in 6 to 14 words, naming something they sell or do.
 
 - Too general: "save time". Better: "see which coffee bags make money after shipping".
-- Never promise more sales or customers unless `target.md` says so.
+- Never promise more revenue or customers unless `target.md` says so.
 
 ## Another shape: 3 ideas
 
